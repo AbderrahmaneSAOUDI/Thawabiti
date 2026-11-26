@@ -1,6 +1,6 @@
 ---
 name: scoped-commit
-description: Load when the owner explicitly requests a Git commit for a defined task.
+description: Load when committing a defined task, including the per-prompt Git workflow.
 ---
 
 # Commit a scoped change
@@ -15,4 +15,5 @@ For wholly task-owned files, stage only the explicit paths with
 `git commit --only -m "MESSAGE" -- PATHS` so unrelated staged files stay
 staged. This form commits the working-tree contents of the named files,
 so recheck them for unstaged edits first. Inspect the resulting commit and
-remaining staged diff. Push requires a separate explicit request.
+remaining staged diff. Follow the [Git workflow rule](../../rules/git-workflow.md)
+for pushing the completed task.
