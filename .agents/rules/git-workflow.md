@@ -1,11 +1,11 @@
 ---
 trigger: always_on
-description: Commit and push each completed Codex or Gemini prompt.
+description: Commit and push changes from each completed agent prompt.
 ---
 
 # Git workflow
 
-For each user prompt, Codex and Gemini must commit the changes made for that
+For each user prompt, every agent must commit the changes made for that
 prompt and push the commit to the current branch's GitHub upstream after the
 work and appropriate verification are complete. The user's instructions for a
 particular prompt take precedence, including a request not to commit or push.

@@ -111,7 +111,7 @@ full archives, and unrelated documents during routine work.
 - Preserve the existing Git repository.
 - Never delete existing Git history.
 - Never perform destructive Git operations without approval.
-- After each user prompt, Codex and Gemini must follow the [Git workflow rule](.agents/rules/git-workflow.md), unless the user instructs otherwise.
+- After each user prompt, every agent must follow the [Git workflow rule](.agents/rules/git-workflow.md), unless the user instructs otherwise.
 - Maintain CHANGELOG.md for significant project changes.
 
 ## 12. Communication
