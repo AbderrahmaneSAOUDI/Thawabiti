@@ -27,3 +27,7 @@ doc/api/
 
 .flutter-plugins
 .flutter-plugins-dependencies
+
+# Local prompt completion receipts and Python bytecode
+/.agents/state/
+__pycache__/
