@@ -10,7 +10,7 @@ The `app/lib/core/`, `app/lib/features/`, and `app/lib/shared/` directories and 
 | [.agents/rules/](../.agents/rules/) | On-demand conventions for versions, names, Flutter, and local data |
 | [.agents/skills/](../.agents/skills/) | Task procedures, one per directory |
 | [scripts/prompt_version.py](../scripts/prompt_version.py) | Local version helper used by release preparation and a future Stop handler |
-| [app/pubspec.yaml](../app/pubspec.yaml) | Flutter manifest and application version (`1.2.1+1`) |
+| [app/pubspec.yaml](../app/pubspec.yaml) | Flutter manifest and application version |
 | [app/lib/main.dart](../app/lib/main.dart) | Minimal `Hello World` application entry point |
 | [app/lib/core/](../app/lib/core/) | Placeholder directories for database, constants, theme, services, navigation, localization, and utils |
 | [app/lib/features/](../app/lib/features/) | Placeholder feature structure (`dashboard`, `daily_constants`, `habits`, `smart_goals`, `capsules`, `progress`, `reflection`, `reports`, `settings`) |

@@ -2,6 +2,8 @@
 
 ## Phase 00 — Project Foundation
 
+- [ ] Restore and verify the previously approved foundation documents (revision 1.0.0) and five improvements from the original source; the available local copies do not contain them.
+- [ ] Restore and verify all 15 pending Daily Constants decisions from the original source without inventing missing content.
 - [x] Verify the initial repository structure.
 - [x] Verify root AGENTS.md.
 - [x] Verify project-specific agent rules.

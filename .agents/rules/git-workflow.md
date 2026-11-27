@@ -12,6 +12,11 @@ particular prompt take precedence, including a request not to commit or push.
 
 Use the [scoped commit procedure](../skills/scoped-commit/SKILL.md). Preserve
 unrelated staged and unstaged changes, and do not include them in the commit.
+Before the final commit, advance `app/pubspec.yaml` using the
+[versioning rule](versioning.md) and `scripts/prompt_version.py`, with one
+stable request ID retained across retries. Include the manifest in the scoped
+commit. Follow the existing MAJOR, MINOR, PATCH, and BUILD semantics; do not
+invent IDs for earlier prompts or activate Stop before its prerequisites.
 Do not create an empty commit when the prompt produces no repository changes.
 Use a normal push; never force-push or rewrite history. If the branch has no
 GitHub upstream, the push fails, or unrelated commits would also be pushed,
