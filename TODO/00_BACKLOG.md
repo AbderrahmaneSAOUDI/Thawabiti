@@ -2,11 +2,11 @@
 
 ## Phase 00 — Project Foundation
 
-- [ ] Verify the initial repository structure.
-- [ ] Verify root AGENTS.md.
-- [ ] Verify project-specific agent rules.
-- [ ] Verify task-specific agent skills.
-- [ ] Verify the prompt versioning helper and its recorded test results.
+- [x] Verify the initial repository structure.
+- [x] Verify root AGENTS.md.
+- [x] Verify project-specific agent rules.
+- [x] Verify task-specific agent skills.
+- [x] Verify the prompt versioning helper and its recorded test results.
 - [x] Draft the official project overview.
 - [x] Draft the official project vision.
 - [ ] Obtain owner approval for the foundation documents.
@@ -67,13 +67,13 @@
 
 ## Phase 05 — Development Environment
 
-- [ ] Verify Flutter SDK requirements.
-- [ ] Verify Android command-line tools.
+- [x] Verify Flutter SDK requirements.
+- [x] Verify Android command-line tools.
 - [ ] Verify physical Android device connectivity.
 - [ ] Verify development on Windows 11.
-- [ ] Verify development on Fedora Linux.
-- [ ] Initialize the Android-only Flutter project.
-- [ ] Establish the initial application version.
+- [x] Verify development on Fedora Linux.
+- [x] Initialize the Flutter project inside `app/` for Android (with Web also technically configured during initialization; product scope remains Android-only).
+- [x] Establish the initial application version.
 - [ ] Verify the Antigravity completion event and submission ID contract.
 - [ ] Activate the Stop handler only when all documented prerequisites are satisfied.
 
