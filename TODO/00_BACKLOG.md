@@ -14,11 +14,9 @@
 
 ## Phase 01 — Core System Specifications
 
-- [ ] Review the daily constants reference materials.
-- [x] Draft `prompts/DAILY_CONSTANTS.md` as a proposed methodology; no original reference material was found in the searched workspace paths.
-- [x] Draft `docs/03_DAILY_CONSTANTS.md` with open decisions; owner approval remains pending.
-- [ ] Define the daily constants system.
-- [ ] Approve the Daily Constants business decisions and complete the specification.
+- [x] Record the historical Daily Constants draft revision 0.1.0 in the [completed work log](99_COMPLETED.md).
+- [ ] Recover the original Daily Constants methodological reference if it becomes available. The owner's TASK 04.2 decision supplies the approved product requirements.
+- [x] [TASK 04.2](03_CORE_FEATURES.md#task-042) — Finalize the approved Daily Constants specification and Balanced MVP.
 - [ ] Review the SMART goals reference materials.
 - [ ] Populate `prompts/SMART_GOALS.md`.
 - [ ] Define the SMART goals system.
@@ -36,7 +34,7 @@
 - [ ] Identify non-functional requirements.
 - [ ] Define business rules.
 - [ ] Define acceptance criteria.
-- [ ] Define MVP scope.
+- [x] Record the approved [Daily Constants Balanced MVP scope](../docs/03_DAILY_CONSTANTS.md#dc-d15).
 - [ ] Complete `docs/02_REQUIREMENTS.md`.
 
 ## Phase 03 — User Experience and Design
@@ -65,7 +63,8 @@
 - [ ] Complete `docs/10_SYNC_AND_BACKUP.md`.
 - [ ] Extend the existing test map.
 - [ ] Complete `docs/11_TESTING.md`.
-- [ ] Complete `docs/12_ROADMAP.md`.
+- [x] Record the [Daily Constants development roadmap](../docs/12_ROADMAP.md).
+- [ ] Start the [Daily Constants technical design](03_CORE_FEATURES.md#01-التصميم-التقني) upon owner authorization.
 
 ## Phase 05 — Development Environment
 
@@ -84,7 +83,7 @@ See `TODO/01_SETUP.md` for existing setup tasks.
 ## Phase 06 — Core Development
 
 - [ ] Implement local persistence.
-- [ ] Implement daily constants.
+- [ ] Implement the Daily Constants MVP through its [pending development stages](03_CORE_FEATURES.md).
 - [ ] Implement SMART goals.
 - [ ] Implement the capsule system.
 - [ ] Implement progress tracking.
@@ -105,7 +104,7 @@ See `TODO/01_SETUP.md` for existing setup tasks.
 - [ ] Verify Arabic RTL behavior.
 - [ ] Verify data persistence.
 - [ ] Test on a physical Android phone.
-- [ ] Verify MVP acceptance criteria.
+- [ ] Verify the [Balanced MVP acceptance conditions](../docs/03_DAILY_CONSTANTS.md#شروط-قبول-mvp).
 - [ ] Prepare the first Android APK.
 - [ ] Document known limitations.
 

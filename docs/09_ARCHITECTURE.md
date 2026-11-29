@@ -1,6 +1,10 @@
 # Code map
 
-The Flutter application is initialized inside `app/` targeting Android, with `web/` also technically configured during initialization (without expanding product scope beyond Android). `app/lib/main.dart` currently renders a minimal centered `Hello World` screen only.
+The Flutter application is initialized inside `app/` for Android. `web/` is configured for secondary development and testing. `app/lib/main.dart` renders a minimal centered `Hello World` screen.
+
+The [Daily Constants specification](03_DAILY_CONSTANTS.md) records the conceptual
+model. The [technical design stage](../TODO/03_CORE_FEATURES.md#01-التصميم-التقني)
+owns the pending persistence and application architecture decisions.
 
 The `app/lib/core/`, `app/lib/features/`, and `app/lib/shared/` directories and their empty Dart files are an initial unapproved placeholder scaffold; no classes, state management, database bindings, or business logic are implemented yet.
 

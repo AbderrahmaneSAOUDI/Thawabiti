@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.5.4+1 - 2026-11-30
+
+- Concluded the Daily Constants product discussion and recorded the project owner's approval of DC-D01 through DC-D15 and the Balanced MVP scope.
+- Finalized the [official Daily Constants specification](docs/03_DAILY_CONSTANTS.md) at revision 1.0.0. Documented deferred and excluded behavior, 20 open technical design matters, and 20 pending MVP acceptance conditions.
+- Updated the feature prompt, Daily Constants skill, agent instructions, and references in the approved foundation documents.
+- Recorded TASK 04.2 and the staged development roadmap in the TODO files. The existing Flutter setup and pending device verification records are preserved.
+- Advanced the Flutter manifest from `1.5.3+1` to `1.5.4+1` with the existing prompt version helper. No Daily Constants functionality was implemented.
+
 ## 1.2.2+1 - 2026-11-27
 
 - Updated the Git workflow to require the existing prompt-version procedure before the final commit, and corrected the repository visibility reference while retaining personal-data protections.

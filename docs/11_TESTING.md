@@ -8,4 +8,8 @@
 | Flutter tests & placeholder paths | [app/test/](../app/test/) and [app/integration_test/](../app/integration_test/) contain placeholder directories (`core/`, `features/`, `shared/`) without empty `*_test.dart` files; the default counter sample test was removed, and a temporary widget test verified centered `Hello World` rendering. |
 | Physical Android device | Follow [verify-changes](../.agents/skills/verify-changes/SKILL.md) for Arabic RTL, large text, and offline persistence checks once a physical Android device is connected and features are implemented. |
 
-Add feature and migration test paths here as they become executable.
+The [Balanced MVP acceptance checklist](03_DAILY_CONSTANTS.md#شروط-قبول-mvp)
+and its [verification tasks](../TODO/03_CORE_FEATURES.md#08-التحقق-وقبول-mvp)
+are pending. Use the specification's worked examples and open design scenarios
+when adding executable checks. Add feature and migration test paths here as
+those checks become available.

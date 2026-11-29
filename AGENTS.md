@@ -6,7 +6,7 @@
 - Arabic name: ثوابتي
 - Project type: Personal productivity and self-development application.
 - Target user: A single personal user.
-- Target platform: Android only.
+- Target platform: Android only. Web is available for secondary development and testing.
 
 ## 2. Technical Constraints
 
@@ -40,7 +40,7 @@
 
 The application will revolve around:
 
-- Daily constants.
+- [Daily constants](docs/03_DAILY_CONSTANTS.md).
 - Personal habits.
 - SMART goals.
 - Capsule system.
@@ -49,6 +49,9 @@ The application will revolve around:
 - Daily, weekly, and monthly reports.
 
 The detailed definitions and business rules must be documented and approved before implementation.
+Follow the approved [Balanced MVP scope](docs/03_DAILY_CONSTANTS.md#dc-d15) and
+[feature prompt](prompts/DAILY_CONSTANTS.md) for Daily Constants. Follow the scope of the owner’s
+request for any technical design or implementation.
 
 ## 6. Documentation Rules
 

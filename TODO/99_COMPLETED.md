@@ -9,3 +9,13 @@
 - [x] 2026-11-27 — Completed the repository and placeholder feature scaffold, initialized Flutter inside `app/` (Android target with Web also technically configured without expanding product scope), replaced the default counter app with a minimal centered `Hello World` screen, removed the sample counter test, verified `flutter analyze`, `flutter build web`, `flutter build apk --debug`, and a temporary `Hello World` widget test, and updated the app version to `1.2.1+1`. Physical Android device, Windows 11, and Antigravity Stop hook checks remain open.
 
 - [x] 2026-11-26 — Recorded the project owner's official approval of the project overview and vision, both revision 1.0.0. Established project decision priorities, documented the unique project value proposition, defined feature acceptance criteria, added seven measurable success targets that remain untested, established the official documentation lifecycle and approval rules, and reconciled the foundation backlog against the repository and prior verification records.
+
+## TASK 04.2
+
+سجل اعتماد المالك بتاريخ 2026-11-30. أكد صاحب المشروع صراحةً في طلب `TASK 04.2` بعنوان `Finalize and Approve the Daily Constants Specification` اعتماد DC-D01–DC-D15 ونطاق `BalancedMVP`، وفوّض إصدار أول [مواصفة رسمية للثوابت اليومية](../docs/03_DAILY_CONSTANTS.md) بالمراجعة `1.0.0`. اقتصر التفويض على التوثيق والتخطيط والتحقق والإصدار وGit.
+
+- [x] إصدار المواصفة بحالة APPROVED وتوثيق نطاق Balanced MVP والقرارات المؤجلة أو المستبعدة.
+- [x] تحديث برومبت الميزة والإحالات ومهارة الثوابت، وتوثيق 20 مسألة تصميم تقني، ونشر ترتيب المراحل المعلقة في [خارطة الطريق](../docs/12_ROADMAP.md).
+- [x] اجتازت المواصفة فحص القرارات والروابط، ونجحت اختبارات أداة الإصدار التسعة. تقدّم إصدار التطبيق من `1.5.3+1` إلى `1.5.4+1` مرة واحدة. أعادت المحاولة بالمعرف نفسه النتيجة دون تعديل الملف.
+
+تعذّر تشغيل `flutter analyze` من `app/` في بيئة Windows لهذه المهمة بسبب غياب الأمر `flutter`. يظل [التحقق من MVP](03_CORE_FEATURES.md#08-التحقق-وقبول-mvp) معلقًا. بقي التطبيق في حالة تهيئة Flutter، ولم تُنفّذ وظائف الثوابت اليومية.
