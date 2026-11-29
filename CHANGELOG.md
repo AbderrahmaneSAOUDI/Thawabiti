@@ -13,6 +13,14 @@
 
 ## Unreleased
 
+- Recorded the project owner's official approval of the project overview and vision at document revision 1.0.0, resolving the earlier pending foundation approval recorded below.
+- Established project decision priorities and documented the unique project value proposition.
+- Defined criteria, outcomes, and approval rules for evaluating new features.
+- Established seven measurable project success targets pending verification.
+- Added the official documentation lifecycle and owner approval rules to `AGENTS.md`.
+- Reconciled the foundation backlog with repository evidence and prior verification records.
+
+- Drafted the proposed Arabic Daily Constants methodology and product specification (revision 0.1.0), with all product decisions and owner approval pending.
 - Drafted the project overview and vision and initialized the phased development backlog; owner approval is pending.
 
 - Added project-specific agent rules, task skills, and a tested prompt-version helper. Antigravity Stop activation is pending.

@@ -2,23 +2,23 @@
 
 ## Phase 00 — Project Foundation
 
-- [ ] Restore and verify the previously approved foundation documents (revision 1.0.0) and five improvements from the original source; the available local copies do not contain them.
-- [ ] Restore and verify all 15 pending Daily Constants decisions from the original source without inventing missing content.
 - [x] Verify the initial repository structure.
 - [x] Verify root AGENTS.md.
 - [x] Verify project-specific agent rules.
 - [x] Verify task-specific agent skills.
-- [x] Verify the prompt versioning helper and its recorded test results.
-- [x] Draft the official project overview.
-- [x] Draft the official project vision.
-- [ ] Obtain owner approval for the foundation documents.
+- [x] Inspect the prompt versioning helper and confirm its recorded results for nine isolated Windows tests. Those tests were not rerun for Task 03.1.
+- [x] Verify the official project overview, revision 1.0.0.
+- [x] Verify the official project vision, revision 1.0.0.
+- [x] Obtain owner approval for the foundation documents.
+- [x] Establish the official documentation lifecycle and approval rules.
 
 ## Phase 01 — Core System Specifications
 
 - [ ] Review the daily constants reference materials.
-- [ ] Populate `prompts/DAILY_CONSTANTS.md`.
+- [x] Draft `prompts/DAILY_CONSTANTS.md` as a proposed methodology; no original reference material was found in the searched workspace paths.
+- [x] Draft `docs/03_DAILY_CONSTANTS.md` with open decisions; owner approval remains pending.
 - [ ] Define the daily constants system.
-- [ ] Complete `docs/03_DAILY_CONSTANTS.md`.
+- [ ] Approve the Daily Constants business decisions and complete the specification.
 - [ ] Review the SMART goals reference materials.
 - [ ] Populate `prompts/SMART_GOALS.md`.
 - [ ] Define the SMART goals system.
