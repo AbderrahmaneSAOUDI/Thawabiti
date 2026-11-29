@@ -18,7 +18,31 @@ stable request ID retained across retries. Include the manifest in the scoped
 commit. Follow the existing MAJOR, MINOR, PATCH, and BUILD semantics; do not
 invent IDs for earlier prompts or activate Stop before its prerequisites.
 Do not create an empty commit when the prompt produces no repository changes.
-Use a normal push; never force-push or rewrite history. If the branch has no
-GitHub upstream, the push fails, or unrelated commits would also be pushed,
-stop and report the situation instead of guessing or pushing unrelated work.
+
+## Commit message format
+
+Use one consistent format for new commits:
+
+`vMAJOR.MINOR.PATCH: short description`
+
+The commit sequence version is independent of the Flutter application version
+and document revisions. Increase PATCH for each successive commit on the
+project's main history, carrying to MINOR and MAJOR when needed. Keep the
+description concise and specific. The initial repository commit uses
+`v1.0.0: initial project files`.
+
+## Renaming existing commits
+
+Do not rewrite published commit history by default. When the project owner
+explicitly asks to rename or reorganize existing commits, that request
+authorizes the required history rewrite and any force push needed to update
+the same GitHub branch. First fetch and inspect all local and upstream
+histories, confirm the target branch and complete commit range, and preserve
+all existing changes and commit authorship. Use `--force-with-lease`, never
+plain `--force`, and stop if the upstream changed since inspection or the
+rewrite would discard commits that are outside the requested scope. Report
+the old and new branch tips and the rewritten range.
+
+If the branch has no GitHub upstream or an unexpected history conflict
+prevents a safe rewrite, stop and report the situation instead of guessing.
 Report the commit and push results, along with any incomplete verification.
