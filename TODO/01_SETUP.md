@@ -7,6 +7,6 @@
 - [x] Record the prompt-based application version (`1.2.1+1`) in `app/pubspec.yaml` using `scripts/prompt_version.py`.
 - [x] Verify Flutter 3.47.9 and Dart 3.13.7 on Windows 11, with Flutter on the user PATH and `flutter analyze` reporting no issues.
 - [x] Verify that ADB recognizes and authorizes a physical Android phone on Windows 11.
-- [ ] Reconnect the authorized Android phone, install the debug APK, and verify the `Hello World` screen.
+- [x] Install the debug APK on a Redmi Note 8 Pro (Android 11) and verify the `Hello World` screen.
 - [x] Verify the Android debug APK build and signature on Windows 11 using Android command-line tools, OpenJDK 17, and Android NDK 28.2.13676358.
 - [ ] Activate the Antigravity Stop handler when a verified per-submission completion ID contract is available (`app/pubspec.yaml` is now present). Follow the [activation and replay checks](../.agents/rules/versioning.md#activate-in-antigravity).

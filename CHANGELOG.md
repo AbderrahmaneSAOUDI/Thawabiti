@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.6+1 - 2026-11-30
+
+- Verified installation and the `Hello World` screen on a physical Android 11 phone using the previously built `1.5.4+1` debug APK.
+
 ## 1.5.5+1 - 2026-11-30
 
 - Verified Flutter 3.47.9 and Dart 3.13.7 on the Windows 11 user PATH. `flutter analyze` reported no issues.

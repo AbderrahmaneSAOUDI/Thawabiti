@@ -25,3 +25,4 @@
 - [x] 2026-11-30 — Installed Flutter 3.47.9 and Dart 3.13.7 on Windows 11, verified the user PATH, and ran `flutter analyze` from `app/` with no issues.
 - [x] 2026-11-30 — Verified OpenJDK 17, Android SDK Platform 36, Build-Tools 36.0.0, and ADB detection and authorization of a physical Android 11 phone. The phone launch check is tracked in [Setup](01_SETUP.md).
 - [x] 2026-11-30 — Built the Windows Android debug APK from application version `1.5.4+1` and verified its package metadata and signature. ADB showed no attached phone after the build, so runtime verification remains open.
+- [x] 2026-11-30 — Installed debug APK `1.5.4+1` on a Redmi Note 8 Pro running Android 11. ADB reported a successful launch, and the foreground UI hierarchy contained `Hello World`.
