@@ -35,7 +35,7 @@
 - [ ] Define business rules.
 - [ ] Define acceptance criteria.
 - [x] Record the approved [Daily Constants Balanced MVP scope](../docs/03_DAILY_CONSTANTS.md#dc-d15).
-- [ ] Complete `docs/02_REQUIREMENTS.md`.
+- [ ] Document [Balanced MVP requirements](../docs/03_DAILY_CONSTANTS.md#dc-d15) in [the general requirements](../docs/02_REQUIREMENTS.md) during technical planning. Keep requirements for other systems pending until their specifications are approved.
 
 ## Phase 03 — User Experience and Design
 
@@ -70,8 +70,8 @@
 
 - [x] Verify Flutter SDK requirements.
 - [x] Verify Android command-line tools.
-- [ ] Verify physical Android device connectivity.
-- [ ] Verify development on Windows 11.
+- [x] Verify physical Android device connectivity via ADB.
+- [x] Verify Flutter analysis and the Android debug APK build on Windows 11.
 - [x] Verify development on Fedora Linux.
 - [x] Initialize the Flutter project inside `app/` for Android (with Web also technically configured during initialization; product scope remains Android-only).
 - [x] Establish the initial application version.

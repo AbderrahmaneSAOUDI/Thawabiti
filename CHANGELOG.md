@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.5+1 - 2026-11-30
+
+- Verified Flutter 3.47.9 and Dart 3.13.7 on the Windows 11 user PATH. `flutter analyze` reported no issues.
+- Prepared the Windows Android command-line toolchain and verified a signed debug APK build. ADB detected an authorized physical Android phone before it disconnected. The `Hello World` launch check remains pending.
+- Recorded the general requirements task for the approved Balanced MVP in technical planning.
+
 ## 1.5.4+1 - 2026-11-30
 
 - Concluded the Daily Constants product discussion and recorded the project owner's approval of DC-D01 through DC-D15 and the Balanced MVP scope.
