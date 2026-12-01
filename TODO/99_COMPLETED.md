@@ -26,3 +26,9 @@
 - [x] 2026-11-30 — Verified OpenJDK 17, Android SDK Platform 36, Build-Tools 36.0.0, and ADB detection and authorization of a physical Android 11 phone. The phone launch check is tracked in [Setup](01_SETUP.md).
 - [x] 2026-11-30 — Built the Windows Android debug APK from application version `1.5.4+1` and verified its package metadata and signature. ADB showed no attached phone after the build, so runtime verification remains open.
 - [x] 2026-11-30 — Installed debug APK `1.5.4+1` on a Redmi Note 8 Pro running Android 11. ADB reported a successful launch, and the foreground UI hierarchy contained `Hello World`.
+
+## TD-01
+
+- [x] 2026-12-01 — اعتمد صاحب المشروع صراحةً الخيار C — HistoricalTemporalContext والقواعد TD-01-R01 إلى TD-01-R13، بلا ملاحظات، وطلب تسجيل القرار والانتقال إلى TD-02.
+- [x] روجع التوافق مع DC-D06 وDC-D07 وDC-D08 وDC-D13 ونطاق Balanced MVP؛ سُجل القرار في [المواصفة الرسمية](../docs/03_DAILY_CONSTANTS.md#td-01) بالمراجعة 1.1.0. لا تغيير في قرارات المنتج؛ لا تنفيذ للميزة ولا اعتماد لـ TD-02.
+- [x] تحقق حساب الإصدار 1.6.7+1 وإعادة المحاولة بالمعرف نفسه باستخدام نسخة مطابقة من أداة الإصدار في بيئة معزولة وملف إصدار تجريبي. لم يُفحص سجل الاستلام المحلي على جهاز المالك. اختبارات Flutter والميزة معلقة؛ لم تتغير شيفرة التطبيق.

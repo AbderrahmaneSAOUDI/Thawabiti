@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.6.7+1 - 2026-12-01
+
+- Recorded owner approval of [TD-01 — HistoricalTemporalContext](docs/03_DAILY_CONSTANTS.md#td-01), including TD-01-R01–R13, in approved specification revision 1.1.0. Preserved all product decisions and Balanced MVP scope.
+- Updated core task and approval records. TD-02 and feature implementation remain pending. No Flutter code changed.
+
 ## 1.5.6+1 - 2026-11-30
 
 - Verified installation and the `Hello World` screen on a physical Android 11 phone using the previously built `1.5.4+1` debug APK.
