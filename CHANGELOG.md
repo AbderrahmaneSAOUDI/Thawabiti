@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.12.8+1 - 2026-12-07
+
+- Recorded owner approval of [TD-02 — AdaptiveDayTransition](docs/03_DAILY_CONSTANTS.md#td-02), including TD-02-R01–R15, in approved specification revision 1.2.0. Clarified planned active-period end versus immutable closed-period boundaries; retained TD-01 and Balanced MVP scope.
+- Updated core task and approval records; TD-03 and implementation remain pending. Verified the version helper preview, completion, and replay in an isolated environment. No Flutter code changed.
+
 ## 1.6.7+1 - 2026-12-01
 
 - Recorded owner approval of [TD-01 — HistoricalTemporalContext](docs/03_DAILY_CONSTANTS.md#td-01), including TD-01-R01–R13, in approved specification revision 1.1.0. Preserved all product decisions and Balanced MVP scope.
