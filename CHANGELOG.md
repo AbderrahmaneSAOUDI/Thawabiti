@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.12.11+1 - 2026-12-07
+
+- Recorded owner approval of [TD-05 — DualLevelQuotaCorrection](docs/03_DAILY_CONSTANTS.md#td-05), including TD-05-R01–R22, in approved specification revision 1.5.0. Defined separate day and quota correction windows and consistent derived reevaluation without reopening locked days. Preserved Balanced MVP scope.
+- Updated task and approval records; TD-06 and implementation remain pending. Verified version helper preview, completion and same-ID replay in an isolated environment against the matching Git blob. No Flutter code changed.
+
 ## 1.12.10+1 - 2026-12-07
 
 - Recorded owner approval of [TD-04 — FixedElapsedCorrectionWindow](docs/03_DAILY_CONSTANTS.md#td-04), including TD-04-R01–R20, in approved specification revision 1.4.0. Established the fixed 720-hour elapsed correction window from original period end with an exclusive deadline, retaining TD-01–TD-03 and Balanced MVP scope.
