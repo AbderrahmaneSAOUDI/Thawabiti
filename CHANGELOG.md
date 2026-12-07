@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.12.9+1 - 2026-12-07
+
+- Recorded owner approval of [TD-03 — DeterministicDSTResolution](docs/03_DAILY_CONSTANTS.md#td-03), including TD-03-R01–R17, in approved specification revision 1.3.0. Preserved TD-01, TD-02 and Balanced MVP scope.
+- Updated task and approval records; TD-04 and implementation remain pending. Verified version helper preview, completion and same-ID replay in an isolated environment. No Flutter code changed.
+
 ## 1.12.8+1 - 2026-12-07
 
 - Recorded owner approval of [TD-02 — AdaptiveDayTransition](docs/03_DAILY_CONSTANTS.md#td-02), including TD-02-R01–R15, in approved specification revision 1.2.0. Clarified planned active-period end versus immutable closed-period boundaries; retained TD-01 and Balanced MVP scope.
