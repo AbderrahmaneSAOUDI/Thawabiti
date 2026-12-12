@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.17.12+1 - 2026-12-12
+
+- Recorded owner approval of [TD-06 — AvailableDaysQuotaAdjustment](docs/03_DAILY_CONSTANTS.md#td-06), including TD-06-R01–R22, in approved specification revision 1.6.0. Capped partial-period quotas by distinct eligible days while preserving original period boundaries and criteria. Preserved Balanced MVP scope.
+- Updated task and approval records; TD-07 and implementation remain pending. Verified version helper preview, completion and same-ID replay in an isolated environment using the matching source blob. No Flutter code changed.
+
 ## 1.12.11+1 - 2026-12-07
 
 - Recorded owner approval of [TD-05 — DualLevelQuotaCorrection](docs/03_DAILY_CONSTANTS.md#td-05), including TD-05-R01–R22, in approved specification revision 1.5.0. Defined separate day and quota correction windows and consistent derived reevaluation without reopening locked days. Preserved Balanced MVP scope.
