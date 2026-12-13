@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.18.20+1 - 2026-12-13
+
+- Recorded owner approval of [TD-14 — FixedElapsedTrashRetention](docs/03_DAILY_CONSTANTS.md#td-14), including TD-14-R01–R35, in specification revision 1.14.0. Defined fixed 720-hour retention, exclusive restoration cutoff, independent correction windows, observed expiration, atomic purge and retry behavior. Preserved Balanced MVP scope.
+- Updated task and approval records; TD-15 and implementation remain pending. Verified version helper preview, completion and same-ID replay with the matching source blob in an isolated workspace. The owner's local receipt ledger was not accessed. No Flutter code changed.
+
 ## 1.18.19+1 - 2026-12-13
 
 - Recorded owner approval of [TD-13 — LifecycleAwareQuotaContinuity](docs/03_DAILY_CONSTANTS.md#td-13), including TD-13-R01–R38, in specification revision 1.13.0. Preserved quota identity and original closing boundaries across lifecycle transitions, assigned quota streak ownership to its originating segment, and defined trash, restoration and pending lifecycle requests. Preserved Balanced MVP scope.
