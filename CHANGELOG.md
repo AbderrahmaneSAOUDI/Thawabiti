@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.18.22+1 - 2026-12-13
+
+- Recorded owner approval of [TD-16 — DriftRelationalPersistence](docs/03_DAILY_CONSTANTS.md#td-16), including TD-16-R01–R50, in specification revision 1.16.0. Selected SQLite and Drift; defined identity, exact numeric persistence, atomic transactions, ownership, migrations, and privacy. Preserved Balanced MVP scope.
+- Updated task and approval records; TD-17 and implementation remain pending. Verified version helper preview, completion and same-ID replay with the matching source blob in an isolated workspace. No dependencies installed or Flutter code changed.
+
 ## 1.18.21+1 - 2026-12-13
 
 - Recorded owner approval of [TD-15 — LifecycleAwareHistoricalReporting](docs/03_DAILY_CONSTANTS.md#td-15), including TD-15-R01–R37, in specification revision 1.15.0. Defined lifecycle-aware report inclusion, last-logical-day quota attribution, equal aggregation, derived-statistic invalidation and preservation of future exported snapshots. Preserved Balanced MVP scope.
