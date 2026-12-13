@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.18.27+1 - 2026-12-13
+
+- Recorded the initial [Integrated Design Review](docs/14_INTEGRATED_DESIGN_REVIEW.md) of the approved Daily Constants specification 1.20.0, covering all 15 product decisions and 636 technical rules. Classified 23 findings; owner resolutions and review closure remain pending. Updated task records and code-map status. No approved rule or Flutter code changed.
+- Verified prompt version helper preview, completion and same-ID replay against an isolated manifest using the matching source blob. Feature implementation and acceptance tests remain pending.
+
 ## 1.18.26+1 - 2026-12-13
 
 - Recorded owner approval of [TD-20 — LifecycleAwareDeferredReminders + BestEffortLocalScheduling](docs/03_DAILY_CONSTANTS.md#td-20), including C2 and TD-20-R01–R40, in specification revision 1.20.0. Reminders remain deferred; defined future lifecycle integration, local best-effort scheduling, permissions, reconciliation and privacy. Preserved Balanced MVP scope.
