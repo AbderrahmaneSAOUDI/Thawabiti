@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.18.16+1 - 2026-12-13
+
+- Recorded owner approval of [TD-10 — LogicalDayAnchoredTimeComparison](docs/03_DAILY_CONSTANTS.md#td-10), including TD-10-R01–R33, in specification revision 1.10.0. Defined logical-day target anchoring, minute boundaries, DST, travel exceptions, and historical correction. Preserved Balanced MVP scope.
+- Updated task and approval records; TD-11 and implementation remain pending. Verified version helper preview, completion and same-ID replay with the matching source blob in an isolated environment. No Flutter code changed.
+
 ## 1.18.15+1 - 2026-12-13
 
 - Recorded owner approval of [TD-09 — TypeAwareMeasurementValidation](docs/03_DAILY_CONSTANTS.md#td-09), including TD-09-R01–R33 and both compatibility matrices, in approved specification revision 1.9.0. Defined measurement domains, zero-target rules, compatible policies, precision, and historical validation. Preserved Balanced MVP scope.
