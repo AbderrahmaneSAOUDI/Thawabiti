@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.18.14+1 - 2026-12-13
+
+- Recorded owner approval of [TD-08 — SafeBoundaryRecurrenceTransition](docs/03_DAILY_CONSTANTS.md#td-08), including TD-08-R01–R30, in approved specification revision 1.8.0. Defined safe effective boundaries, partial first quotas, historical criteria, and streak unit continuity. Preserved Balanced MVP scope.
+- Updated task and approval records; TD-09 and implementation remain pending. Verified version helper preview, completion and same-ID replay in an isolated environment using the matching source blob. No Flutter code changed.
+
 ## 1.18.13+1 - 2026-12-13
 
 - Recorded owner approval of [TD-07 — BestEligibleDaysAggregation](docs/03_DAILY_CONSTANTS.md#td-07), including TD-07-R01–R27, in approved specification revision 1.7.0. Defined best eligible daily credits for quota evaluation, equal obligation aggregation across periods and criteria versions, and equal constant aggregation. Preserved Balanced MVP scope.
