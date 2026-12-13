@@ -30,7 +30,8 @@
 - [x] توثيق اعتماد [TD-16 — DriftRelationalPersistence](../docs/03_DAILY_CONSTANTS.md#td-16) وقواعد TD-16-R01–R50؛ لم تُنفذ قاعدة البيانات أو اختبارات الميزة.
 - [x] توثيق اعتماد [TD-17 — PragmaticFeatureFirstArchitecture + Riverpod](../docs/03_DAILY_CONSTANTS.md#td-17) وقواعد TD-17-R01–R50؛ لم تُنفذ المعمارية أو اختبارات الميزة.
 - [x] توثيق اعتماد [TD-18 — PlatformAwareLocalPersistence](../docs/03_DAILY_CONSTANTS.md#td-18) وقواعد TD-18-R01–R40؛ لم يُنفذ التخزين أو اختبارات المنصات.
-- [ ] مناقشة TD-19 — استدراك العمل دون اتصال بعد غياب طويل، واعتماده قبل التنفيذ.
+- [x] توثيق اعتماد [TD-19 — DeterministicChronologicalCatchUp + LastKnownZoneUntilObservation](../docs/03_DAILY_CONSTANTS.md#td-19) وقواعد TD-19-R01–R52؛ لم يُنفذ الاستدراك أو اختبارات الميزة.
+- [ ] مناقشة TD-20 — التذكيرات في حدود النظام الأساسي، واعتماده قبل التنفيذ.
 
 - [ ] مراجعة المتطلبات المعتمدة وحسم [المسائل المفتوحة](../docs/03_DAILY_CONSTANTS.md#08-مسائل-التصميم-التقني-المفتوحة) المؤثرة في MVP.
 - [ ] تقييم التخزين المحلي واختيار استراتيجية الحفظ والترحيل ضمن التصميم المعماري.

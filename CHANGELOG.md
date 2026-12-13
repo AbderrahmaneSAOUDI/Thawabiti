@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.18.25+1 - 2026-12-13
+
+- Recorded owner approval of [TD-19 — DeterministicChronologicalCatchUp + LastKnownZoneUntilObservation](docs/03_DAILY_CONSTANTS.md#td-19), including C2 and TD-19-R01–R52, in specification revision 1.19.0. Defined ordered offline reconciliation, observed versus inferred temporal context, independent deadlines, durable checkpoints and retry safety. Updated the architecture map. Preserved Balanced MVP scope.
+- Updated task and approval records; TD-20 and implementation remain pending. Verified version helper preview, completion and same-ID replay with the matching source blob in an isolated workspace. No dependencies installed or Flutter code changed.
+
 ## 1.18.24+1 - 2026-12-13
 
 - Recorded owner approval of [TD-18 — PlatformAwareLocalPersistence](docs/03_DAILY_CONSTANTS.md#td-18), including TD-18-R01–R40, in specification revision 1.18.0. Defined native Android persistence, safe Web storage capability handling, local WebAssembly assets, test data isolation and independent Android acceptance. Updated the architecture map. Preserved Balanced MVP scope.
