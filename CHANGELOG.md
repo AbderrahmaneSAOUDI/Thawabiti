@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.18.26+1 - 2026-12-13
+
+- Recorded owner approval of [TD-20 — LifecycleAwareDeferredReminders + BestEffortLocalScheduling](docs/03_DAILY_CONSTANTS.md#td-20), including C2 and TD-20-R01–R40, in specification revision 1.20.0. Reminders remain deferred; defined future lifecycle integration, local best-effort scheduling, permissions, reconciliation and privacy. Preserved Balanced MVP scope.
+- Completed the approval register for TD-01–TD-20 (636 rules) and verified its structure. Updated the architecture map and task records; integrated design review, detailed design, implementation and acceptance tests remain pending. Verified version helper preview, completion and same-ID replay with the matching source blob in an isolated workspace. No dependencies installed or Flutter code changed.
+
 ## 1.18.25+1 - 2026-12-13
 
 - Recorded owner approval of [TD-19 — DeterministicChronologicalCatchUp + LastKnownZoneUntilObservation](docs/03_DAILY_CONSTANTS.md#td-19), including C2 and TD-19-R01–R52, in specification revision 1.19.0. Defined ordered offline reconciliation, observed versus inferred temporal context, independent deadlines, durable checkpoints and retry safety. Updated the architecture map. Preserved Balanced MVP scope.

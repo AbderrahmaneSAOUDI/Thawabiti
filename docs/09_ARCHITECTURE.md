@@ -7,8 +7,9 @@ model. The [technical design stage](../TODO/03_CORE_FEATURES.md#01-التصمي�
 records approved [persistence (TD-16)](03_DAILY_CONSTANTS.md#td-16) and
 [application architecture and state management (TD-17)](03_DAILY_CONSTANTS.md#td-17), and
 [platform-aware local persistence (TD-18)](03_DAILY_CONSTANTS.md#td-18), and
-[offline chronological catch-up (TD-19)](03_DAILY_CONSTANTS.md#td-19),
-with the reminder decision still pending. The approved catch-up policy is not implemented yet. Android is the personal-use target;
+[offline chronological catch-up (TD-19)](03_DAILY_CONSTANTS.md#td-19), and
+[deferred lifecycle-aware reminders (TD-20)](03_DAILY_CONSTANTS.md#td-20).
+All twenty technical decisions are approved; integrated design review and detailed design remain pending. Reminders are outside Balanced MVP. The approved catch-up policy is not implemented yet. Android is the personal-use target;
 Web uses synthetic test data, a shared schema, and a platform-specific database opener.
 The approved storage strategy is not implemented yet.
 
