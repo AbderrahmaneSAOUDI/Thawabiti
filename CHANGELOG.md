@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.18.17+1 - 2026-12-13
+
+- Recorded owner approval of [TD-11 — ExplicitAbstinenceConfirmation](docs/03_DAILY_CONSTANTS.md#td-11), including TD-11-R01–R32, in specification revision 1.11.0. Defined explicit post-closure confirmation, distinct failure origins, and correction and quota behavior. Preserved Balanced MVP scope.
+- Updated task and approval records; TD-12 and implementation remain pending. Calculated version using the matching original helper in an isolated test workspace; preview, completion and same-ID replay passed. The owner's local receipt ledger was not accessed. No Flutter code changed.
+
 ## 1.18.16+1 - 2026-12-13
 
 - Recorded owner approval of [TD-10 — LogicalDayAnchoredTimeComparison](docs/03_DAILY_CONSTANTS.md#td-10), including TD-10-R01–R33, in specification revision 1.10.0. Defined logical-day target anchoring, minute boundaries, DST, travel exceptions, and historical correction. Preserved Balanced MVP scope.

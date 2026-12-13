@@ -22,7 +22,8 @@
 - [x] توثيق اعتماد [TD-08 — SafeBoundaryRecurrenceTransition](../docs/03_DAILY_CONSTANTS.md#td-08) وقواعد TD-08-R01–R30؛ لم تُنفذ اختبارات الميزة.
 - [x] توثيق اعتماد [TD-09 — TypeAwareMeasurementValidation](../docs/03_DAILY_CONSTANTS.md#td-09) وقواعد TD-09-R01–R33 ومصفوفتي التوافق؛ لم تُنفذ اختبارات الميزة.
 - [x] توثيق اعتماد [TD-10 — LogicalDayAnchoredTimeComparison](../docs/03_DAILY_CONSTANTS.md#td-10) وقواعد TD-10-R01–R33؛ لم تُنفذ اختبارات الميزة.
-- [ ] مناقشة TD-11 — إغلاق الامتناع، واعتماده قبل التنفيذ.
+- [x] توثيق اعتماد [TD-11 — ExplicitAbstinenceConfirmation](../docs/03_DAILY_CONSTANTS.md#td-11) وقواعد TD-11-R01–R32؛ لم تُنفذ اختبارات الميزة.
+- [ ] مناقشة TD-12 — تداخل العذر والإيقاف، واعتماده قبل التنفيذ.
 
 - [ ] مراجعة المتطلبات المعتمدة وحسم [المسائل المفتوحة](../docs/03_DAILY_CONSTANTS.md#08-مسائل-التصميم-التقني-المفتوحة) المؤثرة في MVP.
 - [ ] تقييم التخزين المحلي واختيار استراتيجية الحفظ والترحيل ضمن التصميم المعماري.
