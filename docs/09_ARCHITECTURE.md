@@ -5,8 +5,11 @@ The Flutter application is initialized inside `app/` for Android. `web/` is conf
 The [Daily Constants specification](03_DAILY_CONSTANTS.md) records the conceptual
 model. The [technical design stage](../TODO/03_CORE_FEATURES.md#01-التصميم-التقني)
 records approved [persistence (TD-16)](03_DAILY_CONSTANTS.md#td-16) and
-[application architecture and state management (TD-17)](03_DAILY_CONSTANTS.md#td-17),
-with platform persistence, catch-up and reminder decisions still pending.
+[application architecture and state management (TD-17)](03_DAILY_CONSTANTS.md#td-17), and
+[platform-aware local persistence (TD-18)](03_DAILY_CONSTANTS.md#td-18),
+with catch-up and reminder decisions still pending. Android is the personal-use target;
+Web uses synthetic test data, a shared schema, and a platform-specific database opener.
+The approved storage strategy is not implemented yet.
 
 The `app/lib/core/`, `app/lib/features/`, and `app/lib/shared/` directories and their empty Dart files remain an initial placeholder scaffold. TD-17 approves a feature-first architecture with practical MVVM, Presentation/Domain/Data separation, Riverpod for shared state and dependency injection, and domain contracts with Drift/SQLite implementations. The final file layout is not yet approved; no classes, state management, database bindings, or business logic are implemented yet. The specification is authoritative; this code map does not approve additional design or implementation.
 

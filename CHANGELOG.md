@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.18.24+1 - 2026-12-13
+
+- Recorded owner approval of [TD-18 — PlatformAwareLocalPersistence](docs/03_DAILY_CONSTANTS.md#td-18), including TD-18-R01–R40, in specification revision 1.18.0. Defined native Android persistence, safe Web storage capability handling, local WebAssembly assets, test data isolation and independent Android acceptance. Updated the architecture map. Preserved Balanced MVP scope.
+- Updated task and approval records; TD-19 and implementation remain pending. Verified version helper preview, completion and same-ID replay with the matching source blob in an isolated workspace. No dependencies installed or Flutter code changed.
+
 ## 1.18.23+1 - 2026-12-13
 
 - Recorded owner approval of [TD-17 — PragmaticFeatureFirstArchitecture + Riverpod](docs/03_DAILY_CONSTANTS.md#td-17), including S3 and TD-17-R01–R50, in specification revision 1.17.0. Defined feature-first layering, practical MVVM, domain independence, state management, dependency injection, reliable commands and testability. Updated the code map to distinguish approved design from the unimplemented scaffold.
