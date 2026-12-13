@@ -24,7 +24,8 @@
 - [x] توثيق اعتماد [TD-10 — LogicalDayAnchoredTimeComparison](../docs/03_DAILY_CONSTANTS.md#td-10) وقواعد TD-10-R01–R33؛ لم تُنفذ اختبارات الميزة.
 - [x] توثيق اعتماد [TD-11 — ExplicitAbstinenceConfirmation](../docs/03_DAILY_CONSTANTS.md#td-11) وقواعد TD-11-R01–R32؛ لم تُنفذ اختبارات الميزة.
 - [x] توثيق اعتماد [TD-12 — EligibilitySetResolution](../docs/03_DAILY_CONSTANTS.md#td-12) وقواعد TD-12-R01–R30؛ لم تُنفذ اختبارات الميزة.
-- [ ] مناقشة TD-13 — دورة الحياة وسط حصة مرنة، واعتماده قبل التنفيذ.
+- [x] توثيق اعتماد [TD-13 — LifecycleAwareQuotaContinuity](../docs/03_DAILY_CONSTANTS.md#td-13) وقواعد TD-13-R01–R38؛ لم تُنفذ اختبارات الميزة.
+- [ ] مناقشة TD-14 — انتهاء الاحتفاظ في السلة، واعتماده قبل التنفيذ.
 
 - [ ] مراجعة المتطلبات المعتمدة وحسم [المسائل المفتوحة](../docs/03_DAILY_CONSTANTS.md#08-مسائل-التصميم-التقني-المفتوحة) المؤثرة في MVP.
 - [ ] تقييم التخزين المحلي واختيار استراتيجية الحفظ والترحيل ضمن التصميم المعماري.

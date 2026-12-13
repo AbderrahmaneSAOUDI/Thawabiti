@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.18.19+1 - 2026-12-13
+
+- Recorded owner approval of [TD-13 — LifecycleAwareQuotaContinuity](docs/03_DAILY_CONSTANTS.md#td-13), including TD-13-R01–R38, in specification revision 1.13.0. Preserved quota identity and original closing boundaries across lifecycle transitions, assigned quota streak ownership to its originating segment, and defined trash, restoration and pending lifecycle requests. Preserved Balanced MVP scope.
+- Updated task and approval records; TD-14 and implementation remain pending. Verified version helper preview, completion and same-ID replay with the matching source blob in an isolated workspace. The owner's local receipt ledger was not accessed. No Flutter code changed.
+
 ## 1.18.18+1 - 2026-12-13
 
 - Recorded owner approval of [TD-12 — EligibilitySetResolution](docs/03_DAILY_CONSTANTS.md#td-12), including TD-12-R01–R30, in specification revision 1.12.0. Defined distinct-day eligibility, exclusion unions, completion protection, and empty-quota classification. Preserved Balanced MVP scope.
