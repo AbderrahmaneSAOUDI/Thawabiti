@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.18.21+1 - 2026-12-13
+
+- Recorded owner approval of [TD-15 — LifecycleAwareHistoricalReporting](docs/03_DAILY_CONSTANTS.md#td-15), including TD-15-R01–R37, in specification revision 1.15.0. Defined lifecycle-aware report inclusion, last-logical-day quota attribution, equal aggregation, derived-statistic invalidation and preservation of future exported snapshots. Preserved Balanced MVP scope.
+- Updated task and approval records; TD-16 and implementation remain pending. Verified version helper preview, completion and same-ID replay using the matching source blob in an isolated workspace. The owner's local receipt ledger was not accessed. No Flutter code changed.
+
 ## 1.18.20+1 - 2026-12-13
 
 - Recorded owner approval of [TD-14 — FixedElapsedTrashRetention](docs/03_DAILY_CONSTANTS.md#td-14), including TD-14-R01–R35, in specification revision 1.14.0. Defined fixed 720-hour retention, exclusive restoration cutoff, independent correction windows, observed expiration, atomic purge and retry behavior. Preserved Balanced MVP scope.
