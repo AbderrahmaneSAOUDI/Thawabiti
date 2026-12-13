@@ -28,7 +28,8 @@
 - [x] توثيق اعتماد [TD-14 — FixedElapsedTrashRetention](../docs/03_DAILY_CONSTANTS.md#td-14) وقواعد TD-14-R01–R35؛ لم تُنفذ اختبارات الميزة.
 - [x] توثيق اعتماد [TD-15 — LifecycleAwareHistoricalReporting](../docs/03_DAILY_CONSTANTS.md#td-15) وقواعد TD-15-R01–R37؛ لم تُنفذ اختبارات الميزة.
 - [x] توثيق اعتماد [TD-16 — DriftRelationalPersistence](../docs/03_DAILY_CONSTANTS.md#td-16) وقواعد TD-16-R01–R50؛ لم تُنفذ قاعدة البيانات أو اختبارات الميزة.
-- [ ] مناقشة TD-17 — إدارة الحالة وطبقات التطبيق، واعتماده قبل التنفيذ.
+- [x] توثيق اعتماد [TD-17 — PragmaticFeatureFirstArchitecture + Riverpod](../docs/03_DAILY_CONSTANTS.md#td-17) وقواعد TD-17-R01–R50؛ لم تُنفذ المعمارية أو اختبارات الميزة.
+- [ ] مناقشة TD-18 — حفظ Web مقارنةً بـ Android، واعتماده قبل التنفيذ.
 
 - [ ] مراجعة المتطلبات المعتمدة وحسم [المسائل المفتوحة](../docs/03_DAILY_CONSTANTS.md#08-مسائل-التصميم-التقني-المفتوحة) المؤثرة في MVP.
 - [ ] تقييم التخزين المحلي واختيار استراتيجية الحفظ والترحيل ضمن التصميم المعماري.

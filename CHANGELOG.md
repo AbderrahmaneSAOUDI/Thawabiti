@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.18.23+1 - 2026-12-13
+
+- Recorded owner approval of [TD-17 — PragmaticFeatureFirstArchitecture + Riverpod](docs/03_DAILY_CONSTANTS.md#td-17), including S3 and TD-17-R01–R50, in specification revision 1.17.0. Defined feature-first layering, practical MVVM, domain independence, state management, dependency injection, reliable commands and testability. Updated the code map to distinguish approved design from the unimplemented scaffold.
+- Updated task and approval records; TD-18 and implementation remain pending. Verified version helper preview, completion and same-ID replay using the matching source blob in an isolated workspace. No dependencies installed or Flutter code changed.
+
 ## 1.18.22+1 - 2026-12-13
 
 - Recorded owner approval of [TD-16 — DriftRelationalPersistence](docs/03_DAILY_CONSTANTS.md#td-16), including TD-16-R01–R50, in specification revision 1.16.0. Selected SQLite and Drift; defined identity, exact numeric persistence, atomic transactions, ownership, migrations, and privacy. Preserved Balanced MVP scope.
