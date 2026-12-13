@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.18.15+1 - 2026-12-13
+
+- Recorded owner approval of [TD-09 — TypeAwareMeasurementValidation](docs/03_DAILY_CONSTANTS.md#td-09), including TD-09-R01–R33 and both compatibility matrices, in approved specification revision 1.9.0. Defined measurement domains, zero-target rules, compatible policies, precision, and historical validation. Preserved Balanced MVP scope.
+- Updated task and approval records; TD-10 and implementation remain pending. Calculated the manifest version from the approved version rule; the local Python helper and receipt ledger were not executed in this GitHub-only operation. No Flutter code changed.
+
 ## 1.18.14+1 - 2026-12-13
 
 - Recorded owner approval of [TD-08 — SafeBoundaryRecurrenceTransition](docs/03_DAILY_CONSTANTS.md#td-08), including TD-08-R01–R30, in approved specification revision 1.8.0. Defined safe effective boundaries, partial first quotas, historical criteria, and streak unit continuity. Preserved Balanced MVP scope.
