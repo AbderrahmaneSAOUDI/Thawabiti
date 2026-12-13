@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.18.18+1 - 2026-12-13
+
+- Recorded owner approval of [TD-12 — EligibilitySetResolution](docs/03_DAILY_CONSTANTS.md#td-12), including TD-12-R01–R30, in specification revision 1.12.0. Defined distinct-day eligibility, exclusion unions, completion protection, and empty-quota classification. Preserved Balanced MVP scope.
+- Updated task and approval records; TD-13 and implementation remain pending. Verified version helper preview, completion and same-ID replay using the matching source blob in an isolated test workspace. The owner's local receipt ledger was not accessed. No Flutter code changed.
+
 ## 1.18.17+1 - 2026-12-13
 
 - Recorded owner approval of [TD-11 — ExplicitAbstinenceConfirmation](docs/03_DAILY_CONSTANTS.md#td-11), including TD-11-R01–R32, in specification revision 1.11.0. Defined explicit post-closure confirmation, distinct failure origins, and correction and quota behavior. Preserved Balanced MVP scope.
