@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.19.30+1 - 2026-12-14
+
+- Recorded owner-approved IDR-03 (DeferredBoundaryTransition, C1–C5 and C2a, 50 rules) in specification 2.2.0. Preserved prior rules and MVP scope. Three findings resolved in design; 20 remain. No implementation or feature tests.
+- Version calculated from Berlin date and prior manifest; local version helper receipt unavailable in this connector workflow.
+
 ## 1.19.29+1 - 2026-12-14
 
 - Recorded owner-approved IDR-02 (OwnershipAwareHybridDeletion, C1–C4, 50 rules) and conceptual ownership matrix in specification 2.1.0. Preserved all prior rules and retention-cycle retry safety. Both P0 findings resolved in design; 21 findings remain. No Flutter code or feature tests changed.

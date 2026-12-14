@@ -160,3 +160,7 @@
 ## IDR-02
 
 - [x] 2026-12-14 — قرار المالك: اعتماد الخيار C — OwnershipAwareHybridDeletion مع C1 — ExplicitOwnershipMatrix وC2 — RestrictedSharedDataDeletion وC3 — TwoPhaseDurableDeletion وC4 — TransactionalDerivedInvalidation والقواعد IDR-02-R01 إلى IDR-02-R50. ملاحظاتي: لا توجد. [المواصفة 2.1.0](../docs/03_DAILY_CONSTANTS.md#idr-02). حُفظ نص القواعد وتسميات المالك مع بيان التكافؤ وعدم إسقاط ضمانات الدورة. لا تنفيذ. إصدار MINOR لإضافة تصميم متوافق.
+
+## IDR-03
+
+- [x] 2026-12-14 — قرار المالك: اعتماد الخيار C — DeferredBoundaryTransition مع C1 — NextLogicalDayActivation وC2 — SingleBridgingLogicalDay وC2a — UnrestrictedTransition وC3 — ReplaceablePendingBoundaryChange وC4 — HistoricalBoundaryVersioning وC5 — DeterministicBoundaryTransitionOrdering والقواعد IDR-03-R01 إلى IDR-03-R50. ملاحظاتي: لا توجد. [المواصفة 2.2.0](../docs/03_DAILY_CONSTANTS.md#idr-03). إصدار MINOR لاستكمال فجوة تصميمية دون تعديل القواعد السابقة. لا تنفيذ.
