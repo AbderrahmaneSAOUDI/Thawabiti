@@ -164,3 +164,7 @@
 ## IDR-03
 
 - [x] 2026-12-14 — قرار المالك: اعتماد الخيار C — DeferredBoundaryTransition مع C1 — NextLogicalDayActivation وC2 — SingleBridgingLogicalDay وC2a — UnrestrictedTransition وC3 — ReplaceablePendingBoundaryChange وC4 — HistoricalBoundaryVersioning وC5 — DeterministicBoundaryTransitionOrdering والقواعد IDR-03-R01 إلى IDR-03-R50. ملاحظاتي: لا توجد. [المواصفة 2.2.0](../docs/03_DAILY_CONSTANTS.md#idr-03). إصدار MINOR لاستكمال فجوة تصميمية دون تعديل القواعد السابقة. لا تنفيذ.
+
+## IDR-04
+
+- [x] 2026-12-14 — قرار المالك: اعتماد الخيار C — DeferredWeekBoundaryTransition مع C1 — NextOriginalWeekEndActivation وC2 — SingleShortBridgingWeek وC3 — AvailableDaysTransitionQuota وC4 — ReplaceablePendingWeekChange وC5 — HistoricalWeekCalendarVersioning وC6 — DeterministicCombinedBoundaryOrdering وS1 — EqualQuotaUnit وV2 — IndependentWeekCalendarVersion والقواعد IDR-04-R01 إلى IDR-04-R50. ملاحظاتي: لا توجد. [المواصفة 2.3.0](../docs/03_DAILY_CONSTANTS.md#idr-04). إصدار MINOR لاستكمال فجوة تصميمية دون تعديل القواعد السابقة. لا تنفيذ.

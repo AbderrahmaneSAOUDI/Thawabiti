@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.19.31+1 - 2026-12-14
+
+- Recorded owner-approved IDR-04 (DeferredWeekBoundaryTransition, C1–C6, S1 and V2, 50 rules) in specification 2.3.0. Preserved prior rules and MVP scope. Four findings resolved in design; 19 remain. No implementation or feature tests.
+- Version calculated from Berlin date and prior manifest; local version helper execution and receipt unavailable in this connector workflow.
+
 ## 1.19.30+1 - 2026-12-14
 
 - Recorded owner-approved IDR-03 (DeferredBoundaryTransition, C1–C5 and C2a, 50 rules) in specification 2.2.0. Preserved prior rules and MVP scope. Three findings resolved in design; 20 remain. No implementation or feature tests.
