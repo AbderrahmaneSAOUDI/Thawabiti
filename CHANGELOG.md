@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.19.29+1 - 2026-12-14
+
+- Recorded owner-approved IDR-02 (OwnershipAwareHybridDeletion, C1–C4, 50 rules) and conceptual ownership matrix in specification 2.1.0. Preserved all prior rules and retention-cycle retry safety. Both P0 findings resolved in design; 21 findings remain. No Flutter code or feature tests changed.
+- Version calculated from the Berlin calendar date and prior manifest; local version helper receipt not available in this connector workflow.
+
 ## 1.19.28+1 - 2026-12-14
 
 - Recorded owner-approved IDR-01 (C + C2 + C3, 40 rules) in Daily Constants specification 2.0.0. Reconciled trash expiration and restoration with verified elapsed time; preserved offline operation and MVP scope. Review remains open (22 findings). No Flutter code or feature tests changed.

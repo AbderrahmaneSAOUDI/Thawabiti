@@ -156,3 +156,7 @@
 ## IDR-01
 
 - [x] 2026-12-14 — اعتماد صريح من صاحب المشروع: «اعتماد الخيار C — ConservativeTimeVerifiedRetention مع C2 — VerifiedElapsedTimeOnly وC3 — ManualResolutionOnUncertainty والقواعد IDR-01-R01 إلى IDR-01-R40». ملاحظاتي: لا توجد. توثيق [المواصفة 2.0.0](../docs/03_DAILY_CONSTANTS.md#idr-01) وتحديث سجل المراجعة؛ لا تنفيذ برمجي أو اختبارات ميزة. اختير MAJOR لأن شرط الاستعادة والحذف تغير سلوكيًا. تحقق الإصدار في بيئة معزولة؛ سجل Antigravity المحلي غير متاح.
+
+## IDR-02
+
+- [x] 2026-12-14 — قرار المالك: اعتماد الخيار C — OwnershipAwareHybridDeletion مع C1 — ExplicitOwnershipMatrix وC2 — RestrictedSharedDataDeletion وC3 — TwoPhaseDurableDeletion وC4 — TransactionalDerivedInvalidation والقواعد IDR-02-R01 إلى IDR-02-R50. ملاحظاتي: لا توجد. [المواصفة 2.1.0](../docs/03_DAILY_CONSTANTS.md#idr-02). حُفظ نص القواعد وتسميات المالك مع بيان التكافؤ وعدم إسقاط ضمانات الدورة. لا تنفيذ. إصدار MINOR لإضافة تصميم متوافق.
