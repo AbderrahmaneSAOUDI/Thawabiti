@@ -172,3 +172,7 @@
 ## IDR-05
 
 - [x] 2026-12-14 — قرار المالك: اعتماد الخيار C — ExplicitStartDateActivation مع C1 — NextLogicalDayDefault وC2 — ExplicitSameDayActivation وC3 — FutureLogicalDateActivation وC4 — NoRetroactiveActivation وC5 — FullTargetPartialFirstDay وC6 — ImmutableActivatedStartDate وC7 — ProspectiveEndDateManagement وC8 — LifecycleIndependentActivityRange وP1 — RejectPastStart وB3 — EditableUntilActivation وE2 — InactiveByDateRange وH2 — PostActivationCreditOnly والقواعد IDR-05-R01 إلى IDR-05-R60. ملاحظاتي: لا توجد. [المواصفة 2.4.0](../docs/03_DAILY_CONSTANTS.md#idr-05). إصدار MINOR لاستكمال فجوة تصميمية دون تعديل القواعد السابقة. لا تنفيذ.
+
+## IDR-06
+
+- [x] 2026-12-14 — قرار المالك: اعتماد الخيار C — MeasurementAwareCompletionEntries مع C1 — AdditiveQuantitativeEntries وC2 — SingleBooleanValue وC3 — SingleSelectedTimeOccurrence وC4 — AbstinenceEvidenceEntries وC5 — ExplicitEntryMutation وC6 — StableEntryIdentityAndIdempotency وC7 — HistoricalCorrectionBoundaries وC8 — AtomicAggregationAndEvaluation وC9 — MinimalCurrentEntryHistory وQ1 — AdditiveOnly وT4 — SingleExplicitOccurrence وD1 — ManualDurationAmounts وH1 — CurrentEntriesOnly والقواعد IDR-06-R01 إلى IDR-06-R60. ملاحظاتي: لا توجد. [المواصفة 2.5.0](../docs/03_DAILY_CONSTANTS.md#idr-06). إصدار MINOR لاستكمال فجوة تصميمية دون تعديل القواعد السابقة. لا تنفيذ.

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.19.33+1 - 2026-12-14
+
+- Recorded owner-approved IDR-06 (MeasurementAwareCompletionEntries, C1–C9, Q1, T4, D1, H1, 60 rules) in specification 2.5.0. Preserved prior rules and MVP scope. Six findings resolved in design; 17 remain. No implementation or feature tests.
+- Version calculated from Berlin date and prior manifest; local version helper execution and receipt unavailable in this connector workflow.
+
 ## 1.19.32+1 - 2026-12-14
 
 - Recorded owner-approved IDR-05 (ExplicitStartDateActivation, C1–C8, P1, B3, E2 and H2, 60 rules) in specification 2.4.0. Preserved prior rules and MVP scope. Five findings resolved in design; 18 remain. No implementation or feature tests.
