@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.19.28+1 - 2026-12-14
+
+- Recorded owner-approved IDR-01 (C + C2 + C3, 40 rules) in Daily Constants specification 2.0.0. Reconciled trash expiration and restoration with verified elapsed time; preserved offline operation and MVP scope. Review remains open (22 findings). No Flutter code or feature tests changed.
+- Verified version helper preview, completion and replay in an isolated workspace with matching script blob.
+
 ## 1.18.27+1 - 2026-12-13
 
 - Recorded the initial [Integrated Design Review](docs/14_INTEGRATED_DESIGN_REVIEW.md) of the approved Daily Constants specification 1.20.0, covering all 15 product decisions and 636 technical rules. Classified 23 findings; owner resolutions and review closure remain pending. Updated task records and code-map status. No approved rule or Flutter code changed.
