@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.20.34+1 - 2026-12-15
+
+- Recorded owner-approved IDR-07 (65 rules) in specification 2.6.0; preserved all prior rules, including TD-10-R24. Seven findings resolved in design; 16 remain. No implementation or feature tests.
+- Version calculated according to the Berlin calendar and patch increment; local version helper and Antigravity receipt unavailable in this connector workflow.
+
 ## 1.19.33+1 - 2026-12-14
 
 - Recorded owner-approved IDR-06 (MeasurementAwareCompletionEntries, C1–C9, Q1, T4, D1, H1, 60 rules) in specification 2.5.0. Preserved prior rules and MVP scope. Six findings resolved in design; 17 remain. No implementation or feature tests.

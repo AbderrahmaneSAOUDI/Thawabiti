@@ -176,3 +176,7 @@
 ## IDR-06
 
 - [x] 2026-12-14 — قرار المالك: اعتماد الخيار C — MeasurementAwareCompletionEntries مع C1 — AdditiveQuantitativeEntries وC2 — SingleBooleanValue وC3 — SingleSelectedTimeOccurrence وC4 — AbstinenceEvidenceEntries وC5 — ExplicitEntryMutation وC6 — StableEntryIdentityAndIdempotency وC7 — HistoricalCorrectionBoundaries وC8 — AtomicAggregationAndEvaluation وC9 — MinimalCurrentEntryHistory وQ1 — AdditiveOnly وT4 — SingleExplicitOccurrence وD1 — ManualDurationAmounts وH1 — CurrentEntriesOnly والقواعد IDR-06-R01 إلى IDR-06-R60. ملاحظاتي: لا توجد. [المواصفة 2.5.0](../docs/03_DAILY_CONSTANTS.md#idr-06). إصدار MINOR لاستكمال فجوة تصميمية دون تعديل القواعد السابقة. لا تنفيذ.
+
+## IDR-07
+
+- [x] 2026-12-15 — قرار المالك: اعتماد الخيار C — OpportunityAwareEligibilityWithCompletionProtection مع C1 إلى C9 وC10 — ExistingTravelExclusionPrecedence وW1 — AnyNonEmptyOpportunity وS3 — NotScheduledWithTemporalReason وE2 — ReversibleOpenPeriodEligibility وT3 — OpeningBoundaryAnchoredTarget والقواعد المعدلة IDR-07-R01 إلى IDR-07-R65. أوافق على أولوية الاستبعاد الإلزامي وفق TD-10-R24 حتى عند وجود إنجاز صحيح، مع حفظ بياناته ومرجعيته، ودون تعديل TD-10-R24 أو أي قاعدة سابقة. ملاحظاتي: لا توجد. [المواصفة 2.6.0](../docs/03_DAILY_CONSTANTS.md#idr-07). إصدار MINOR لاستكمال فجوة تصميمية. لا تنفيذ.
