@@ -34,8 +34,8 @@
 - [ ] Identify non-functional requirements.
 - [ ] Define business rules.
 - [ ] Define acceptance criteria.
-- [x] Record the approved [Daily Constants Balanced MVP scope](../docs/03_DAILY_CONSTANTS.md#dc-d15).
-- [ ] Document [Balanced MVP requirements](../docs/03_DAILY_CONSTANTS.md#dc-d15) in [the general requirements](../docs/02_REQUIREMENTS.md) during technical planning. Keep requirements for other systems pending until their specifications are approved.
+- [x] Record the approved [Daily Constants Balanced MVP scope](../docs/03_DAILY_CONSTANTS.md#1-الغرض-والنطاق).
+- [ ] Document [Balanced MVP requirements](../docs/03_DAILY_CONSTANTS.md#1-الغرض-والنطاق) in [the general requirements](../docs/02_REQUIREMENTS.md) during technical planning. Keep requirements for other systems pending until their specifications are approved.
 
 ## Phase 03 — User Experience and Design
 
@@ -64,7 +64,8 @@
 - [ ] Extend the existing test map.
 - [ ] Complete `docs/11_TESTING.md`.
 - [x] Record the [Daily Constants development roadmap](../docs/12_ROADMAP.md).
-- [ ] Start the [Daily Constants technical design](03_CORE_FEATURES.md#01-التصميم-التقني) upon owner authorization.
+- [x] Adopt Daily Constants specification 3.0.0 after TSR/PUSR; see [technical planning](03_CORE_FEATURES.md#01-التصميم-التقني).
+- [ ] Prepare the minimal detailed data model and screen flows before authorized implementation.
 
 ## Phase 05 — Development Environment
 

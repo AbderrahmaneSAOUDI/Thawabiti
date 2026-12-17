@@ -10,6 +10,6 @@
 
 The [Balanced MVP acceptance checklist](03_DAILY_CONSTANTS.md#شروط-قبول-mvp)
 and its [verification tasks](../TODO/03_CORE_FEATURES.md#08-التحقق-وقبول-mvp)
-are pending. Use the specification's worked examples and open design scenarios
+are pending. Use AC01–AC15 and the specification's worked examples
 when adding executable checks. Add feature and migration test paths here as
 those checks become available.

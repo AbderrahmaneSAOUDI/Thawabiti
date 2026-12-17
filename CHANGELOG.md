@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.22.36+1 - 2026-12-17
+
+- Approved Daily Constants specification 3.0.0 after owner TSR/PUSR approval: 70 consolidated rules, traceability for 1,011 historical rules, 15 acceptance scenarios. Supersedes conflicting 2.6.0 decisions; updates task lists, prompts, code map, roadmap and historical review status. Preserves existing application source and dependencies; no implementation or feature tests.
+- Application version advanced from 1.22.35+1 according to the Berlin calendar (22 days) and one patch increment. Local Antigravity completion receipt and version-helper execution are unavailable in this connector workflow.
+
 ## 1.20.34+1 - 2026-12-15
 
 - Recorded owner-approved IDR-07 (65 rules) in specification 2.6.0; preserved all prior rules, including TD-10-R24. Seven findings resolved in design; 16 remain. No implementation or feature tests.
