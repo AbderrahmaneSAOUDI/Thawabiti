@@ -42,7 +42,7 @@
 - [ ] Define user journeys.
 - [ ] Define application screens.
 - [ ] Define navigation.
-- [ ] Define Arabic RTL requirements.
+- [x] Record approved Arabic RTL / English LTR and Liquid Glass requirements in [UI design addendum](../docs/07_UI_DESIGN.md).
 - [ ] Complete `docs/06_USER_EXPERIENCE.md`.
 - [ ] Establish the design system.
 - [ ] Generate wireframes and mockups using free tools.
@@ -65,7 +65,7 @@
 - [ ] Complete `docs/11_TESTING.md`.
 - [x] Record the [Daily Constants development roadmap](../docs/12_ROADMAP.md).
 - [x] Adopt Daily Constants specification 3.0.0 after TSR/PUSR; see [technical planning](03_CORE_FEATURES.md#01-التصميم-التقني).
-- [ ] Prepare the minimal detailed data model and screen flows before authorized implementation.
+- [ ] IMP-00: formally consolidate the owner-approved detailed design and implementation plan before authorized implementation.
 
 ## Phase 05 — Development Environment
 
@@ -102,7 +102,7 @@ See `TODO/01_SETUP.md` for existing setup tasks.
 - [ ] Run unit tests.
 - [ ] Run widget tests.
 - [ ] Verify offline functionality.
-- [ ] Verify Arabic RTL behavior.
+- [ ] Verify Arabic RTL and English LTR, localization, Liquid Glass levels and appearance persistence.
 - [ ] Verify data persistence.
 - [ ] Test on a physical Android phone.
 - [ ] Verify the [Balanced MVP acceptance conditions](../docs/03_DAILY_CONSTANTS.md#شروط-قبول-mvp).

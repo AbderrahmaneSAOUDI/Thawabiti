@@ -20,3 +20,5 @@ The Flutter application is initialized inside `app/` for Android. `app/lib/main.
 | [docs/13_PROJECT_STRUCTURE.md](13_PROJECT_STRUCTURE.md) | Empty placeholder for future project structure documentation |
 
 See the [test map](11_TESTING.md) for executable checks.
+
+The approved [UI and localization addendum](07_UI_DESIGN.md) adds Liquid Glass-inspired presentation, Arabic/English localization and independent local appearance preferences. No domain or database schema change; implementation remains pending.

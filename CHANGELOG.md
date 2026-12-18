@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.23.37+1 - 2026-12-18
+
+- Recorded owner-approved SDD-04-J–P Liquid Glass-inspired UI and Arabic/English localization requirements in the existing UI design document; updated project references, roadmap, tasks and planned AC15 checks before IMP-00. Specification 3.0.0, domain rules, application source and dependencies unchanged. IMP-00 and feature tests remain pending.
+- Version calculated from Berlin calendar (23 days) and one patch increment; local Antigravity version-helper execution and receipt unavailable in connector workflow.
+
 ## 1.22.36+1 - 2026-12-17
 
 - Approved Daily Constants specification 3.0.0 after owner TSR/PUSR approval: 70 consolidated rules, traceability for 1,011 historical rules, 15 acceptance scenarios. Supersedes conflicting 2.6.0 decisions; updates task lists, prompts, code map, roadmap and historical review status. Preserves existing application source and dependencies; no implementation or feature tests.

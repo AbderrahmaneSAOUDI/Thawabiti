@@ -7,3 +7,7 @@
 - Android للإنتاج وWeb للمعاينة ببيانات اصطناعية. لا تبعية مدفوعة أو خدمات خارجية إلزامية.
 - استعمل [مهارة الثوابت](../.agents/skills/daily-constants/SKILL.md) و[شروط القبول](../docs/03_DAILY_CONSTANTS.md#شروط-قبول-mvp). لا تبدأ التنفيذ دون تفويض.
 - اتبع [AGENTS.md](../AGENTS.md) وقواعد الإصدار وGit.
+
+## Approved UI addendum
+
+Follow [SDD-04-J–P](../docs/07_UI_DESIGN.md) for Liquid Glass-inspired Flutter UI, Arabic RTL and English LTR only, persistent preferences and visual acceptance. IMP-00 remains pending; this reference does not authorize implementation.

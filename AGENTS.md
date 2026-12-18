@@ -190,7 +190,8 @@ full archives, and unrelated documents during routine work.
 ## 10. Design Principles
 
 - Prioritize simplicity and ease of use.
-- Support Arabic and right-to-left layouts.
+- Support exactly Arabic (RTL, default) and English (LTR), with immediate switching and locally persisted preference.
+- Follow the approved [Liquid Glass-inspired UI and localization requirements](docs/07_UI_DESIGN.md).
 - Minimize unnecessary user interactions.
 - Avoid distracting interface elements.
 - Do not require manual design work from the user.

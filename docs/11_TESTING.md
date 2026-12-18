@@ -13,3 +13,7 @@ and its [verification tasks](../TODO/03_CORE_FEATURES.md#08-التحقق-وقب�
 are pending. Use AC01–AC15 and the specification's worked examples
 when adding executable checks. Add feature and migration test paths here as
 those checks become available.
+
+## Pending AC15 visual and localization checks
+
+Follow [SDD-04-P](07_UI_DESIGN.md): Arabic RTL and English LTR × Light/Dark × Full/Reduced/Solid (12 combinations), plus System Theme. Verify translation completeness, directional layout, large text, contrast, no clipping, immediate switching, persistence, offline operation, unchanged domain data and real Android performance. These checks are planned, not passed.
