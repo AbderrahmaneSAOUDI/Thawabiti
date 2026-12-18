@@ -14,7 +14,7 @@
 - Follow a local-first architecture.
 - All essential features must work offline.
 - Use a local database for persistent storage.
-- Firebase and Cloudflare are potential future options for synchronization and backup. Neither is approved yet.
+- Offline-first + Cloud Sync is owner-approved: Firebase Spark only, Firestore Standard and Google Sign-In. See [approved scope and no-billing policy](docs/10_SYNC_AND_BACKUP.md). Formal specification 4.0.0 consolidation is pending IMP-00; do not implement the conflicting local-only scope of 3.0.0.
 - Use Markdown for project documentation and reports.
 - Do not introduce unnecessary technologies or dependencies.
 
@@ -34,7 +34,7 @@
 - Use free and open-source tools whenever possible.
 - Do not introduce paid subscriptions, paid APIs, or paid AI design tools.
 - Do not activate billing accounts.
-- Do not select services that require payment without explicit user approval.
+- Zero-Cost & No-Billing Policy: never add a payment card, link Cloud Billing, activate Blaze or paid trials, or use billing-required services. Stop and report any payment requirement; preserve local operation and pending changes when free quotas are exhausted. See [policy](docs/10_SYNC_AND_BACKUP.md).
 
 ## 5. Core Project Concepts
 

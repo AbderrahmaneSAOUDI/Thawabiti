@@ -59,13 +59,13 @@
 - [ ] Extend the existing code map without removing it.
 - [ ] Complete `docs/09_ARCHITECTURE.md`.
 - [ ] Define backup and restoration.
-- [ ] Evaluate optional cloud synchronization.
+- [x] Record owner-approved Offline-First + Cloud Sync and [Zero-Cost & No-Billing Policy](../docs/10_SYNC_AND_BACKUP.md).
 - [ ] Complete `docs/10_SYNC_AND_BACKUP.md`.
 - [ ] Extend the existing test map.
 - [ ] Complete `docs/11_TESTING.md`.
 - [x] Record the [Daily Constants development roadmap](../docs/12_ROADMAP.md).
 - [x] Adopt Daily Constants specification 3.0.0 after TSR/PUSR; see [technical planning](03_CORE_FEATURES.md#01-التصميم-التقني).
-- [ ] IMP-00: formally consolidate the owner-approved detailed design and implementation plan before authorized implementation.
+- [ ] IMP-00: formally consolidate specification 4.0.0, SDD-01–05, CSDR/CSDD, AC01–28 and the 14-stage implementation plan before authorized implementation.
 
 ## Phase 05 — Development Environment
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.23.38+1 - 2026-12-18
+
+- Recorded owner-approved Zero-Cost & No-Billing Policy and Offline-First + Cloud Sync scope; updated agent constraints, README, roadmap and task records. IMP-00 remains pending; specification 3.0.0 unchanged pending consolidation into 4.0.0. No application source, dependencies or Firebase configuration changed.
+- Version calculated from Berlin calendar (23 days) and one patch increment; local version helper and receipt unavailable in connector workflow.
+
 ## 1.23.37+1 - 2026-12-18
 
 - Recorded owner-approved SDD-04-J–P Liquid Glass-inspired UI and Arabic/English localization requirements in the existing UI design document; updated project references, roadmap, tasks and planned AC15 checks before IMP-00. Specification 3.0.0, domain rules, application source and dependencies unchanged. IMP-00 and feature tests remain pending.
