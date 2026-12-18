@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.23.39+1 - 2026-12-18
+
+- Recorded the IMP-00 source audit and blocker, verified official Firebase Spark limits, and identified the 3.0.0/cloud-scope conflict without changing approved requirements. IMP-00 remains open; full prior design and prompt must be recovered. No code, dependency, Firebase setup, acceptance matrix or specification change; IMP-01 not started.
+- Verified the repository version helper (matching Git blob) with a temporary manifest fixture and repeated completion ID; applied its 1.23.39+1 result to the remote manifest. The Antigravity workspace receipt and local Git state are unavailable to the connector; only remote task-owned paths are committed.
+
 ## 1.23.38+1 - 2026-12-18
 
 - Recorded owner-approved Zero-Cost & No-Billing Policy and Offline-First + Cloud Sync scope; updated agent constraints, README, roadmap and task records. IMP-00 remains pending; specification 3.0.0 unchanged pending consolidation into 4.0.0. No application source, dependencies or Firebase configuration changed.
