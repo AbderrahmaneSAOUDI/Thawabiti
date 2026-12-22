@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.27.40+1 - 2026-12-22
+
+- Preserved the owner's recovered IMP-00 design archive and available final prompt byte-for-byte as a non-normative reference in docs/16_DAILY_CONSTANTS_DESIGN_ARCHIVE.md. Updated the recovery log and open task. Individual CSDR/CSDD decisions and complete final specification/design/acceptance sources are still missing; IMP-00 remains blocked. No application code, dependencies, Firebase setup, approved specification, or acceptance criteria changed.
+- Calculated the manifest version from the repository's Berlin calendar rule (27 days since 2026-11-25, patch 39 to 40, build unchanged). Original local helper execution and workspace completion receipt are unavailable in the connector workflow.
+
 ## 1.23.39+1 - 2026-12-18
 
 - Recorded the IMP-00 source audit and blocker, verified official Firebase Spark limits, and identified the 3.0.0/cloud-scope conflict without changing approved requirements. IMP-00 remains open; full prior design and prompt must be recovered. No code, dependency, Firebase setup, acceptance matrix or specification change; IMP-01 not started.
