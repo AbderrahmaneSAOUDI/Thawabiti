@@ -21,4 +21,4 @@ The owner selected Android ID `com.saoudi.thawabiti` and Firebase project ID `th
 - [x] Build the Android debug APK and verify its v2 signature, launcher, package ID and version 1.27.42+1.
 - [x] Create the owner-approved Firebase project. Verify owner role, disabled and unlinked billing, and zero storage buckets. See [cloud evidence](../docs/10_SYNC_AND_BACKUP.md).
 - [ ] Verify Firestore Standard before registering Android. The owner explicitly deferred database creation and Android registration. Keep Web disconnected.
-- [ ] Launch this revision on the physical Redmi Note 8 Pro running Android 11.
+- [x] Launch debug APK 1.27.42+1 on the physical Redmi Note 8 Pro running Android 11.
