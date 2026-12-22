@@ -22,7 +22,10 @@ LINE = re.compile(rb"version:[ \t]+(" + VERSION + rb")(?:[ \t]+#[^\r\n]*)?[ \t]*
 
 
 def read_version(path):
-    data = path.read_bytes()
+    return parse_version(path.read_bytes())
+
+
+def parse_version(data):
     start = 3 if data.startswith(b"\xef\xbb\xbf") else 0
     keys = list(KEY.finditer(data[start:]))
     if len(keys) == 1:

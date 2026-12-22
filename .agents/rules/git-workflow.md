@@ -21,8 +21,9 @@ Do not create an empty commit when the prompt produces no repository changes.
 
 ## Commit message format
 
-The owner's correction of 2026-12-22 applies to the commit introducing it
-and every subsequent commit. Use the following subject format.
+The owner extended the version rule on 2026-12-22 to the entire GitHub
+history starting with the first commit containing `app/pubspec.yaml`.
+Keep the five earlier commits unchanged. Use this subject format.
 
 `vMAJOR.MINOR.PATCH: short description`
 
@@ -36,17 +37,23 @@ independent commit counter. Complete the request with the version helper
 before choosing the final commit subject. Do not increment the version
 again just to name a commit or retry the same request. If more than one
 commit is necessary within a request, derive each prefix from the manifest
-in its own tree. Document revisions remain independent.
+in its own tree. Commits with the same version share the same prefix.
+Document revisions remain independent.
 
-1. Before committing, verify the proposed prefix against MAJOR.MINOR.PATCH
-   in the manifest that will actually be committed.
-2. After committing, repeat the comparison using `git log -1 --format=%s`
-   and `git show HEAD:app/pubspec.yaml`. Resolve any mismatch before pushing.
-3. After pushing, confirm the upstream SHA and repeat the comparison using
-   the subject and manifest from that exact published commit.
+Run the [read-only check](../../scripts/check_commit_version.py) from the
+repository root. On Windows replace `python3` with `py -3`.
 
-Agents using the GitHub API must perform equivalent checks. Preserve all
-historical commit subjects, including the initial commit.
+1. Stage the intended manifest and run
+   `python3 scripts/check_commit_version.py --staged "MESSAGE"` with the
+   proposed subject. Verify that the commit will use that staged manifest.
+2. Run `python3 scripts/check_commit_version.py HEAD` after committing.
+   Resolve any mismatch before pushing.
+3. After pushing, confirm the GitHub branch tip equals the local SHA and
+   run `python3 scripts/check_commit_version.py SHA` for that published commit.
+
+Agents using the GitHub API must perform equivalent checks. To audit a full
+branch, run `python3 scripts/check_commit_version.py --history REVISION`
+in a complete checkout. A failed check does not authorize a history rewrite.
 
 ## Renaming existing commits
 
@@ -59,6 +66,12 @@ all existing changes and commit authorship. Use `--force-with-lease`, never
 plain `--force`, and stop if the upstream changed since inspection or the
 rewrite would discard commits that are outside the requested scope. Report
 the old and new branch tips and the rewritten range.
+
+For an authorized version correction, change only mismatched subject
+prefixes. Preserve descriptions, message bodies, authors, committers,
+timestamps, commit order and every file tree. Keep a local backup and
+compare the original and rewritten histories before publishing. Audit
+the full branch before and after pushing.
 
 If the branch has no GitHub upstream or an unexpected history conflict
 prevents a safe rewrite, stop and report the situation instead of guessing.

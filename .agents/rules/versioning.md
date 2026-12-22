@@ -12,12 +12,15 @@ Add exactly one to PATCH at the end of each completed Thawabiti user request,
 carrying it across days. For example, the next day's first completion takes
 `1.0.2+1` to `1.1.3+1`. Manage Android BUILD separately for distribution.
 
-For every new Git commit, use `vMAJOR.MINOR.PATCH: short description`.
+For every Git commit from the first manifest onward, use
+`vMAJOR.MINOR.PATCH: short description`.
 Derive the prefix from the actual manifest in that commit, excluding
 `+BUILD` from the prefix only. There is no independent commit counter.
 Follow the [Git workflow](git-workflow.md#commit-message-format) to verify
-the prefix before committing, after committing and after pushing. Preserve
-historical subjects and keep document revisions independent.
+the prefix before committing, after committing and after pushing. Reuse
+the same prefix when the manifest version repeats. Leave pre-manifest
+subjects and independent document revisions unchanged. Historical checks
+never count as prompt completions or change past manifests.
 
 From the repository root, use the [version helper](../../scripts/prompt_version.py)
 with Python 3.9+ and Europe/Berlin timezone data (system zoneinfo or Python

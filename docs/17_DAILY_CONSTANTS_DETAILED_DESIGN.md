@@ -13,7 +13,7 @@
 
 | المصدر | المصير |
 |---|---|
-| DC-D01–15 وTD-01–20 | [1.20.0 التاريخية](https://github.com/AbderrahmaneSAOUDI/Thawabiti/blob/0346cbe36cf84d029a6723eb3ca897635d00817b/docs/03_DAILY_CONSTANTS.md)، 636 قاعدة TD؛ لا إعادة تفعيل المستبدل |
+| DC-D01–15 وTD-01–20 | [1.20.0 التاريخية](https://github.com/AbderrahmaneSAOUDI/Thawabiti/blob/b2f1afe873e4cadae77daa6e8e8ed3562e561240/docs/03_DAILY_CONSTANTS.md)، 636 قاعدة TD؛ لا إعادة تفعيل المستبدل |
 | IDR / TSR / PUSR | [IDR](14_INTEGRATED_DESIGN_REVIEW.md)، [TSR/PUSR](15_TSR_PUSR_REVIEW.md)، [التتبع](15_TSR_PUSR_TRACEABILITY.csv) |
 | SDD-01–05 / SDD-04-A–P / SDD-05-A–J | معانٍ مسترجعة أدناه، لا نص حرفي كامل |
 | CSDR-01–14 | اعتماد جماعي؛ النصوص الفردية مفقودة |

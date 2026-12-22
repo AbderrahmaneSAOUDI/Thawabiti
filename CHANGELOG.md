@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.27.48+1 - 2026-12-22
+
+- Extended the [Git version rule](.agents/rules/git-workflow.md#commit-message-format) to all commits since Flutter setup at the owner's request. Each subject uses the version in its own `app/pubspec.yaml`, excluding the Android build number. Added a read-only check for the index, individual commits and branch history.
+- Corrected 48 prefixes in the range `bf0945d` through `4e7f176` (now `7bc5f74` through `e8ac0f0`). The last subject already matched. The five earlier commits predate the manifest. All historical file trees, authors, committers, timestamps and descriptions are unchanged.
+- Updated current documentation links to the same files in the rewritten history. Preserved the design archive, original test evidence and specification revisions.
+
 ## 1.27.47+1 - 2026-12-22
 
 - The owner corrected the Git prefix rule introduced in 1.27.46+1. Starting with this commit, use `vMAJOR.MINOR.PATCH: short description` from the commit's own `app/pubspec.yaml`. Keep `+BUILD` in the manifest for Android distribution. The separate commit counter remains retired.
@@ -26,7 +32,7 @@
 
 ## 1.27.43+1 - 2026-12-22
 
-- [v1.0.49](https://github.com/AbderrahmaneSAOUDI/Thawabiti/commit/2e8173d91db72c387b9fd06d39fbefad3cdccc89) recorded the project owner's physical tests of **1.27.42+1** on Redmi Note 8 Pro, Android 11. All six passed for `com.saoudi.thawabiti` (installation, crash-free launch, Arabic greeting, RTL direction, close and reopen, and launch in airplane mode).
+- [v1.27.43](https://github.com/AbderrahmaneSAOUDI/Thawabiti/commit/88051a3586f96a36f7a7ad4773855df55850b342) recorded the project owner's physical tests of **1.27.42+1** on Redmi Note 8 Pro, Android 11. All six passed for `com.saoudi.thawabiti` (installation, crash-free launch, Arabic greeting, RTL direction, close and reopen, and launch in airplane mode).
 
 ## 1.27.42+1 - 2026-12-22
 

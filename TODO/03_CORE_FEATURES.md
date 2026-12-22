@@ -2,7 +2,7 @@
 
 ## TASK 04.2
 
-- [x] اعتماد المواصفة الأولى والقرارات السابقة؛ تاريخها في [سجل الإنجاز](99_COMPLETED.md#task-042) و[2.6.0](https://github.com/AbderrahmaneSAOUDI/Thawabiti/blob/70c6ea69a2ff907b39dc12635da0b441d475f401/docs/03_DAILY_CONSTANTS.md).
+- [x] اعتماد المواصفة الأولى والقرارات السابقة؛ تاريخها في [سجل الإنجاز](99_COMPLETED.md#task-042) و[2.6.0](https://github.com/AbderrahmaneSAOUDI/Thawabiti/blob/131fd2b0672c96d79f4beafa346faf54c037943b/docs/03_DAILY_CONSTANTS.md).
 - [x] اعتماد [3.0.0](../docs/03_DAILY_CONSTANTS.md) بتاريخ 2026-12-17 بعد TSR/PUSR؛ [سجل المراجعة](../docs/15_TSR_PUSR_REVIEW.md) و[مصفوفة التتبع](../docs/15_TSR_PUSR_TRACEABILITY.csv). لا تنفيذ.
 
 ## 01. التصميم التقني

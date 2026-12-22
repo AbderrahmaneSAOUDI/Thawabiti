@@ -10,6 +10,7 @@ Android is the production target. Web is for synthetic preview only. In IMP-01, 
 | [.agents/rules/](../.agents/rules/) | On-demand conventions for versions, names, Flutter, and local data |
 | [.agents/skills/](../.agents/skills/) | Task procedures, one per directory |
 | [scripts/prompt_version.py](../scripts/prompt_version.py) | Local version helper used by release preparation and a future Stop handler |
+| [scripts/check_commit_version.py](../scripts/check_commit_version.py) | Read-only Git subject checks against the index, a commit or its history |
 | [app/pubspec.yaml](../app/pubspec.yaml) | Flutter manifest and application version |
 | [app/pubspec.lock](../app/pubspec.lock) | Tracked application dependency versions and hosted package hashes |
 | [app/lib/main.dart](../app/lib/main.dart) | Composition root and localized placeholder |

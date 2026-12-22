@@ -30,121 +30,121 @@
 ## TD-01
 
 - [x] 2026-12-01 — اعتمد صاحب المشروع صراحةً الخيار C — HistoricalTemporalContext والقواعد TD-01-R01 إلى TD-01-R13، بلا ملاحظات، وطلب تسجيل القرار والانتقال إلى TD-02.
-- [x] روجع التوافق مع DC-D06 وDC-D07 وDC-D08 وDC-D13 ونطاق Balanced MVP؛ سُجل القرار في [المواصفة الرسمية](https://github.com/AbderrahmaneSAOUDI/Thawabiti/blob/70c6ea69a2ff907b39dc12635da0b441d475f401/docs/03_DAILY_CONSTANTS.md#td-01) بالمراجعة 1.1.0. لا تغيير في قرارات المنتج؛ لا تنفيذ للميزة ولا اعتماد لـ TD-02.
+- [x] روجع التوافق مع DC-D06 وDC-D07 وDC-D08 وDC-D13 ونطاق Balanced MVP؛ سُجل القرار في [المواصفة الرسمية](https://github.com/AbderrahmaneSAOUDI/Thawabiti/blob/131fd2b0672c96d79f4beafa346faf54c037943b/docs/03_DAILY_CONSTANTS.md#td-01) بالمراجعة 1.1.0. لا تغيير في قرارات المنتج؛ لا تنفيذ للميزة ولا اعتماد لـ TD-02.
 - [x] تحقق حساب الإصدار 1.6.7+1 وإعادة المحاولة بالمعرف نفسه باستخدام نسخة مطابقة من أداة الإصدار في بيئة معزولة وملف إصدار تجريبي. لم يُفحص سجل الاستلام المحلي على جهاز المالك. اختبارات Flutter والميزة معلقة؛ لم تتغير شيفرة التطبيق.
 
 ## TD-02
 
 - [x] 2026-12-07 — اعتمد صاحب المشروع صراحةً الخيار C — AdaptiveDayTransition والقواعد TD-02-R01 إلى TD-02-R15، بلا ملاحظات، وطلب تسجيل القرار وتحديث الإصدار وGit والانتقال إلى TD-03.
-- [x] روجع التوافق مع DC-D06 وDC-D07 وDC-D13 وTD-01 ونطاق Balanced MVP؛ سُجل القرار في [المواصفة الرسمية](https://github.com/AbderrahmaneSAOUDI/Thawabiti/blob/70c6ea69a2ff907b39dc12635da0b441d475f401/docs/03_DAILY_CONSTANTS.md#td-02) بالمراجعة 1.2.0. تظل نهاية الفترة الجارية قابلة للتكييف حتى الإغلاق، ثم تُصان حدودها التاريخية. لا تغيير في نطاق المنتج أو تنفيذ للميزة أو اعتماد لـ TD-03.
+- [x] روجع التوافق مع DC-D06 وDC-D07 وDC-D13 وTD-01 ونطاق Balanced MVP؛ سُجل القرار في [المواصفة الرسمية](https://github.com/AbderrahmaneSAOUDI/Thawabiti/blob/131fd2b0672c96d79f4beafa346faf54c037943b/docs/03_DAILY_CONSTANTS.md#td-02) بالمراجعة 1.2.0. تظل نهاية الفترة الجارية قابلة للتكييف حتى الإغلاق، ثم تُصان حدودها التاريخية. لا تغيير في نطاق المنتج أو تنفيذ للميزة أو اعتماد لـ TD-03.
 - [x] تحقق الإصدار 1.12.8+1 عبر المعاينة والإكمال وإعادة المحاولة بالمعرف نفسه في بيئة معزولة باستخدام نسخة من أداة الإصدار مطابقة لمعرف Git blob في المستودع وملف إصدار تجريبي. لم يُفحص سجل الاستلام على حاسوب المالك؛ Flutter غير متاح في بيئة التنفيذ، ولم تتغير شيفرة التطبيق أو تُنفذ اختبارات الميزة.
 
 ## TD-03
 
 - [x] 2026-12-07 — اعتمد صاحب المشروع صراحةً الخيار C — DeterministicDSTResolution والقواعد TD-03-R01 إلى TD-03-R17، بلا ملاحظات، وطلب تسجيل القرار وتحديث الإصدار وGit والانتقال إلى TD-04.
-- [x] روجع التوافق مع DC-D02 وDC-D06 وDC-D07 وTD-01 وTD-02 ونطاق Balanced MVP؛ سُجل القرار في [المواصفة الرسمية](https://github.com/AbderrahmaneSAOUDI/Thawabiti/blob/70c6ea69a2ff907b39dc12635da0b441d475f401/docs/03_DAILY_CONSTANTS.md#td-03) بالمراجعة 1.3.0. لا تغيير في نطاق المنتج أو تنفيذ للميزة أو اعتماد لـ TD-04.
+- [x] روجع التوافق مع DC-D02 وDC-D06 وDC-D07 وTD-01 وTD-02 ونطاق Balanced MVP؛ سُجل القرار في [المواصفة الرسمية](https://github.com/AbderrahmaneSAOUDI/Thawabiti/blob/131fd2b0672c96d79f4beafa346faf54c037943b/docs/03_DAILY_CONSTANTS.md#td-03) بالمراجعة 1.3.0. لا تغيير في نطاق المنتج أو تنفيذ للميزة أو اعتماد لـ TD-04.
 - [x] تحقق الإصدار 1.12.9+1 باستخدام نسخة من أداة الإصدار تطابق Git blob `103dfc80c40c45dff4a1e111ea9a459bbcbfecdd`، مع ملف إصدار تجريبي ومعاينة وإكمال وإعادة محاولة ناجحة بالمعرف نفسه بتاريخ 2026-12-07 في بيئة معزولة. لم يُفحص سجل الاستلام المحلي على حاسوب المالك. لم تتغير شيفرة Flutter؛ لم تُنفذ اختبارات الميزة أو تحليل Flutter لعدم توفره.
 
 ## TD-04
 
 - [x] 2026-12-07 — اعتمد صاحب المشروع صراحةً الخيار C — FixedElapsedCorrectionWindow والقواعد TD-04-R01 إلى TD-04-R20، بلا ملاحظات، وطلب تسجيل القرار وتحديث الإصدار وGit والانتقال إلى TD-05.
-- [x] روجع التوافق مع DC-D06–DC-D09 وDC-D13–DC-D14 وTD-01–TD-03 ونطاق Balanced MVP؛ سُجل القرار في [المواصفة الرسمية](https://github.com/AbderrahmaneSAOUDI/Thawabiti/blob/70c6ea69a2ff907b39dc12635da0b441d475f401/docs/03_DAILY_CONSTANTS.md#td-04) بالمراجعة 1.4.0. لا تغيير في نطاق المنتج أو تنفيذ للميزة أو اعتماد لـ TD-05.
+- [x] روجع التوافق مع DC-D06–DC-D09 وDC-D13–DC-D14 وTD-01–TD-03 ونطاق Balanced MVP؛ سُجل القرار في [المواصفة الرسمية](https://github.com/AbderrahmaneSAOUDI/Thawabiti/blob/131fd2b0672c96d79f4beafa346faf54c037943b/docs/03_DAILY_CONSTANTS.md#td-04) بالمراجعة 1.4.0. لا تغيير في نطاق المنتج أو تنفيذ للميزة أو اعتماد لـ TD-05.
 - [x] تحقق الإصدار 1.12.10+1 في بيئة معزولة باستخدام نسخة من أداة الإصدار طابقت Git blob `103dfc80c40c45dff4a1e111ea9a459bbcbfecdd`، وملف إصدار تجريبي، واختبار المعاينة والإكمال وإعادة المحاولة بالمعرف نفسه بتاريخ 2026-12-07. لم يُفحص سجل الاستلام على حاسوب المالك؛ لم تتغير شيفرة Flutter ولم تُنفذ اختبارات الميزة أو تحليل Flutter لعدم توفره.
 
 ## TD-05
 
 - [x] 2026-12-07 — اعتمد صاحب المشروع صراحةً الخيار C — DualLevelQuotaCorrection والقواعد TD-05-R01 إلى TD-05-R22، بلا ملاحظات، وطلب تسجيل القرار وتحديث الإصدار وGit والانتقال إلى TD-06.
-- [x] روجع التوافق مع DC-D03 وDC-D08–DC-D11 وDC-D13 وTD-01 وTD-04 ونطاق Balanced MVP؛ سُجل القرار في [المواصفة الرسمية](https://github.com/AbderrahmaneSAOUDI/Thawabiti/blob/70c6ea69a2ff907b39dc12635da0b441d475f401/docs/03_DAILY_CONSTANTS.md#td-05) بالمراجعة 1.5.0. لا تغيير في نطاق المنتج أو تنفيذ للميزة أو اعتماد لـ TD-06.
+- [x] روجع التوافق مع DC-D03 وDC-D08–DC-D11 وDC-D13 وTD-01 وTD-04 ونطاق Balanced MVP؛ سُجل القرار في [المواصفة الرسمية](https://github.com/AbderrahmaneSAOUDI/Thawabiti/blob/131fd2b0672c96d79f4beafa346faf54c037943b/docs/03_DAILY_CONSTANTS.md#td-05) بالمراجعة 1.5.0. لا تغيير في نطاق المنتج أو تنفيذ للميزة أو اعتماد لـ TD-06.
 - [x] تحقق الإصدار 1.12.11+1 في بيئة معزولة باستخدام نسخة من أداة الإصدار طابقت Git blob `103dfc80c40c45dff4a1e111ea9a459bbcbfecdd`، وملف إصدار تجريبي، ومعاينة وإكمال وإعادة محاولة ناجحة بالمعرف نفسه بتاريخ 2026-12-07. لم يُفحص سجل الاستلام المحلي على حاسوب المالك؛ لم تتغير شيفرة Flutter ولم تُنفذ اختبارات الميزة أو تحليل Flutter لعدم توفره.
 
 ## TD-06
 
 - [x] 2026-12-12 — اعتمد صاحب المشروع صراحةً الخيار C — AvailableDaysQuotaAdjustment والقواعد TD-06-R01 إلى TD-06-R22، بلا ملاحظات، وطلب تسجيل القرار وتحديث الإصدار وGit والانتقال إلى TD-07.
-- [x] روجع التوافق مع DC-D03 وDC-D09–DC-D13 وTD-04 وTD-05 ونطاق Balanced MVP؛ سُجل القرار في [المواصفة الرسمية](https://github.com/AbderrahmaneSAOUDI/Thawabiti/blob/70c6ea69a2ff907b39dc12635da0b441d475f401/docs/03_DAILY_CONSTANTS.md#td-06) بالمراجعة 1.6.0. لا تغيير في نطاق المنتج أو تنفيذ للميزة أو اعتماد لـ TD-07.
+- [x] روجع التوافق مع DC-D03 وDC-D09–DC-D13 وTD-04 وTD-05 ونطاق Balanced MVP؛ سُجل القرار في [المواصفة الرسمية](https://github.com/AbderrahmaneSAOUDI/Thawabiti/blob/131fd2b0672c96d79f4beafa346faf54c037943b/docs/03_DAILY_CONSTANTS.md#td-06) بالمراجعة 1.6.0. لا تغيير في نطاق المنتج أو تنفيذ للميزة أو اعتماد لـ TD-07.
 - [x] تحقق الإصدار 1.17.12+1 بتاريخ 2026-12-12 في بيئة معزولة باستخدام نسخة من أداة الإصدار تطابق Git blob `103dfc80c40c45dff4a1e111ea9a459bbcbfecdd` وملف إصدار تجريبي؛ نجحت المعاينة والإكمال وإعادة المحاولة بالمعرف نفسه دون زيادة ثانية. لم يُفحص سجل الاستلام المحلي على حاسوب المالك؛ لم تتغير شيفرة Flutter ولم تُنفذ اختبارات الميزة أو تحليل Flutter لعدم توفره.
 
 ## TD-07
 
 - [x] 2026-12-13 — اعتمد صاحب المشروع صراحةً الخيار C — BestEligibleDaysAggregation والقواعد TD-07-R01 إلى TD-07-R27، بلا ملاحظات، وطلب تسجيل القرار وتحديث الإصدار وGit والانتقال إلى TD-08.
-- [x] روجع التوافق مع DC-D03 وDC-D05 وDC-D09–DC-D13 وTD-05 وTD-06 ونطاق Balanced MVP؛ سُجل القرار في [المواصفة الرسمية](https://github.com/AbderrahmaneSAOUDI/Thawabiti/blob/70c6ea69a2ff907b39dc12635da0b441d475f401/docs/03_DAILY_CONSTANTS.md#td-07) بالمراجعة 1.7.0. لا تغيير في نطاق المنتج أو تنفيذ للميزة أو اعتماد لـ TD-08.
+- [x] روجع التوافق مع DC-D03 وDC-D05 وDC-D09–DC-D13 وTD-05 وTD-06 ونطاق Balanced MVP؛ سُجل القرار في [المواصفة الرسمية](https://github.com/AbderrahmaneSAOUDI/Thawabiti/blob/131fd2b0672c96d79f4beafa346faf54c037943b/docs/03_DAILY_CONSTANTS.md#td-07) بالمراجعة 1.7.0. لا تغيير في نطاق المنتج أو تنفيذ للميزة أو اعتماد لـ TD-08.
 - [x] تحقق الإصدار 1.18.13+1 بتطبيق أداة الإصدار المطابقة لـ Git blob `103dfc80c40c45dff4a1e111ea9a459bbcbfecdd` على ملف إصدار تجريبي في بيئة معزولة، باستخدام لحظة 2026-12-13T14:37:00+01:00؛ نجحت المعاينة والإكمال وإعادة المحاولة بالمعرف نفسه. لم يُفحص سجل الاستلام المحلي على حاسوب المالك. لم تتغير شيفرة Flutter ولم تُنفذ اختبارات الميزة أو تحليل Flutter.
 
 ## TD-08
 
 - [x] 2026-12-13 — اعتمد صاحب المشروع صراحةً الخيار C — SafeBoundaryRecurrenceTransition والقواعد TD-08-R01 إلى TD-08-R30، بلا ملاحظات، وطلب تسجيل القرار وتحديث الإصدار وGit والانتقال إلى TD-09.
-- [x] روجع التوافق مع DC-D03 وDC-D11 وDC-D13 وTD-01–TD-07 ونطاق Balanced MVP؛ سُجل القرار في [المواصفة الرسمية](https://github.com/AbderrahmaneSAOUDI/Thawabiti/blob/70c6ea69a2ff907b39dc12635da0b441d475f401/docs/03_DAILY_CONSTANTS.md#td-08) بالمراجعة 1.8.0. لا تغيير في نطاق المنتج أو تنفيذ للميزة أو اعتماد لـ TD-09.
+- [x] روجع التوافق مع DC-D03 وDC-D11 وDC-D13 وTD-01–TD-07 ونطاق Balanced MVP؛ سُجل القرار في [المواصفة الرسمية](https://github.com/AbderrahmaneSAOUDI/Thawabiti/blob/131fd2b0672c96d79f4beafa346faf54c037943b/docs/03_DAILY_CONSTANTS.md#td-08) بالمراجعة 1.8.0. لا تغيير في نطاق المنتج أو تنفيذ للميزة أو اعتماد لـ TD-09.
 - [x] تحقق الإصدار 1.18.14+1 باستخدام نسخة من أداة الإصدار تطابق Git blob `103dfc80c40c45dff4a1e111ea9a459bbcbfecdd`، وملف إصدار تجريبي في بيئة معزولة بتاريخ 2026-12-13 بتوقيت Europe/Berlin؛ نجحت المعاينة والإكمال وإعادة المحاولة بالمعرف نفسه. لم يُفحص سجل الاستلام المحلي على حاسوب المالك. لم تتغير شيفرة Flutter ولم تُنفذ اختبارات الميزة أو تحليل Flutter.
 
 ## TD-09
 
 - [x] 2026-12-13 — اعتمد صاحب المشروع صراحةً الخيار C — TypeAwareMeasurementValidation والقواعد TD-09-R01 إلى TD-09-R33، بلا ملاحظات، وطلب تسجيل القرار وتحديث الإصدار وGit والانتقال إلى TD-10.
-- [x] روجع التوافق مع DC-D02 وDC-D04 وDC-D05 وDC-D13 وTD-01 وTD-03 وTD-07 ونطاق Balanced MVP؛ سُجل القرار ومصفوفتا التوافق في [المواصفة الرسمية](https://github.com/AbderrahmaneSAOUDI/Thawabiti/blob/70c6ea69a2ff907b39dc12635da0b441d475f401/docs/03_DAILY_CONSTANTS.md#td-09) بالمراجعة 1.9.0. لا تغيير في نطاق المنتج أو تنفيذ للميزة أو اعتماد لـ TD-10.
+- [x] روجع التوافق مع DC-D02 وDC-D04 وDC-D05 وDC-D13 وTD-01 وTD-03 وTD-07 ونطاق Balanced MVP؛ سُجل القرار ومصفوفتا التوافق في [المواصفة الرسمية](https://github.com/AbderrahmaneSAOUDI/Thawabiti/blob/131fd2b0672c96d79f4beafa346faf54c037943b/docs/03_DAILY_CONSTANTS.md#td-09) بالمراجعة 1.9.0. لا تغيير في نطاق المنتج أو تنفيذ للميزة أو اعتماد لـ TD-10.
 - [x] حُسب إصدار التطبيق 1.18.15+1 وفق قاعدة الإصدار وتاريخ 2026-12-13 في Europe/Berlin (18 يومًا من 2026-11-25، وزيادة PATCH مرة واحدة، مع حفظ MAJOR وBUILD). اقتصر التنفيذ على واجهة GitHub؛ روجع مصدر أداة الإصدار ولم تُشغّل أداة Python الأصلية أو سجل الاستلام المحلي في هذه المهمة. لم تتغير شيفرة Flutter ولم تُنفذ اختبارات الميزة أو تحليل Flutter.
 
 ## TD-10
 
 - [x] 2026-12-13 — اعتمد صاحب المشروع صراحةً الخيار C — LogicalDayAnchoredTimeComparison والقواعد TD-10-R01 إلى TD-10-R33، بلا ملاحظات، وطلب تسجيل القرار وتحديث الإصدار وGit والانتقال إلى TD-11.
-- [x] روجع التوافق مع DC-D02 وDC-D05–DC-D07 وDC-D13 وTD-01–TD-03 وTD-09 ونطاق Balanced MVP؛ سُجل القرار في [المواصفة الرسمية](https://github.com/AbderrahmaneSAOUDI/Thawabiti/blob/70c6ea69a2ff907b39dc12635da0b441d475f401/docs/03_DAILY_CONSTANTS.md#td-10) بالمراجعة 1.10.0. لا تغيير في نطاق المنتج أو تنفيذ للميزة أو اعتماد لـ TD-11.
+- [x] روجع التوافق مع DC-D02 وDC-D05–DC-D07 وDC-D13 وTD-01–TD-03 وTD-09 ونطاق Balanced MVP؛ سُجل القرار في [المواصفة الرسمية](https://github.com/AbderrahmaneSAOUDI/Thawabiti/blob/131fd2b0672c96d79f4beafa346faf54c037943b/docs/03_DAILY_CONSTANTS.md#td-10) بالمراجعة 1.10.0. لا تغيير في نطاق المنتج أو تنفيذ للميزة أو اعتماد لـ TD-11.
 - [x] تحقق الإصدار 1.18.16+1 في بيئة معزولة بملف إصدار تجريبي ونسخة من أداة الإصدار تطابق Git blob `103dfc80c40c45dff4a1e111ea9a459bbcbfecdd`؛ نجحت أوامر preview وcomplete وإعادة complete بالمعرف نفسه مع --expect، دون زيادة ثانية. لم يُفحص سجل الاستلام أو حالة Git المحلية على حاسوب المالك؛ تم التحديث عبر GitHub. لم تتغير شيفرة Flutter ولم تُنفذ اختبارات الميزة أو تحليل Flutter.
 
 ## TD-11
 
 - [x] 2026-12-13 — اعتمد صاحب المشروع صراحةً الخيار C — ExplicitAbstinenceConfirmation والقواعد TD-11-R01 إلى TD-11-R32، بلا ملاحظات، وطلب تسجيل القرار وتحديث الإصدار وGit والانتقال إلى TD-12.
-- [x] روجع التوافق مع DC-D02 وDC-D04–DC-D06 وDC-D08–DC-D12 وTD-04–TD-07 وTD-09 ونطاق Balanced MVP؛ سُجل القرار في [المواصفة الرسمية](https://github.com/AbderrahmaneSAOUDI/Thawabiti/blob/70c6ea69a2ff907b39dc12635da0b441d475f401/docs/03_DAILY_CONSTANTS.md#td-11) بالمراجعة 1.11.0. لا تغيير في نطاق المنتج أو تنفيذ للميزة أو اعتماد لـ TD-12.
+- [x] روجع التوافق مع DC-D02 وDC-D04–DC-D06 وDC-D08–DC-D12 وTD-04–TD-07 وTD-09 ونطاق Balanced MVP؛ سُجل القرار في [المواصفة الرسمية](https://github.com/AbderrahmaneSAOUDI/Thawabiti/blob/131fd2b0672c96d79f4beafa346faf54c037943b/docs/03_DAILY_CONSTANTS.md#td-11) بالمراجعة 1.11.0. لا تغيير في نطاق المنتج أو تنفيذ للميزة أو اعتماد لـ TD-12.
 - [x] حُقق الإصدار 1.18.17+1 عبر دالة prompt_version الأصلية بنسخة تطابق Git blob `103dfc80c40c45dff4a1e111ea9a459bbcbfecdd` في بيئة معزولة وملف إصدار تجريبي، مع لحظة اختبار من 2026-12-13 بتوقيت Europe/Berlin ومعرف ثابت خاص بالمهمة داخل البيئة المعزولة؛ نجحت المعاينة والإكمال وإعادة الإكمال مع expect دون زيادة ثانية. نُقلت قيمة الإصدار الناتجة إلى manifest المستودع. لم يتوفر معرف الإرسال الأصلي من Antigravity أو سجل الاستلام المحلي أو حالة Git على حاسوب المالك؛ تم التحديث عبر GitHub. لم تتغير شيفرة Flutter ولم تُنفذ اختبارات الميزة أو تحليل Flutter.
 
 ## TD-12
 
 - [x] 2026-12-13 — اعتمد صاحب المشروع صراحةً الخيار C — EligibilitySetResolution والقواعد TD-12-R01 إلى TD-12-R30، بلا ملاحظات، وطلب تسجيل القرار وتحديث الإصدار وGit والانتقال إلى TD-13.
-- [x] روجع التوافق مع DC-D04 وDC-D09–DC-D12 وTD-04–TD-07 وTD-11 ونطاق Balanced MVP؛ سُجل القرار في [المواصفة الرسمية](https://github.com/AbderrahmaneSAOUDI/Thawabiti/blob/70c6ea69a2ff907b39dc12635da0b441d475f401/docs/03_DAILY_CONSTANTS.md#td-12) بالمراجعة 1.12.0. لا تغيير في نطاق المنتج أو تنفيذ للميزة أو اعتماد لـ TD-13.
+- [x] روجع التوافق مع DC-D04 وDC-D09–DC-D12 وTD-04–TD-07 وTD-11 ونطاق Balanced MVP؛ سُجل القرار في [المواصفة الرسمية](https://github.com/AbderrahmaneSAOUDI/Thawabiti/blob/131fd2b0672c96d79f4beafa346faf54c037943b/docs/03_DAILY_CONSTANTS.md#td-12) بالمراجعة 1.12.0. لا تغيير في نطاق المنتج أو تنفيذ للميزة أو اعتماد لـ TD-13.
 - [x] حُقق الإصدار 1.18.18+1 بدالة prompt_version الأصلية من نسخة طابقت Git blob `103dfc80c40c45dff4a1e111ea9a459bbcbfecdd` في بيئة معزولة وملف إصدار تجريبي، مع لحظة اختبار 2026-12-13T14:37:00+01:00 ومعرف ثابت خاص بالمهمة في تلك البيئة؛ نجحت المعاينة والإكمال وإعادة الإكمال مع expect، وتحقق محتوى الملف دون زيادة ثانية. نُقلت القيمة الناتجة إلى manifest عبر GitHub. لم يتوفر معرف Antigravity الأصلي أو سجل الاستلام المحلي أو حالة Git على حاسوب المالك. لم تتغير شيفرة Flutter ولم تُنفذ اختبارات الميزة أو تحليل Flutter.
 
 ## TD-13
 
 - [x] 2026-12-13 — اعتمد صاحب المشروع صراحةً الخيار C — LifecycleAwareQuotaContinuity والقواعد TD-13-R01 إلى TD-13-R38، بلا ملاحظات، وطلب تسجيل القرار وتحديث الإصدار وGit والانتقال إلى TD-14. تتضمن R20–R22 الخيار الفرعي C3 لملكية الحصة.
-- [x] روجع التوافق مع DC-D03 وDC-D08 وDC-D11–DC-D14 وTD-05–TD-08 وTD-12 ونطاق Balanced MVP؛ سُجل القرار في [المواصفة الرسمية](https://github.com/AbderrahmaneSAOUDI/Thawabiti/blob/70c6ea69a2ff907b39dc12635da0b441d475f401/docs/03_DAILY_CONSTANTS.md#td-13) بالمراجعة 1.13.0. لا تغيير في نطاق المنتج أو تنفيذ للميزة أو اعتماد لـ TD-14.
+- [x] روجع التوافق مع DC-D03 وDC-D08 وDC-D11–DC-D14 وTD-05–TD-08 وTD-12 ونطاق Balanced MVP؛ سُجل القرار في [المواصفة الرسمية](https://github.com/AbderrahmaneSAOUDI/Thawabiti/blob/131fd2b0672c96d79f4beafa346faf54c037943b/docs/03_DAILY_CONSTANTS.md#td-13) بالمراجعة 1.13.0. لا تغيير في نطاق المنتج أو تنفيذ للميزة أو اعتماد لـ TD-14.
 - [x] حُقق الإصدار 1.18.19+1 بتشغيل نسخة أداة الإصدار المطابقة لـ Git blob `103dfc80c40c45dff4a1e111ea9a459bbcbfecdd` في بيئة معزولة وملف إصدار تجريبي بتاريخ 2026-12-13 بتوقيت Europe/Berlin؛ نجحت preview وcomplete وإعادة complete مع --expect بالمعرف الثابت نفسه دون زيادة ثانية. نُقلت القيمة الناتجة إلى manifest عبر GitHub. لم يتوفر معرف Antigravity الأصلي أو سجل الاستلام المحلي أو حالة Git على حاسوب المالك. لم تتغير شيفرة Flutter ولم تُنفذ اختبارات الميزة أو تحليل Flutter لعدم توفره.
 
 ## TD-14
 
 - [x] 2026-12-13 — اعتمد صاحب المشروع صراحةً الخيار C — FixedElapsedTrashRetention والقواعد TD-14-R01 إلى TD-14-R35، بلا ملاحظات، وطلب تسجيل القرار وتحديث الإصدار وGit والانتقال إلى TD-15.
-- [x] روجع التوافق مع DC-D07 وDC-D08 وDC-D14 وTD-01 وTD-04 وTD-05 وTD-13 ونطاق Balanced MVP؛ سُجل القرار في [المواصفة الرسمية](https://github.com/AbderrahmaneSAOUDI/Thawabiti/blob/70c6ea69a2ff907b39dc12635da0b441d475f401/docs/03_DAILY_CONSTANTS.md#td-14) بالمراجعة 1.14.0. لا تنفيذ للميزة أو اعتماد لـ TD-15.
+- [x] روجع التوافق مع DC-D07 وDC-D08 وDC-D14 وTD-01 وTD-04 وTD-05 وTD-13 ونطاق Balanced MVP؛ سُجل القرار في [المواصفة الرسمية](https://github.com/AbderrahmaneSAOUDI/Thawabiti/blob/131fd2b0672c96d79f4beafa346faf54c037943b/docs/03_DAILY_CONSTANTS.md#td-14) بالمراجعة 1.14.0. لا تنفيذ للميزة أو اعتماد لـ TD-15.
 - [x] حُقق الإصدار 1.18.20+1 في بيئة معزولة بتاريخ 2026-12-13 بتوقيت Europe/Berlin باستخدام نسخة أداة الإصدار المطابقة لـ Git blob `103dfc80c40c45dff4a1e111ea9a459bbcbfecdd` وملف إصدار تجريبي؛ نجحت أوامر preview وcomplete وإعادة complete مع --expect بالمعرف الثابت نفسه، وتحقق محتوى الملف دون زيادة ثانية. نُقلت النتيجة إلى manifest عبر GitHub. لم يتوفر سجل الاستلام المحلي أو معرف Antigravity الأصلي أو حالة Git على حاسوب المالك. لم تتغير شيفرة Flutter، ولم تُنفذ اختبارات الميزة أو تحليل Flutter لعدم توفره.
 
 ## TD-15
 
 - [x] 2026-12-13 — اعتمد صاحب المشروع صراحةً الخيار C — LifecycleAwareHistoricalReporting والقواعد TD-15-R01 إلى TD-15-R37، بلا ملاحظات، وطلب تسجيل القرار وتحديث الإصدار وGit والانتقال إلى TD-16. تتضمن R15–R18 الخيار الفرعي C2 لإسناد الحصة إلى آخر يوم منطقي.
-- [x] روجع التوافق مع DC-D08 وDC-D10 وDC-D11 وDC-D13 وDC-D14 وTD-01 وTD-07 وTD-08 وTD-13 وTD-14 ونطاق Balanced MVP؛ سُجل القرار في [المواصفة الرسمية](https://github.com/AbderrahmaneSAOUDI/Thawabiti/blob/70c6ea69a2ff907b39dc12635da0b441d475f401/docs/03_DAILY_CONSTANTS.md#td-15) بالمراجعة 1.15.0. لا تنفيذ للميزة أو اعتماد لـ TD-16.
+- [x] روجع التوافق مع DC-D08 وDC-D10 وDC-D11 وDC-D13 وDC-D14 وTD-01 وTD-07 وTD-08 وTD-13 وTD-14 ونطاق Balanced MVP؛ سُجل القرار في [المواصفة الرسمية](https://github.com/AbderrahmaneSAOUDI/Thawabiti/blob/131fd2b0672c96d79f4beafa346faf54c037943b/docs/03_DAILY_CONSTANTS.md#td-15) بالمراجعة 1.15.0. لا تنفيذ للميزة أو اعتماد لـ TD-16.
 - [x] تحقق الإصدار 1.18.21+1 في بيئة معزولة بتاريخ 2026-12-13 بتوقيت Europe/Berlin؛ طابق git hash-object لأداة الإصدار Git blob `103dfc80c40c45dff4a1e111ea9a459bbcbfecdd`، ونجحت أوامر preview وcomplete وإعادة complete مع --expect بالمعرف الثابت نفسه على manifest تجريبي دون زيادة ثانية. نُقلت القيمة الناتجة إلى manifest المستودع عبر GitHub. لم يتوفر سجل الاستلام المحلي أو معرف Antigravity الأصلي أو حالة Git على حاسوب المالك؛ لم تتغير شيفرة Flutter ولم تُنفذ اختبارات الميزة أو تحليل Flutter لعدم توفره.
 
 ## TD-16
 
 - [x] 2026-12-13 — اعتمد صاحب المشروع صراحةً الخيار C — DriftRelationalPersistence والقواعد TD-16-R01 إلى TD-16-R50، بلا ملاحظات، وطلب تسجيل القرار وتحديث الإصدار وGit والانتقال إلى TD-17.
-- [x] روجع التوافق مع قيود AGENTS.md وlocal-data ومهارة database-migration وDC-D08 وDC-D13–DC-D15 وTD-01 وTD-07 وTD-09 وTD-13–TD-15 ونطاق Balanced MVP؛ سُجل القرار في [المواصفة الرسمية](https://github.com/AbderrahmaneSAOUDI/Thawabiti/blob/70c6ea69a2ff907b39dc12635da0b441d475f401/docs/03_DAILY_CONSTANTS.md#td-16) بالمراجعة 1.16.0. لا اعتماد لـ TD-17 أو مخطط SQL نهائي أو تثبيت للمكتبات. تبقى وثيقة قاعدة البيانات ومهامها للتصميم التفصيلي والتنفيذ.
+- [x] روجع التوافق مع قيود AGENTS.md وlocal-data ومهارة database-migration وDC-D08 وDC-D13–DC-D15 وTD-01 وTD-07 وTD-09 وTD-13–TD-15 ونطاق Balanced MVP؛ سُجل القرار في [المواصفة الرسمية](https://github.com/AbderrahmaneSAOUDI/Thawabiti/blob/131fd2b0672c96d79f4beafa346faf54c037943b/docs/03_DAILY_CONSTANTS.md#td-16) بالمراجعة 1.16.0. لا اعتماد لـ TD-17 أو مخطط SQL نهائي أو تثبيت للمكتبات. تبقى وثيقة قاعدة البيانات ومهامها للتصميم التفصيلي والتنفيذ.
 - [x] تحقق الإصدار 1.18.22+1 بتاريخ 2026-12-13 بتوقيت Europe/Berlin في بيئة معزولة وmanifest تجريبي؛ طابق git hash-object لأداة الإصدار Git blob `103dfc80c40c45dff4a1e111ea9a459bbcbfecdd`، ونجحت أوامر preview وcomplete وإعادة complete مع --expect بالمعرف الثابت نفسه وتحقق محتوى الملف. نُقلت النتيجة إلى manifest المستودع عبر GitHub. لم يتوفر معرف Antigravity الأصلي أو سجل الاستلام المحلي أو حالة Git على حاسوب المالك؛ لم تتغير شيفرة Flutter ولم تُنفذ اختبارات الميزة أو تحليل Flutter لعدم توفره.
 
 ## TD-17
 
 - [x] 2026-12-13 — اعتمد صاحب المشروع صراحةً الخيار C — PragmaticFeatureFirstArchitecture مع الخيار الفرعي S3 — Riverpod والقواعد TD-17-R01 إلى TD-17-R50، بلا ملاحظات، وطلب تسجيل القرار وتحديث الإصدار وGit والانتقال إلى TD-18.
-- [x] روجع التوافق مع AGENTS.md وflutter-quality وDC-D04 وDC-D06 وDC-D10–DC-D15 وTD-15 وTD-16 ونطاق Balanced MVP؛ سُجل القرار في [المواصفة الرسمية](https://github.com/AbderrahmaneSAOUDI/Thawabiti/blob/70c6ea69a2ff907b39dc12635da0b441d475f401/docs/03_DAILY_CONSTANTS.md#td-17) بالمراجعة 1.17.0، وحُدثت خريطة الشيفرة لتمييز التصميم المعتمد عن التنفيذ غير الموجود. لا اعتماد لـ TD-18 أو تثبيت مكتبات أو إعادة هيكلة فعلية.
+- [x] روجع التوافق مع AGENTS.md وflutter-quality وDC-D04 وDC-D06 وDC-D10–DC-D15 وTD-15 وTD-16 ونطاق Balanced MVP؛ سُجل القرار في [المواصفة الرسمية](https://github.com/AbderrahmaneSAOUDI/Thawabiti/blob/131fd2b0672c96d79f4beafa346faf54c037943b/docs/03_DAILY_CONSTANTS.md#td-17) بالمراجعة 1.17.0، وحُدثت خريطة الشيفرة لتمييز التصميم المعتمد عن التنفيذ غير الموجود. لا اعتماد لـ TD-18 أو تثبيت مكتبات أو إعادة هيكلة فعلية.
 - [x] تحقق الإصدار 1.18.23+1 بتاريخ 2026-12-13 بتوقيت Europe/Berlin باستخدام نسخة أداة الإصدار المطابقة لـ Git blob `103dfc80c40c45dff4a1e111ea9a459bbcbfecdd` وmanifest تجريبي في بيئة معزولة؛ نجحت أوامر preview وcomplete وإعادة complete مع --expect بالمعرف الثابت نفسه وتحقق محتوى الملف دون زيادة ثانية. نُقلت القيمة إلى manifest المستودع عبر GitHub. لم يتوفر معرف Antigravity الأصلي أو سجل الاستلام المحلي أو حالة Git على حاسوب المالك؛ لم تتغير شيفرة Flutter ولم تُنفذ اختبارات الميزة أو تحليل Flutter لعدم توفره.
 
 ## TD-18
 
 - [x] 2026-12-13 — اعتمد صاحب المشروع صراحةً الخيار C — PlatformAwareLocalPersistence والقواعد TD-18-R01 إلى TD-18-R40، بلا ملاحظات، وطلب تسجيل القرار وتحديث الإصدار وGit والانتقال إلى TD-19.
-- [x] روجع التوافق مع AGENTS.md وlocal-data وDC-D14 وDC-D15 وTD-16 وTD-17 ونطاق Balanced MVP؛ سُجل القرار في [المواصفة الرسمية](https://github.com/AbderrahmaneSAOUDI/Thawabiti/blob/70c6ea69a2ff907b39dc12635da0b441d475f401/docs/03_DAILY_CONSTANTS.md#td-18) بالمراجعة 1.18.0، وحُدثت خريطة الشيفرة لتمييز استراتيجية المنصات المعتمدة عن التنفيذ المعلق. لا اعتماد لـ TD-19 أو تثبيت مكتبات أو تغيير إعدادات المنصات.
+- [x] روجع التوافق مع AGENTS.md وlocal-data وDC-D14 وDC-D15 وTD-16 وTD-17 ونطاق Balanced MVP؛ سُجل القرار في [المواصفة الرسمية](https://github.com/AbderrahmaneSAOUDI/Thawabiti/blob/131fd2b0672c96d79f4beafa346faf54c037943b/docs/03_DAILY_CONSTANTS.md#td-18) بالمراجعة 1.18.0، وحُدثت خريطة الشيفرة لتمييز استراتيجية المنصات المعتمدة عن التنفيذ المعلق. لا اعتماد لـ TD-19 أو تثبيت مكتبات أو تغيير إعدادات المنصات.
 - [x] تحقق الإصدار 1.18.24+1 بتاريخ 2026-12-13 بتوقيت Europe/Berlin في بيئة معزولة وmanifest تجريبي؛ طابق git hash-object لأداة الإصدار Git blob `103dfc80c40c45dff4a1e111ea9a459bbcbfecdd`، ونجحت أوامر preview وcomplete وإعادة complete مع --expect بالمعرف الثابت نفسه، وتحقق محتوى الملف دون زيادة ثانية. نُقلت القيمة إلى manifest المستودع عبر GitHub. لم يتوفر معرف Antigravity الأصلي أو سجل الاستلام المحلي أو حالة Git على حاسوب المالك؛ لم تتغير شيفرة Flutter ولم تُنفذ اختبارات الميزة أو تحليل Flutter لعدم توفره.
 
 ## TD-19
 
 - [x] 2026-12-13 — اعتمد صاحب المشروع صراحةً الخيار C — DeterministicChronologicalCatchUp مع الخيار الفرعي C2 — LastKnownZoneUntilObservation والقواعد TD-19-R01 إلى TD-19-R52، بلا ملاحظات، وطلب تسجيل القرار وتحديث الإصدار وGit والانتقال إلى TD-20.
-- [x] روجع التوافق مع DC-D06 وDC-D07 وDC-D12–DC-D15 وTD-01–TD-08 وTD-11–TD-18 ونطاق Balanced MVP؛ سُجل القرار في [المواصفة الرسمية](https://github.com/AbderrahmaneSAOUDI/Thawabiti/blob/70c6ea69a2ff907b39dc12635da0b441d475f401/docs/03_DAILY_CONSTANTS.md#td-19) بالمراجعة 1.19.0، وحُدثت خريطة الشيفرة. لا تنفيذ للاستدراك أو اعتماد لـ TD-20.
+- [x] روجع التوافق مع DC-D06 وDC-D07 وDC-D12–DC-D15 وTD-01–TD-08 وTD-11–TD-18 ونطاق Balanced MVP؛ سُجل القرار في [المواصفة الرسمية](https://github.com/AbderrahmaneSAOUDI/Thawabiti/blob/131fd2b0672c96d79f4beafa346faf54c037943b/docs/03_DAILY_CONSTANTS.md#td-19) بالمراجعة 1.19.0، وحُدثت خريطة الشيفرة. لا تنفيذ للاستدراك أو اعتماد لـ TD-20.
 - [x] تحقق الإصدار 1.18.25+1 بتاريخ 2026-12-13 بتوقيت Europe/Berlin باستخدام نسخة أداة الإصدار المطابقة لـ Git blob `103dfc80c40c45dff4a1e111ea9a459bbcbfecdd` وmanifest تجريبي في بيئة معزولة؛ نجحت أوامر preview وcomplete وإعادة complete مع --expect بالمعرف الثابت نفسه وتحقق محتوى الملف دون زيادة ثانية. نُقلت القيمة إلى manifest المستودع عبر GitHub. لم يتوفر معرف Antigravity الأصلي أو سجل الاستلام المحلي أو حالة Git على حاسوب المالك؛ لم تتغير شيفرة Flutter ولم تُنفذ اختبارات الميزة أو تحليل Flutter لعدم توفره.
 
 ## TD-20
 
 - [x] 2026-12-13 — اعتمد صاحب المشروع صراحةً الخيار C — LifecycleAwareDeferredReminders مع الخيار الفرعي C2 — BestEffortLocalScheduling والقواعد TD-20-R01 إلى TD-20-R40، بلا ملاحظات، وطلب تسجيل القرار وتحديث الإصدار وGit ومراجعة اكتمال القرارات وتحديد الخطوة التالية دون بدء البرمجة.
-- [x] روجع التوافق مع DC-D12–DC-D15 وTD-01–TD-03 وTD-13 وTD-14 وTD-16–TD-19 ونطاق Balanced MVP؛ سُجل القرار في [المواصفة الرسمية](https://github.com/AbderrahmaneSAOUDI/Thawabiti/blob/70c6ea69a2ff907b39dc12635da0b441d475f401/docs/03_DAILY_CONSTANTS.md#td-20) بالمراجعة 1.20.0. التذكيرات مؤجلة؛ لا اعتماد لتنفيذها أو تثبيت مكتباتها أو صلاحياتها.
+- [x] روجع التوافق مع DC-D12–DC-D15 وTD-01–TD-03 وTD-13 وTD-14 وTD-16–TD-19 ونطاق Balanced MVP؛ سُجل القرار في [المواصفة الرسمية](https://github.com/AbderrahmaneSAOUDI/Thawabiti/blob/131fd2b0672c96d79f4beafa346faf54c037943b/docs/03_DAILY_CONSTANTS.md#td-20) بالمراجعة 1.20.0. التذكيرات مؤجلة؛ لا اعتماد لتنفيذها أو تثبيت مكتباتها أو صلاحياتها.
 - [x] تحقق اكتمال سجل اعتماد القرارات العشرين وقواعدها الـ636 وتفرد معرفاتها وحفظ القواعد السابقة، ووجود قرارات المنتج الخمسة عشر وسجلات الاعتماد. حُدثت خريطة الشيفرة وTODO لتمييز اكتمال القرارات عن مراجعة الاتساق الشاملة والتصميم التفصيلي والتنفيذ المعلق. الخطوة التالية مراجعة التصميم المتكامل دون تنفيذ؛ لا اعتماد تلقائي لأي تغيير جوهري.
 - [x] تحقق الإصدار 1.18.26+1 بتاريخ 2026-12-13 بتوقيت Europe/Berlin باستخدام نسخة أداة الإصدار المطابقة لـ Git blob `103dfc80c40c45dff4a1e111ea9a459bbcbfecdd` وmanifest تجريبي في بيئة معزولة؛ نجحت أوامر preview وcomplete وإعادة complete مع --expect بالمعرف الثابت نفسه وتحقق محتوى الملف دون زيادة ثانية. نُقلت القيمة إلى manifest المستودع عبر GitHub. لم يتوفر معرف Antigravity الأصلي أو سجل الاستلام المحلي أو حالة Git على حاسوب المالك؛ لم تتغير شيفرة Flutter ولم تُنفذ اختبارات الميزة أو تحليل Flutter لعدم توفره.
 
@@ -155,31 +155,31 @@
 
 ## IDR-01
 
-- [x] 2026-12-14 — اعتماد صريح من صاحب المشروع: «اعتماد الخيار C — ConservativeTimeVerifiedRetention مع C2 — VerifiedElapsedTimeOnly وC3 — ManualResolutionOnUncertainty والقواعد IDR-01-R01 إلى IDR-01-R40». ملاحظاتي: لا توجد. توثيق [المواصفة 2.0.0](https://github.com/AbderrahmaneSAOUDI/Thawabiti/blob/70c6ea69a2ff907b39dc12635da0b441d475f401/docs/03_DAILY_CONSTANTS.md#idr-01) وتحديث سجل المراجعة؛ لا تنفيذ برمجي أو اختبارات ميزة. اختير MAJOR لأن شرط الاستعادة والحذف تغير سلوكيًا. تحقق الإصدار في بيئة معزولة؛ سجل Antigravity المحلي غير متاح.
+- [x] 2026-12-14 — اعتماد صريح من صاحب المشروع: «اعتماد الخيار C — ConservativeTimeVerifiedRetention مع C2 — VerifiedElapsedTimeOnly وC3 — ManualResolutionOnUncertainty والقواعد IDR-01-R01 إلى IDR-01-R40». ملاحظاتي: لا توجد. توثيق [المواصفة 2.0.0](https://github.com/AbderrahmaneSAOUDI/Thawabiti/blob/131fd2b0672c96d79f4beafa346faf54c037943b/docs/03_DAILY_CONSTANTS.md#idr-01) وتحديث سجل المراجعة؛ لا تنفيذ برمجي أو اختبارات ميزة. اختير MAJOR لأن شرط الاستعادة والحذف تغير سلوكيًا. تحقق الإصدار في بيئة معزولة؛ سجل Antigravity المحلي غير متاح.
 
 ## IDR-02
 
-- [x] 2026-12-14 — قرار المالك: اعتماد الخيار C — OwnershipAwareHybridDeletion مع C1 — ExplicitOwnershipMatrix وC2 — RestrictedSharedDataDeletion وC3 — TwoPhaseDurableDeletion وC4 — TransactionalDerivedInvalidation والقواعد IDR-02-R01 إلى IDR-02-R50. ملاحظاتي: لا توجد. [المواصفة 2.1.0](https://github.com/AbderrahmaneSAOUDI/Thawabiti/blob/70c6ea69a2ff907b39dc12635da0b441d475f401/docs/03_DAILY_CONSTANTS.md#idr-02). حُفظ نص القواعد وتسميات المالك مع بيان التكافؤ وعدم إسقاط ضمانات الدورة. لا تنفيذ. إصدار MINOR لإضافة تصميم متوافق.
+- [x] 2026-12-14 — قرار المالك: اعتماد الخيار C — OwnershipAwareHybridDeletion مع C1 — ExplicitOwnershipMatrix وC2 — RestrictedSharedDataDeletion وC3 — TwoPhaseDurableDeletion وC4 — TransactionalDerivedInvalidation والقواعد IDR-02-R01 إلى IDR-02-R50. ملاحظاتي: لا توجد. [المواصفة 2.1.0](https://github.com/AbderrahmaneSAOUDI/Thawabiti/blob/131fd2b0672c96d79f4beafa346faf54c037943b/docs/03_DAILY_CONSTANTS.md#idr-02). حُفظ نص القواعد وتسميات المالك مع بيان التكافؤ وعدم إسقاط ضمانات الدورة. لا تنفيذ. إصدار MINOR لإضافة تصميم متوافق.
 
 ## IDR-03
 
-- [x] 2026-12-14 — قرار المالك: اعتماد الخيار C — DeferredBoundaryTransition مع C1 — NextLogicalDayActivation وC2 — SingleBridgingLogicalDay وC2a — UnrestrictedTransition وC3 — ReplaceablePendingBoundaryChange وC4 — HistoricalBoundaryVersioning وC5 — DeterministicBoundaryTransitionOrdering والقواعد IDR-03-R01 إلى IDR-03-R50. ملاحظاتي: لا توجد. [المواصفة 2.2.0](https://github.com/AbderrahmaneSAOUDI/Thawabiti/blob/70c6ea69a2ff907b39dc12635da0b441d475f401/docs/03_DAILY_CONSTANTS.md#idr-03). إصدار MINOR لاستكمال فجوة تصميمية دون تعديل القواعد السابقة. لا تنفيذ.
+- [x] 2026-12-14 — قرار المالك: اعتماد الخيار C — DeferredBoundaryTransition مع C1 — NextLogicalDayActivation وC2 — SingleBridgingLogicalDay وC2a — UnrestrictedTransition وC3 — ReplaceablePendingBoundaryChange وC4 — HistoricalBoundaryVersioning وC5 — DeterministicBoundaryTransitionOrdering والقواعد IDR-03-R01 إلى IDR-03-R50. ملاحظاتي: لا توجد. [المواصفة 2.2.0](https://github.com/AbderrahmaneSAOUDI/Thawabiti/blob/131fd2b0672c96d79f4beafa346faf54c037943b/docs/03_DAILY_CONSTANTS.md#idr-03). إصدار MINOR لاستكمال فجوة تصميمية دون تعديل القواعد السابقة. لا تنفيذ.
 
 ## IDR-04
 
-- [x] 2026-12-14 — قرار المالك: اعتماد الخيار C — DeferredWeekBoundaryTransition مع C1 — NextOriginalWeekEndActivation وC2 — SingleShortBridgingWeek وC3 — AvailableDaysTransitionQuota وC4 — ReplaceablePendingWeekChange وC5 — HistoricalWeekCalendarVersioning وC6 — DeterministicCombinedBoundaryOrdering وS1 — EqualQuotaUnit وV2 — IndependentWeekCalendarVersion والقواعد IDR-04-R01 إلى IDR-04-R50. ملاحظاتي: لا توجد. [المواصفة 2.3.0](https://github.com/AbderrahmaneSAOUDI/Thawabiti/blob/70c6ea69a2ff907b39dc12635da0b441d475f401/docs/03_DAILY_CONSTANTS.md#idr-04). إصدار MINOR لاستكمال فجوة تصميمية دون تعديل القواعد السابقة. لا تنفيذ.
+- [x] 2026-12-14 — قرار المالك: اعتماد الخيار C — DeferredWeekBoundaryTransition مع C1 — NextOriginalWeekEndActivation وC2 — SingleShortBridgingWeek وC3 — AvailableDaysTransitionQuota وC4 — ReplaceablePendingWeekChange وC5 — HistoricalWeekCalendarVersioning وC6 — DeterministicCombinedBoundaryOrdering وS1 — EqualQuotaUnit وV2 — IndependentWeekCalendarVersion والقواعد IDR-04-R01 إلى IDR-04-R50. ملاحظاتي: لا توجد. [المواصفة 2.3.0](https://github.com/AbderrahmaneSAOUDI/Thawabiti/blob/131fd2b0672c96d79f4beafa346faf54c037943b/docs/03_DAILY_CONSTANTS.md#idr-04). إصدار MINOR لاستكمال فجوة تصميمية دون تعديل القواعد السابقة. لا تنفيذ.
 
 ## IDR-05
 
-- [x] 2026-12-14 — قرار المالك: اعتماد الخيار C — ExplicitStartDateActivation مع C1 — NextLogicalDayDefault وC2 — ExplicitSameDayActivation وC3 — FutureLogicalDateActivation وC4 — NoRetroactiveActivation وC5 — FullTargetPartialFirstDay وC6 — ImmutableActivatedStartDate وC7 — ProspectiveEndDateManagement وC8 — LifecycleIndependentActivityRange وP1 — RejectPastStart وB3 — EditableUntilActivation وE2 — InactiveByDateRange وH2 — PostActivationCreditOnly والقواعد IDR-05-R01 إلى IDR-05-R60. ملاحظاتي: لا توجد. [المواصفة 2.4.0](https://github.com/AbderrahmaneSAOUDI/Thawabiti/blob/70c6ea69a2ff907b39dc12635da0b441d475f401/docs/03_DAILY_CONSTANTS.md#idr-05). إصدار MINOR لاستكمال فجوة تصميمية دون تعديل القواعد السابقة. لا تنفيذ.
+- [x] 2026-12-14 — قرار المالك: اعتماد الخيار C — ExplicitStartDateActivation مع C1 — NextLogicalDayDefault وC2 — ExplicitSameDayActivation وC3 — FutureLogicalDateActivation وC4 — NoRetroactiveActivation وC5 — FullTargetPartialFirstDay وC6 — ImmutableActivatedStartDate وC7 — ProspectiveEndDateManagement وC8 — LifecycleIndependentActivityRange وP1 — RejectPastStart وB3 — EditableUntilActivation وE2 — InactiveByDateRange وH2 — PostActivationCreditOnly والقواعد IDR-05-R01 إلى IDR-05-R60. ملاحظاتي: لا توجد. [المواصفة 2.4.0](https://github.com/AbderrahmaneSAOUDI/Thawabiti/blob/131fd2b0672c96d79f4beafa346faf54c037943b/docs/03_DAILY_CONSTANTS.md#idr-05). إصدار MINOR لاستكمال فجوة تصميمية دون تعديل القواعد السابقة. لا تنفيذ.
 
 ## IDR-06
 
-- [x] 2026-12-14 — قرار المالك: اعتماد الخيار C — MeasurementAwareCompletionEntries مع C1 — AdditiveQuantitativeEntries وC2 — SingleBooleanValue وC3 — SingleSelectedTimeOccurrence وC4 — AbstinenceEvidenceEntries وC5 — ExplicitEntryMutation وC6 — StableEntryIdentityAndIdempotency وC7 — HistoricalCorrectionBoundaries وC8 — AtomicAggregationAndEvaluation وC9 — MinimalCurrentEntryHistory وQ1 — AdditiveOnly وT4 — SingleExplicitOccurrence وD1 — ManualDurationAmounts وH1 — CurrentEntriesOnly والقواعد IDR-06-R01 إلى IDR-06-R60. ملاحظاتي: لا توجد. [المواصفة 2.5.0](https://github.com/AbderrahmaneSAOUDI/Thawabiti/blob/70c6ea69a2ff907b39dc12635da0b441d475f401/docs/03_DAILY_CONSTANTS.md#idr-06). إصدار MINOR لاستكمال فجوة تصميمية دون تعديل القواعد السابقة. لا تنفيذ.
+- [x] 2026-12-14 — قرار المالك: اعتماد الخيار C — MeasurementAwareCompletionEntries مع C1 — AdditiveQuantitativeEntries وC2 — SingleBooleanValue وC3 — SingleSelectedTimeOccurrence وC4 — AbstinenceEvidenceEntries وC5 — ExplicitEntryMutation وC6 — StableEntryIdentityAndIdempotency وC7 — HistoricalCorrectionBoundaries وC8 — AtomicAggregationAndEvaluation وC9 — MinimalCurrentEntryHistory وQ1 — AdditiveOnly وT4 — SingleExplicitOccurrence وD1 — ManualDurationAmounts وH1 — CurrentEntriesOnly والقواعد IDR-06-R01 إلى IDR-06-R60. ملاحظاتي: لا توجد. [المواصفة 2.5.0](https://github.com/AbderrahmaneSAOUDI/Thawabiti/blob/131fd2b0672c96d79f4beafa346faf54c037943b/docs/03_DAILY_CONSTANTS.md#idr-06). إصدار MINOR لاستكمال فجوة تصميمية دون تعديل القواعد السابقة. لا تنفيذ.
 
 ## IDR-07
 
-- [x] 2026-12-15 — قرار المالك: اعتماد الخيار C — OpportunityAwareEligibilityWithCompletionProtection مع C1 إلى C9 وC10 — ExistingTravelExclusionPrecedence وW1 — AnyNonEmptyOpportunity وS3 — NotScheduledWithTemporalReason وE2 — ReversibleOpenPeriodEligibility وT3 — OpeningBoundaryAnchoredTarget والقواعد المعدلة IDR-07-R01 إلى IDR-07-R65. أوافق على أولوية الاستبعاد الإلزامي وفق TD-10-R24 حتى عند وجود إنجاز صحيح، مع حفظ بياناته ومرجعيته، ودون تعديل TD-10-R24 أو أي قاعدة سابقة. ملاحظاتي: لا توجد. [المواصفة 2.6.0](https://github.com/AbderrahmaneSAOUDI/Thawabiti/blob/70c6ea69a2ff907b39dc12635da0b441d475f401/docs/03_DAILY_CONSTANTS.md#idr-07). إصدار MINOR لاستكمال فجوة تصميمية. لا تنفيذ.
+- [x] 2026-12-15 — قرار المالك: اعتماد الخيار C — OpportunityAwareEligibilityWithCompletionProtection مع C1 إلى C9 وC10 — ExistingTravelExclusionPrecedence وW1 — AnyNonEmptyOpportunity وS3 — NotScheduledWithTemporalReason وE2 — ReversibleOpenPeriodEligibility وT3 — OpeningBoundaryAnchoredTarget والقواعد المعدلة IDR-07-R01 إلى IDR-07-R65. أوافق على أولوية الاستبعاد الإلزامي وفق TD-10-R24 حتى عند وجود إنجاز صحيح، مع حفظ بياناته ومرجعيته، ودون تعديل TD-10-R24 أو أي قاعدة سابقة. ملاحظاتي: لا توجد. [المواصفة 2.6.0](https://github.com/AbderrahmaneSAOUDI/Thawabiti/blob/131fd2b0672c96d79f4beafa346faf54c037943b/docs/03_DAILY_CONSTANTS.md#idr-07). إصدار MINOR لاستكمال فجوة تصميمية. لا تنفيذ.
 
 ## TSR PUSR 3.0.0
 
@@ -200,7 +200,7 @@
 
 - [x] 2026-12-22 — تثبيت خط أساس المواصفة 4.0.0 والتصميم SDD-01–05 و14 مرحلة/6 نقاط إنجاز وAC01–28، دون تنفيذ.
 - نص تفويض المالك: «أعتمد المستودع الحالي والأرشيف المسترجع أساسًا لتوحيد المواصفة 4.0.0 والتصميم التفصيلي. أسمح بإعادة صياغة القواعد اعتمادًا على المعاني الموثقة دون اختراع قرارات أو تغيير مضمونها، مع تسجيل النصوص التاريخية المفقودة والإبلاغ عن الفجوات الحقيقية. أكمل IMP-00 وفق هذا التفويض ولا تبدأ IMP-01.»
-- المصادر: [3.0.0 قبل التوحيد](https://github.com/AbderrahmaneSAOUDI/Thawabiti/blob/84e0db8c9a312cb35b7a0a6c96aad397380c5dd2/docs/03_DAILY_CONSTANTS.md)، [الأرشيف](../docs/16_DAILY_CONSTANTS_DESIGN_ARCHIVE.md)، [4.0.0](../docs/03_DAILY_CONSTANTS.md)، [SDD](../docs/17_DAILY_CONSTANTS_DETAILED_DESIGN.md)، [الخطة](../docs/12_ROADMAP.md).
+- المصادر: [3.0.0 قبل التوحيد](https://github.com/AbderrahmaneSAOUDI/Thawabiti/blob/f9d38563c6580a5e514c1e4386832fcb84df21a9/docs/03_DAILY_CONSTANTS.md)، [الأرشيف](../docs/16_DAILY_CONSTANTS_DESIGN_ARCHIVE.md)، [4.0.0](../docs/03_DAILY_CONSTANTS.md)، [SDD](../docs/17_DAILY_CONSTANTS_DETAILED_DESIGN.md)، [الخطة](../docs/12_ROADMAP.md).
 - تحقق بنيوي: جميع معرّفات 70 قاعدة سابقة محفوظة؛ 49 نصًا مطابقًا و21 مواءمة؛ 35 قاعدة جديدة، 105 في 17 مجموعة؛ 28 معيار قبول و14 مرحلة. قواعد S/M/E/Q بلا تعديل. نصوص CSDR/CSDD الفردية مفقودة، وتفاصيل هندسية مؤجلة للتحقق في مراحلها؛ لا ادعاء استعادة النص الحرفي أو اجتياز اختبار تطبيقي. تمت مراجعة حصص Spark من مصادر Firebase الرسمية. IMP-01 ينتظر إذنًا.
 
 - تحقق أداة الإصدار الأصلية في بيئة مؤقتة بمطابقة blob `103dfc80c40c45dff4a1e111ea9a459bbcbfecdd`؛ `preview` و`complete --expect 1.27.41+1` وإعادة `complete` بالمعرف نفسه أعادت 1.27.41+1. سجل Antigravity المحلي غير متاح. تحقق Git عن بعد، لا نتائج اختبارات مستقبلية.
@@ -211,7 +211,7 @@
 - [x] تطبيق 1.27.42+1 على Fedora باستخدام Flutter 3.50.2 وDart 3.14.2. نجحت أوامر `flutter doctor -v` عند الإعادة و`flutter pub get` و`flutter gen-l10n` وفحص تنسيق ملفات Dart المعدّلة و`flutter analyze`. نجحت الاختبارات الثلاثة في `flutter test` و`flutter test --platform chrome` وبناء `flutter build web`. [خريطة الاختبارات](../docs/11_TESTING.md).
 - [x] نجح `flutter build apk --debug` ثم التحقق باستخدام `aapt dump badging` و`apksigner verify`. الحزمة `com.saoudi.thawabiti`، نشاط التشغيل `MainActivity`، الإصدار 1.27.42 ورقم البناء 1، توقيع v2. أظهر البناء تحذيرات دعم مستقبلي تخص Gradle 9.3.1 وAGP 9.1.1 وKotlin 2.4.10 واستعمال إضافة Kotlin في firebase_core.
 - اعتُبر تأجيل إنشاء Firestore وربط Android عائقًا في التأسيس الأول. نقل المالك المسؤولية لاحقًا إلى IMP-08A بموجب IMP01-D02.
-- [x] 2026-12-22 — أفاد صاحب المشروع «اختبرت تطبيق ثوابتي الإصدار 1.27.42+1 على Redmi Note 8 Pro بنظام Android 11 ونجحت جميع اختبارات التأسيس الستة.» سجّل [v1.0.49](https://github.com/AbderrahmaneSAOUDI/Thawabiti/commit/2e8173d91db72c387b9fd06d39fbefad3cdccc89) نجاح التثبيت عبر ADB والفتح دون انهيار، وظهور «مرحبًا بك في ثوابتي» باتجاه عربي صحيح في لقطة الشاشة، وعودة التحية بعد الإيقاف القسري وإعادة الفتح ثم في وضع الطيران، وإعادة وضع الطيران إلى حالته السابقة. نتيجة المالك 6/6 تخص `com.saoudi.thawabiti` بالإصدار 1.27.42+1 فقط.
+- [x] 2026-12-22 — أفاد صاحب المشروع «اختبرت تطبيق ثوابتي الإصدار 1.27.42+1 على Redmi Note 8 Pro بنظام Android 11 ونجحت جميع اختبارات التأسيس الستة.» سجّل [v1.27.43](https://github.com/AbderrahmaneSAOUDI/Thawabiti/commit/88051a3586f96a36f7a7ad4773855df55850b342) نجاح التثبيت عبر ADB والفتح دون انهيار، وظهور «مرحبًا بك في ثوابتي» باتجاه عربي صحيح في لقطة الشاشة، وعودة التحية بعد الإيقاف القسري وإعادة الفتح ثم في وضع الطيران، وإعادة وضع الطيران إلى حالته السابقة. نتيجة المالك 6/6 تخص `com.saoudi.thawabiti` بالإصدار 1.27.42+1 فقط.
 
 ## IMP-01-FINAL
 
@@ -229,7 +229,7 @@
 - [x] على Fedora باستخدام Flutter 3.50.2 وDart 3.14.2 نجح توليد الترجمات وفحص التنسيق والتحليل، ونجحت الاختبارات الثلاثة على كل من VM وChrome وبناء Web الاصطناعي وبناء Android Debug. بقيت تحذيرات الدعم المستقبلي لأدوات Android وإضافة Kotlin في firebase_core.
 - [x] أثبتت أدوات Android 36.0.0 أن `app/build/app/outputs/flutter-apk/app-debug.apk` يحمل الاسم الافتراضي Thawabiti والعربي «ثوابتي» للنشاط `com.saoudi.thawabiti.MainActivity` دون اسم مستقل للنشاط. الحزمة `com.saoudi.thawabiti` والإصدار 1.27.44 والبناء 1 وminSdk 24 والتوقيع v2 صالح. بصمة SHA-256 للحزمة المحلية `9fb464048883bc87dc7dcd6756be7ea3491163a3cb28cd6336828eff2a22fe28`.
 - [x] حُدّثت الخطة إلى 1.1.0 وإحالات التصميم إلى 1.0.1. بقيت المواصفة 4.0.0 بقواعدها الـ105 ومعاييرها الـ28، والمراحل الـ14 ونقاط الإنجاز الست والجداول التسعة وسياسة عدم الفوترة. لا فحص سحابي جديد ولا تعديل موارد. بقيت التهيئة معطّلة افتراضيًا.
-- عند الالتزام `v1.0.50` كانت حالة **IMP-01 — BLOCKED** بانتظار الفحوص الستة والتحقق من اسم المشغّل على الهاتف للإصدار 1.27.44+1. لم يظهر جهاز Android بعد البناء في `adb devices -l` أو `flutter devices`. لم يُعتمد أي معيار AC01–AC28 ولم يبدأ IMP-02.
+- عند الالتزام `v1.27.44` كانت حالة **IMP-01 — BLOCKED** بانتظار الفحوص الستة والتحقق من اسم المشغّل على الهاتف للإصدار 1.27.44+1. لم يظهر جهاز Android بعد البناء في `adb devices -l` أو `flutter devices`. لم يُعتمد أي معيار AC01–AC28 ولم يبدأ IMP-02.
 
 ## IMP-01-CLOSURE
 
@@ -237,7 +237,7 @@
 
 > أؤكد نجاح جميع اختبارات القبول السبعة للإصدار 1.27.44+1 على Redmi Note 8 Pro بنظام Android 11، بما فيها اسم التطبيق الصحيح.
 
-اختبر المالك حزمة Debug بالمعرّف `com.saoudi.thawabiti` من [التزام التأسيس `412ba58db4417dbc3a9d5f633bdfeed34a58bb30`](https://github.com/AbderrahmaneSAOUDI/Thawabiti/commit/412ba58db4417dbc3a9d5f633bdfeed34a58bb30). نجح التثبيت والتشغيل دون انهيار، وظهرت «مرحبًا بك في ثوابتي» بالاتجاه الصحيح من اليمين إلى اليسار. نجحت إعادة الفتح بعد الإغلاق والتشغيل في وضع الطيران مع تعطيل Wi-Fi، وطابق الاسم في المشغّل لغة نظام Android.
+اختبر المالك حزمة Debug بالمعرّف `com.saoudi.thawabiti` من التزام التأسيس `412ba58db4417dbc3a9d5f633bdfeed34a58bb30` المطابق في ملفاته للالتزام [v1.27.44](https://github.com/AbderrahmaneSAOUDI/Thawabiti/commit/0f8cc10bac3c8004d2ea605b680271640d8d1acc). نجح التثبيت والتشغيل دون انهيار، وظهرت «مرحبًا بك في ثوابتي» بالاتجاه الصحيح من اليمين إلى اليسار. نجحت إعادة الفتح بعد الإغلاق والتشغيل في وضع الطيران مع تعطيل Wi-Fi، وطابق الاسم في المشغّل لغة نظام Android.
 
 وثّق [IMP-01-FINAL](#imp-01-final) نتائج الاختبارات الآلية والبناء وفحص الحزمة التي أجراها Codex سابقًا. وبحسب طلب الإغلاق، راجع ChatGPT التصحيحات على GitHub بصورة مستقلة وقَبِل تنفيذها. أجرى المالك فحوص الهاتف السبعة.
 
@@ -260,3 +260,9 @@
 
 - [x] صحّح صاحب المشروع [قاعدة Git](../.agents/rules/git-workflow.md#commit-message-format) بدءًا من هذا الالتزام. يُشتق العنوان `vMAJOR.MINOR.PATCH: short description` من إصدار `app/pubspec.yaml` في الالتزام نفسه، مع استبعاد `+BUILD` من البادئة فقط. بقي العدّاد المستقل ملغى، وحُفظت عناوين الالتزامات السابقة واستقلال مراجعات الوثائق.
 - [x] وُحّدت التعليمات وإجراءات الالتزام وتجهيز الإصدار. نجحت اختبارات أداة الإصدار التسعة، وسجّلت الأداة زيادة واحدة من `1.27.46+1` إلى `1.27.47+1` بمعرّف طلب ثابت. بقي رقم بناء Android عند `1`. التغيير إداري فقط. بقي قبول IMP-01 بنتيجة 7/7 كما هو، ولم تبدأ IMP-02.
+
+## Git history versions — 2026-12-22
+
+- [x] بطلب من المالك، امتدت [قاعدة الإصدار](../.agents/rules/git-workflow.md#commit-message-format) إلى كل التزام منذ إنشاء `app/pubspec.yaml`. استُخدم إصدار الملف في كل التزام دون `+BUILD`، مع السماح بتكرار الإصدار.
+- [x] صُحّحت 48 بادئة. طابقت الالتزامات الـ49 التي تحتوي على الملف إصداراتها، وبقيت الالتزامات الخمسة الأولى كما هي. تطابقت أشجار الملفات والمؤلفون والمنفّذون والتواريخ والأوصاف في الالتزامات الـ54 مع النسخة الاحتياطية. حُدّث 46 رابطًا إلى المحتوى ذاته، وحُفظ الأرشيف الأصلي.
+- [x] نجحت اختبارات [فحص الالتزامات](../scripts/check_commit_version_test.py) الأربعة واختبارات أداة الإصدار التسعة. سجّلت الأداة الإصدار `1.27.48+1` مرة واحدة عند تكرار الطلب بالمعرّف نفسه.

@@ -4,7 +4,7 @@
 **تاريخ الاعتماد:** 2026-12-22  
 **جهة الاعتماد:** صاحب المشروع  
 **مرجع الاعتماد:** [تفويض توحيد IMP-00](../TODO/99_COMPLETED.md#imp-00)، [الأرشيف المسترجع](16_DAILY_CONSTANTS_DESIGN_ARCHIVE.md)، [سياسة السحابة](10_SYNC_AND_BACKUP.md).  
-**المرجع المستبدل (SUPERSEDED):** [3.0.0](https://github.com/AbderrahmaneSAOUDI/Thawabiti/blob/84e0db8c9a312cb35b7a0a6c96aad397380c5dd2/docs/03_DAILY_CONSTANTS.md). التاريخ: [TSR/PUSR](15_TSR_PUSR_REVIEW.md) و[التتبع](15_TSR_PUSR_TRACEABILITY.csv).  
+**المرجع المستبدل (SUPERSEDED):** [3.0.0](https://github.com/AbderrahmaneSAOUDI/Thawabiti/blob/f9d38563c6580a5e514c1e4386832fcb84df21a9/docs/03_DAILY_CONSTANTS.md). التاريخ: [TSR/PUSR](15_TSR_PUSR_REVIEW.md) و[التتبع](15_TSR_PUSR_TRACEABILITY.csv).\
 **ترتيب المرجعية:** هذه المواصفة ثم [التصميم التفصيلي](17_DAILY_CONSTANTS_DETAILED_DESIGN.md) ثم [خطة IMP](12_ROADMAP.md) ثم التاريخ. تبقى قرارات TSR/PUSR غير المستبدلة نافذة. إعادة الصياغة بالمعنى الموثق بتفويض المالك، لا اختراع قرارات؛ التفاصيل الهندسية ليست قواعد مجال. لا إذن ببدء IMP-01.
 
 ## 1. الغرض والنطاق

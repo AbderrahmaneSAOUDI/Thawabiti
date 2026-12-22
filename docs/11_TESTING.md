@@ -3,6 +3,7 @@
 | Scope | Check |
 | --- | --- |
 | Prompt versioning | Run [scripts/prompt_version_test.py](../scripts/prompt_version_test.py) from the repository root with `py -3 scripts/prompt_version_test.py -v` on Windows or `python3 scripts/prompt_version_test.py -v` on Fedora. Each test owns a temporary workspace. |
+| Git commit versions | Run `python3 scripts/check_commit_version_test.py -v` and `python3 scripts/check_commit_version.py --history HEAD` in a complete checkout (Windows uses `py -3`). See [Git workflow](../.agents/rules/git-workflow.md#commit-message-format) for staged and published checks. |
 | Setup in `app/` | Verify the tracked lockfile with `flutter pub get --enforce-lockfile`, then run `flutter gen-l10n`. Generated localization files are ignored. |
 | Static analysis | `flutter analyze` and `dart format --output=none --set-exit-if-changed lib/main.dart lib/core/localization/locale_controller.dart lib/core/services/firebase_bootstrap.dart test/main_test.dart` |
 | [Foundation tests](../app/test/main_test.dart) | `flutter test test/main_test.dart`, then `flutter test` and `flutter test --platform chrome`. Start under an English system locale, verify Arabic RTL and Material 3, switch to English LTR and back with Riverpod, reject an unsupported locale, check 3× text at 240 logical pixels wide and simulate an unavailable Android Firebase plugin. |
@@ -17,7 +18,7 @@ those checks become available.
 
 ## IMP-01
 
-**COMPLETED — owner acceptance PASSED 7/7.** On 2026-12-22 the project owner tested the **1.27.44+1** Debug APK (`com.saoudi.thawabiti`) from [foundation commit `412ba58db4417dbc3a9d5f633bdfeed34a58bb30`](https://github.com/AbderrahmaneSAOUDI/Thawabiti/commit/412ba58db4417dbc3a9d5f633bdfeed34a58bb30) on a physical Redmi Note 8 Pro running Android 11.
+**COMPLETED — owner acceptance PASSED 7/7.** On 2026-12-22 the project owner tested the **1.27.44+1** Debug APK (`com.saoudi.thawabiti`) on a physical Redmi Note 8 Pro running Android 11. The original build commit `412ba58db4417dbc3a9d5f633bdfeed34a58bb30` and [v1.27.44 on main](https://github.com/AbderrahmaneSAOUDI/Thawabiti/commit/0f8cc10bac3c8004d2ea605b680271640d8d1acc) have identical files.
 
 - [x] Installed the corrected APK successfully.
 - [x] Launched the app without a crash.
