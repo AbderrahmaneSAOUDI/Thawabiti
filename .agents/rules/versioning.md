@@ -12,6 +12,13 @@ Add exactly one to PATCH at the end of each completed Thawabiti user request,
 carrying it across days. For example, the next day's first completion takes
 `1.0.2+1` to `1.1.3+1`. Manage Android BUILD separately for distribution.
 
+The complete manifest version is also the mandatory version prefix for every
+new Git commit subject, including `+BUILD`: `vMAJOR.MINOR.PATCH+BUILD: short description`.
+There is no independent commit counter. Use the version actually contained
+in the commit, not a guessed or stale preview. Follow the [Git workflow](git-workflow.md#commit-message-format)
+for pre-commit and remote verification. Existing historical subjects and
+independent document revisions are preserved.
+
 From the repository root, use the [version helper](../../scripts/prompt_version.py)
 with Python 3.9+ and Europe/Berlin timezone data (system zoneinfo or Python
 `tzdata` on Windows). Use `python3` on Fedora or `py -3` on Windows.

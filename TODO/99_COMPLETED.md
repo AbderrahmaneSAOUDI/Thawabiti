@@ -250,3 +250,8 @@
 | IMP01-D05 | COMPLETED | حُدّثت [خارطة الطريق](../docs/12_ROADMAP.md) والوثائق وقوائم المهام لتسجيل الإغلاق. |
 
 الإصدار `1.27.45+1` إداري فقط. اقتصر تغيير التطبيق على رقم الإصدار، ولم يُبنَ هذا الإصدار أو يُختبر على الهاتف. تبقى M1 مفتوحة حتى اكتمال IMP-02 وIMP-03، ولم يُعتمد اجتياز AC01–AC28. المرحلة التالية **IMP-02 — NOT STARTED — AWAITING EXPLICIT OWNER AUTHORIZATION**.
+
+## Unified commit version — 2026-12-22
+
+- [x] اعتمد صاحب المشروع توحيد إصدار الالتزام مع القيمة الكاملة في `app/pubspec.yaml` بما فيها `+BUILD`. أُلغي عدّاد الالتزامات المستقل بدءًا من هذا الالتزام؛ الصيغة `vMAJOR.MINOR.PATCH+BUILD: short description`. راجع [قاعدة Git](../.agents/rules/git-workflow.md#commit-message-format) و[قاعدة الإصدار](../.agents/rules/versioning.md). لا إعادة كتابة للتاريخ، ولا تغيير لإصدارات الوثائق المستقلة.
+- [x] تحقّق من أداة الإصدار الأصلية بمطابقة blob `103dfc80c40c45dff4a1e111ea9a459bbcbfecdd` في بيئة مؤقتة بملف manifest مصغّر مطابق لقيمة البداية؛ أعاد `preview` و`complete --expect 1.27.46+1` وإعادة `complete` بنفس معرف الطلب `unified-commit-version-20261222-333908bf7ebaef35` القيمة `1.27.46+1`. سجل Antigravity المحلي غير متاح. الإصدار إداري فقط؛ لا بناء أو اختبار هاتف جديد. IMP-01 مكتملة، وIMP-02 تنتظر إذنًا مستقلًا.

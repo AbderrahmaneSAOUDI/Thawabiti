@@ -21,15 +21,34 @@ Do not create an empty commit when the prompt produces no repository changes.
 
 ## Commit message format
 
-Use one consistent format for new commits:
+Use one consistent format for all new commits from the owner-approved
+transition on 2026-12-22:
 
-`vMAJOR.MINOR.PATCH: short description`
+`vMAJOR.MINOR.PATCH+BUILD: short description`
 
-The commit sequence version is independent of the Flutter application version
-and document revisions. Increase PATCH for each successive commit on the
-project's main history, carrying to MINOR and MAJOR when needed. Keep the
-description concise and specific. The initial repository commit uses
-`v1.0.0: initial project files`.
+The complete version after the leading `v` must exactly equal the top-level
+`version:` value in `app/pubspec.yaml` contained in that commit, including
+`+BUILD`. For example, `version: 1.27.46+1` requires a commit subject
+beginning with `v1.27.46+1: `. Keep the description concise and specific.
+
+The application manifest is the single source of truth; the independent
+commit counter is abolished. Complete the request with the version helper
+before choosing the final commit subject. Do not increment the version
+again just to name a commit or retry the same request. If more than one
+commit is necessary within a request, each uses the actual manifest version
+in its own tree. Document revisions remain independent.
+
+Before committing, compare the proposed prefix with the manifest contents
+that will actually be committed. After committing, inspect the subject and
+the manifest in that exact commit (for example, `git log -1 --format=%s`
+and `git show HEAD:app/pubspec.yaml`). Do not push a mismatch; correct it
+safely before publishing. After pushing, verify the upstream commit SHA,
+subject and manifest version. Agents operating through the GitHub API
+must perform the equivalent checks on the candidate and published tree.
+
+This rule is prospective and applies to the commit introducing it. Legacy
+commit subjects (including the initial commit) are historical records;
+do not rewrite them to enforce this rule.
 
 ## Renaming existing commits
 

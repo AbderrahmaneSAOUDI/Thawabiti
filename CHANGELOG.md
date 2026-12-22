@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.27.46+1 - 2026-12-22
+
+- Owner-approved unified commit version: the full `app/pubspec.yaml` version, including `+BUILD`, is the mandatory `vVERSION: description` prefix of every new Git commit. Retired the independent commit counter and updated the agent rules and scoped commit/release procedures. The new policy applies to this commit onward; historical commits are not rewritten.
+- Administrative change only: application source, dependencies, Android resources, approved specifications and IMP-01 acceptance are unchanged. IMP-02 remains unauthorized. No application build or device test was performed.
+
 ## 1.27.45+1 - 2026-12-22
 
 - [IMP-01 — COMPLETED](TODO/99_COMPLETED.md#imp-01-closure). The project owner passed [all seven physical acceptance checks](docs/11_TESTING.md#imp-01) on the **1.27.44+1** Debug APK on Redmi Note 8 Pro, Android 11, including the launcher name. This closes IMP01-D01 through IMP01-D05.
