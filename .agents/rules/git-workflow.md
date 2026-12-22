@@ -21,34 +21,32 @@ Do not create an empty commit when the prompt produces no repository changes.
 
 ## Commit message format
 
-Use one consistent format for all new commits from the owner-approved
-transition on 2026-12-22:
+The owner's correction of 2026-12-22 applies to the commit introducing it
+and every subsequent commit. Use the following subject format.
 
-`vMAJOR.MINOR.PATCH+BUILD: short description`
+`vMAJOR.MINOR.PATCH: short description`
 
-The complete version after the leading `v` must exactly equal the top-level
-`version:` value in `app/pubspec.yaml` contained in that commit, including
-`+BUILD`. For example, `version: 1.27.46+1` requires a commit subject
-beginning with `v1.27.46+1: `. Keep the description concise and specific.
+Read the top-level `version:` in that commit's `app/pubspec.yaml`. Prefix
+the part before `+` with `v`. Keep `+BUILD` in the manifest
+for Android distribution and exclude it from the Git prefix. For example,
+`version: 1.27.47+1` gives `v1.27.47: correct unified commit versioning`.
 
-The application manifest is the single source of truth; the independent
-commit counter is abolished. Complete the request with the version helper
+The application manifest is the single source of truth. There is no
+independent commit counter. Complete the request with the version helper
 before choosing the final commit subject. Do not increment the version
 again just to name a commit or retry the same request. If more than one
-commit is necessary within a request, each uses the actual manifest version
+commit is necessary within a request, derive each prefix from the manifest
 in its own tree. Document revisions remain independent.
 
-Before committing, compare the proposed prefix with the manifest contents
-that will actually be committed. After committing, inspect the subject and
-the manifest in that exact commit (for example, `git log -1 --format=%s`
-and `git show HEAD:app/pubspec.yaml`). Do not push a mismatch; correct it
-safely before publishing. After pushing, verify the upstream commit SHA,
-subject and manifest version. Agents operating through the GitHub API
-must perform the equivalent checks on the candidate and published tree.
+1. Before committing, verify the proposed prefix against MAJOR.MINOR.PATCH
+   in the manifest that will actually be committed.
+2. After committing, repeat the comparison using `git log -1 --format=%s`
+   and `git show HEAD:app/pubspec.yaml`. Resolve any mismatch before pushing.
+3. After pushing, confirm the upstream SHA and repeat the comparison using
+   the subject and manifest from that exact published commit.
 
-This rule is prospective and applies to the commit introducing it. Legacy
-commit subjects (including the initial commit) are historical records;
-do not rewrite them to enforce this rule.
+Agents using the GitHub API must perform equivalent checks. Preserve all
+historical commit subjects, including the initial commit.
 
 ## Renaming existing commits
 

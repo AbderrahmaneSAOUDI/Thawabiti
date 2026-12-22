@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.27.47+1 - 2026-12-22
+
+- The owner corrected the Git prefix rule introduced in 1.27.46+1. Starting with this commit, use `vMAJOR.MINOR.PATCH: short description` from the commit's own `app/pubspec.yaml`. Keep `+BUILD` in the manifest for Android distribution. The separate commit counter remains retired.
+- Updated the agent instructions and the commit and release procedures. Version calculations, document revisions and historical commits are unchanged. IMP-01 remains completed and IMP-02 has not started.
+
 ## 1.27.46+1 - 2026-12-22
 
 - Owner-approved unified commit version: the full `app/pubspec.yaml` version, including `+BUILD`, is the mandatory `vVERSION: description` prefix of every new Git commit. Retired the independent commit counter and updated the agent rules and scoped commit/release procedures. The new policy applies to this commit onward; historical commits are not rewritten.

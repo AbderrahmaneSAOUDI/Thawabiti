@@ -204,7 +204,7 @@ full archives, and unrelated documents during routine work.
 - Never delete existing Git history.
 - Never perform destructive Git operations without approval.
 - After each user prompt, every agent must follow the [Git workflow rule](.agents/rules/git-workflow.md), unless the user instructs otherwise.
-- Every new Git commit subject must begin with `v` followed by the exact full version in its own `app/pubspec.yaml`, including `+BUILD`, then `: ` and a concise description. No separate commit counter; verify equality before and after publishing under the Git workflow rule.
+- Use `vMAJOR.MINOR.PATCH: short description` for every new Git commit. Derive the prefix from that commit's `app/pubspec.yaml`, excluding `+BUILD`. Never maintain a separate commit counter. Verify the prefix before committing and after pushing.
 - Maintain CHANGELOG.md for significant project changes.
 
 ## 12. Communication
