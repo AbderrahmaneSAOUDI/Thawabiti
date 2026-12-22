@@ -1,11 +1,24 @@
 # Changelog
 
+## 1.27.44+1 - 2026-12-22
+
+- IMP01-D01 — Track `app/pubspec.lock`. Both normal and enforced dependency resolution preserved all 76 packages and the original lockfile hash.
+- IMP01-D02 — Assigned Firestore Standard creation and verification, Android registration, configuration and initialization testing to [IMP-08A](TODO/01_SETUP.md#imp-08a), alongside ownership, Spark and billing rechecks, authentication and security. No cloud changes or new live checks. Android initialization remains disabled by default and Web remains synthetic.
+- IMP01-D03 — IMP-01 remains **BLOCKED** until the corrected APK passes the [six physical checks and launcher name verification](docs/11_TESTING.md#imp-01). The owner's earlier result covers 1.27.42+1 only.
+- IMP01-D04 — Replaced the Android launcher label `app` with native resources for ثوابتي (Arabic) and Thawabiti (English and default). Preserved `com.saoudi.thawabiti`, build 1 and Flutter session localization.
+- IMP01-D05 — Updated the roadmap to 1.1.0 for stage responsibilities and acceptance, and the detailed design to 1.0.1 for implementation references. Recorded the [five owner decisions](TODO/99_COMPLETED.md#imp-01-final). Specification 4.0.0 and AC01–AC28 are unchanged. IMP-02 has not started.
+- Analysis, three tests on each of the VM and Chrome, and both builds passed on Fedora. Android tools confirmed both launcher labels, version 1.27.44, build 1, minimum SDK 24, MainActivity and the v2 signature. No physical Android device was connected for the corrected build.
+
+## 1.27.43+1 - 2026-12-22
+
+- [v1.0.49](https://github.com/AbderrahmaneSAOUDI/Thawabiti/commit/2e8173d91db72c387b9fd06d39fbefad3cdccc89) recorded the project owner's physical tests of **1.27.42+1** on Redmi Note 8 Pro, Android 11. All six passed for `com.saoudi.thawabiti` (installation, crash-free launch, Arabic greeting, RTL direction, close and reopen, and launch in airplane mode).
+
 ## 1.27.42+1 - 2026-12-22
 
 - IMP-01 (BLOCKED). Added the Riverpod bootstrap, centered Material 3 greeting and generated Arabic RTL / English LTR localization. Language selection lasts for the current session. No settings, domain logic or persistence yet.
 - Set the owner-selected Android ID and namespace to `com.saoudi.thawabiti`. Updated the Android Gradle and Kotlin plugins to the minimums enforced by Flutter 3.50.2. Kept build number 1.
 - Created the owner-approved Firebase project `thawabiti-personal` without billing. Verified ownership and unlinked billing. Firestore is disabled, so its Standard edition could not be verified. The optional Android Firebase Core bootstrap remains disabled. Web stays synthetic.
-- Verified analysis, three widget tests on both the VM and Chrome, the Web build and the signed Android debug APK. See [setup checks](TODO/01_SETUP.md#imp-01) for platform evidence. Physical Android launch and AC01–AC28 remain pending.
+- Verified analysis, three widget tests on both the VM and Chrome, the Web build and the signed Android debug APK. See [setup checks](TODO/01_SETUP.md#imp-01) for platform evidence. Physical Android launch and AC01–AC28 were pending at this commit.
 
 ## 1.27.41+1 - 2026-12-22
 

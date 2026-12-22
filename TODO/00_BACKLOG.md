@@ -65,7 +65,7 @@
 - [ ] Complete `docs/11_TESTING.md`.
 - [x] Record the [Daily Constants development roadmap](../docs/12_ROADMAP.md).
 - [x] Adopt Daily Constants specification 3.0.0 after TSR/PUSR; see [technical planning](03_CORE_FEATURES.md#01-التصميم-التقني).
-- [x] IMP-00: consolidated [4.0.0](../docs/03_DAILY_CONSTANTS.md), [SDD-01–05](../docs/17_DAILY_CONSTANTS_DETAILED_DESIGN.md), AC01–28 and the 14-stage plan under the owner's reconstruction authorization; CSDR/CSDD historical source gaps recorded. No implementation authorization.
+- [x] IMP-00 consolidated [4.0.0](../docs/03_DAILY_CONSTANTS.md), [SDD-01–05](../docs/17_DAILY_CONSTANTS_DETAILED_DESIGN.md), AC01–28 and the 14-stage plan under the owner's reconstruction authorization. CSDR/CSDD historical source gaps recorded. That authorization covered documentation only.
 
 ## Phase 05 — Development Environment
 
@@ -78,11 +78,12 @@
 - [x] Establish the initial application version.
 - [ ] Verify the Antigravity completion event and submission ID contract.
 - [ ] Activate the Stop handler only when all documented prerequisites are satisfied.
-
-See `TODO/01_SETUP.md` for existing setup tasks.
+- [ ] [IMP-01](01_SETUP.md#imp-01) — Authorized, **BLOCKED** pending repeat physical Android acceptance of the corrected APK, including the launcher name. The owner confirmed 6/6 on 1.27.42+1.
 
 ## Phase 06 — Core Development
 
+- [ ] IMP-02 — NOT STARTED. Requires IMP-01 completion and explicit owner authorization.
+- [ ] [IMP-08A](01_SETUP.md#imp-08a) — Recheck ownership and no billing on Spark, create and verify Firestore Standard, register and configure Android, verify initialization and implement authentication and security.
 - [ ] Implement local persistence.
 - [ ] Implement the Daily Constants MVP through its [pending development stages](03_CORE_FEATURES.md).
 - [ ] Implement SMART goals.

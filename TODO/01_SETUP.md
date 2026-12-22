@@ -14,11 +14,22 @@
 ## IMP-01
 
 Owner authorization on 2026-12-22 covers foundation setup only.
-The owner selected Android ID `com.saoudi.thawabiti` and Firebase project ID `thawabiti-personal`. Verify the project before binding the client.
+The owner selected Android ID `com.saoudi.thawabiti` and Firebase project ID `thawabiti-personal`. Keep Firebase initialization disabled by default and Web synthetic.
 
 - [x] Launch a centered Material 3 placeholder under Riverpod without cloud configuration. Check Arabic RTL by default and an immediate switch to English LTR.
 - [x] Verify analysis, widget tests on the VM and Chrome, and the synthetic Web build.
 - [x] Build the Android debug APK and verify its v2 signature, launcher, package ID and version 1.27.42+1.
 - [x] Create the owner-approved Firebase project. Verify owner role, disabled and unlinked billing, and zero storage buckets. See [cloud evidence](../docs/10_SYNC_AND_BACKUP.md).
-- [ ] Verify Firestore Standard before registering Android. The owner explicitly deferred database creation and Android registration. Keep Web disconnected.
-- [x] Launch debug APK 1.27.42+1 on the physical Redmi Note 8 Pro running Android 11.
+- [x] Owner-performed physical verification of debug APK 1.27.42+1 on Redmi Note 8 Pro, Android 11. All six passed (installation, crash-free launch, Arabic greeting, RTL, close and reopen, airplane-mode launch).
+- [x] Track `app/pubspec.lock` and reproduce the existing resolution on Fedora with `flutter pub get` and `flutter pub get --enforce-lockfile`. The lockfile remained byte-identical.
+- [x] Verify 1.27.44+1 analysis, VM and Chrome tests, Web build and debug APK. Android tools confirmed the default and Arabic launcher resources, package, version, activity and v2 signature. See [build evidence](99_COMPLETED.md#imp-01-final).
+- [ ] **BLOCKED** — Repeat [all six checks](../docs/11_TESTING.md#imp-01) on 1.27.44+1 and verify the launcher name on the physical phone before closing IMP-01. No Android device appeared in `adb devices -l` or `flutter devices` after the build.
+
+## IMP-08A
+
+Deferred by [IMP01-D02](99_COMPLETED.md#imp-01-final) until this stage is authorized. These tasks do not block IMP-01.
+
+- [ ] Reverify ownership of `thawabiti-personal`, Spark and no linked billing. Stop if payment is required.
+- [ ] Create the single free Firestore database and verify Standard edition before Android registration.
+- [ ] Register `com.saoudi.thawabiti`, configure and connect the Android Firebase client and verify successful initialization.
+- [ ] Implement the approved authentication and security foundation, including Google Sign-In and owner-only access. Keep production Firebase off Web.
