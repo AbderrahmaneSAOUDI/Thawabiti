@@ -2,7 +2,7 @@
 
 Android is the production target. Web is for synthetic preview only. In IMP-01, `main()` mounts a Riverpod `ProviderScope` before attempting optional Android initialization. The local UI never waits for Firebase. `ThawabitiApp` listens to the session locale and displays a centered Material 3 greeting.
 
-[Daily Constants specification 4.0.0](03_DAILY_CONSTANTS.md) and [unified detailed design](17_DAILY_CONSTANTS_DETAILED_DESIGN.md) govern planned implementation. Future features will separate Flutter/Riverpod presentation, pure Dart domain and Drift/SQLite data access. SQLite is the immediate local source; Firestore Standard is the shared reference via TRSP v1, with owner authentication, a durable outbox, explicit conflicts and generation-aware backup/restore. Fixed UTC+1, virtual obligations, one daily record and on-demand derived results remain. Web is synthetic only. No production service or schema is connected.
+[Daily Constants specification 4.0.0](03_DAILY_CONSTANTS.md) and [unified detailed design](17_DAILY_CONSTANTS_DETAILED_DESIGN.md) govern implementation. IMP-02 provides the domain. Future stages will connect presentation and implement Drift/SQLite for local storage and Firestore Standard for synchronization via TRSP v1. Web is synthetic only. No production service or schema is connected.
 
 | Repository path | Purpose |
 | --- | --- |
@@ -17,7 +17,7 @@ Android is the production target. Web is for synthetic preview only. In IMP-01, 
 | [app/lib/core/](../app/lib/core/) | Shared infrastructure and reserved directories |
 | [app/lib/core/localization/](../app/lib/core/localization/) | `localeProvider`, `app_ar.arb` and `app_en.arb`. [l10n.yaml](../app/l10n.yaml) generates `generated/app_localizations.dart` and locale implementations locally. |
 | [firebase_bootstrap.dart](../app/lib/core/services/firebase_bootstrap.dart) | Android-only Firebase Core initialization, disabled by default |
-| [app/lib/features/](../app/lib/features/) | Placeholder feature structure (`dashboard`, `daily_constants`, `habits`, `smart_goals`, `capsules`, `progress`, `reflection`, `reports`, `settings`) |
+| [app/lib/features/](../app/lib/features/) | Daily Constants models and feature placeholders (`dashboard`, `habits`, `smart_goals`, `capsules`, `progress`, `reflection`, `reports`, `settings`) |
 | [app/lib/shared/](../app/lib/shared/) | Placeholder directories for shared widgets, models, and utils |
 | [app/android/](../app/android/) | The manifest uses `@string/app_name`. Android selects `ثوابتي` from `values-ar` or `Thawabiti` from the default `values`, independently of the in-app Flutter locale. |
 | [app/web/](../app/web/) | Technically configured Web platform files (not a standalone product target) |
@@ -35,3 +35,34 @@ See the [test map](11_TESTING.md) for executable checks.
 - [firebase_core](https://pub.dev/packages/firebase_core/versions/5.1.0) is the only direct cloud dependency. Android can call `Firebase.initializeApp()` using native resources only when built with `THAWABITI_FIREBASE_CONFIGURED=true`. No such resources are supplied. Keep this flag off. [IMP-08A](../TODO/01_SETUP.md#imp-08a) owns the project rechecks, Firestore Standard creation and verification, Android registration, client configuration and initialization test. Web never requests Firebase initialization. A failed initialization returns false without exposing exception details.
 - Drift/SQLite and migration tooling belong to IMP-03. Firebase Auth, Google Sign-In and Firestore client access are deferred to IMP-08A/B, with backup and restore in IMP-08C. No speculative domain or repository types are needed here.
 - The [UI addendum](07_UI_DESIGN.md) assigns complete translations, settings, local preference persistence and Liquid Glass to IMP-09. Locale changes affect presentation only. User content stays untouched.
+
+## IMP-02
+
+The owner authorized the Pure Dart foundation only. The entry points are constructors and deterministic functions. The IMP-01 greeting has no domain or storage dependency. Presentation and future data adapters depend on the domain. The domain uses Dart core and local Dart files only.
+
+### Calendar and closure
+
+[core/time](../app/lib/core/time/) holds the replaceable Clock, the calendar, recurrence configuration and local guard. Take one UTC epoch millisecond reading per operation. LogicalCalendar uses Gregorian UTC arithmetic shifted by a fixed hour, independent of device time zone and DST. Dates are canonical YYYY-MM-DD. A day spans 24 hours from midnight and a week spans 168 hours from Saturday. Both include their start and exclude their end. The logical date of weekStart identifies the week. nextSafeBoundary uses the **original** recurrence (V02), even on an unselected weekday. It chooses the next midnight for Daily or SpecificDays and the next Saturday for WeeklyQuota.
+
+Under T04–T06, SDD-02-E, SDD-03-B and TRSP, the independent TimeCheckpoint (id 1) represents `accepted_through` as a **boundary instant** in UTC milliseconds. It is the latest accepted logical midnight (23:00 UTC the previous date). A period with end ≤ boundary stays closed. A reading equal to the boundary is consistent and belongs to the new day. A reading one millisecond earlier indicates a contradiction. TimeGuard returns the observed instant, the unchanged checkpoint and no trusted current instant in that case. Historical facts remain available for correction subject to their own rules. Operations needing current time must wait. A consistent reading initializes or advances the proposed boundary directly to that day's start, even after a long absence. It creates no daily facts. This detects neither every erroneous forward jump nor every rollback within a day.
+
+IMP-03 must read and save the checkpoint atomically before exposing updated results. IMP-08B adds server confirmation and shared boundary validation. Local readings alone cannot establish distributed trust.
+
+### Facts
+
+IMP-02 reuses the existing [daily_constants/models](../app/lib/features/daily_constants/models/) path for immutable facts. The models omit current criteria, lifecycle snapshots, eligibility, results and statistics. The initial Active state is implicit. Non-eligibility has no obligation status.
+
+Boolean uses a Dart bool (future 0/1 encoding). Missing records are absent. Count has a unit label, Duration uses integer milliseconds and Quantity uses an explicit fixed storage unit. SDD-02-C proposes an engineering ceiling of 2^53 − 1 for integer measurements on VM and JavaScript. IMP-02 tests representation and IMP-03 must still verify storage. Time compares one actual instant to a target minute in the same day. M06 opportunity and M07 eligibility checks that require history remain with later stages. Abstinence keeps violation and final confirmation independent.
+
+| Source under `app/lib/` | Contract |
+| --- | --- |
+| [core/time/clock.dart](../app/lib/core/time/clock.dart) | `Clock` and `SystemClock` isolate the system reading. |
+| [core/time/logical_calendar.dart](../app/lib/core/time/logical_calendar.dart) | `logicalDate`, `dayStart`, `dayEnd`, `weekStart`, `weekEnd`, `isDayClosed`, `isWeekClosed`, `nextSafeBoundary`. Dates round-trip exactly in years 0001–9999. |
+| [core/time/mod_recurrence.dart](../app/lib/core/time/mod_recurrence.dart) | Daily, SpecificDays (mask 1–127, Saturday bit 0 through Friday bit 6) and WeeklyQuota (1–7). |
+| [core/time/mod_time_checkpoint.dart](../app/lib/core/time/mod_time_checkpoint.dart) and [time_guard.dart](../app/lib/core/time/time_guard.dart) | `TimeGuard.check(observedAt, previous: checkpoint)` returns `checkpoint`, `hasContradiction`, `observedAt` and nullable `trustedNow`. Read closure from the returned TimeCheckpoint. |
+| [mod_daily_constant.dart](../app/lib/features/daily_constants/models/mod_daily_constant.dart) and [mod_criteria_version.dart](../app/lib/features/daily_constants/models/mod_criteria_version.dart) | DailyConstant contains its UUID, details, activation and an immutable CriteriaVersion history. Versions start at 1 with increasing effective times. The last issued number can exceed the last surviving number after cancellation. |
+| [mod_measurement.dart](../app/lib/features/daily_constants/models/mod_measurement.dart) and [domain_validation.dart](../app/lib/features/daily_constants/models/domain_validation.dart) | AtLeast requires a positive target. AtMost and Exactly allow zero. TimeTarget accepts minutes 0–1439 except Before 00:00 and After 23:59. At covers [t, t + 60,000 ms), with Before and After on either side. |
+| [mod_daily_record.dart](../app/lib/features/daily_constants/models/mod_daily_record.dart) and [mod_daily_excuse.dart](../app/lib/features/daily_constants/models/mod_daily_excuse.dart) | DailyRecord and DailyExcuse have separate (constant UUID, logical date) keys, original recording and last modification times. A Time event belongs to its day, follows or equals criteria effectiveness and cannot exceed the recording or correction instant. Final abstinence confirmation requires closure and can coexist with a violation. |
+| [mod_lifecycle_transition.dart](../app/lib/features/daily_constants/models/mod_lifecycle_transition.dart) | LifecycleTransition carries the UUID, transition number, target, occurrence and optional reason independently of criteria. |
+
+Callers must supply the original criteria. The constructors check individual facts and history structure. Persistence must enforce unique keys and ownership. Resolving the applicable version, protecting the activation day, deciding eligibility and evaluating results belong to later stages. [Tests and evidence](11_TESTING.md#imp-02) cover only this foundation.

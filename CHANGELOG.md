@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.27.49+1 - 2026-12-22
+
+- Corrected only the logo commit prefix from v1.27.49 to v1.27.48 (`8fa940e` → `3f2543b`) to match its manifest. Preserved all files, metadata and ancestry. The correction consumed no application version.
+- Implemented the [IMP-02 Pure Dart foundation](docs/09_ARCHITECTURE.md#imp-02) with six immutable entities, validated measurement and recurrence values, a fixed UTC+1 calendar, an injectable clock and monotonic local closure. The greeting, Firebase defaults and approved specifications are unchanged.
+- Added 37 domain tests. The existing locked `test` package is now a direct development dependency. [Automated checks and both builds passed](docs/11_TESTING.md#imp-02). IMP-02 remains BLOCKED pending the physical Android smoke check. M1 remains open. IMP-03 has not started.
+
 ## 1.27.48+1 - 2026-12-22
 
 - Extended the [Git version rule](.agents/rules/git-workflow.md#commit-message-format) to all commits since Flutter setup at the owner's request. Each subject uses the version in its own `app/pubspec.yaml`, excluding the Android build number. Added a read-only check for the index, individual commits and branch history.
