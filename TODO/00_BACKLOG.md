@@ -78,11 +78,11 @@
 - [x] Establish the initial application version.
 - [ ] Verify the Antigravity completion event and submission ID contract.
 - [ ] Activate the Stop handler only when all documented prerequisites are satisfied.
-- [ ] [IMP-01](01_SETUP.md#imp-01) — Authorized, **BLOCKED** pending repeat physical Android acceptance of the corrected APK, including the launcher name. The owner confirmed 6/6 on 1.27.42+1.
+- [x] [IMP-01](01_SETUP.md#imp-01) — COMPLETED on 2026-12-22. The owner confirmed 7/7 on the corrected 1.27.44+1 Debug APK, including the Android launcher name.
 
 ## Phase 06 — Core Development
 
-- [ ] IMP-02 — NOT STARTED. Requires IMP-01 completion and explicit owner authorization.
+- [ ] IMP-02 — NOT STARTED — AWAITING EXPLICIT OWNER AUTHORIZATION.
 - [ ] [IMP-08A](01_SETUP.md#imp-08a) — Recheck ownership and no billing on Spark, create and verify Firestore Standard, register and configure Android, verify initialization and implement authentication and security.
 - [ ] Implement local persistence.
 - [ ] Implement the Daily Constants MVP through its [pending development stages](03_CORE_FEATURES.md).

@@ -17,18 +17,21 @@ those checks become available.
 
 ## IMP-01
 
-On 2026-12-22 the project owner reported testing `com.saoudi.thawabiti` **1.27.42+1** on a physical Redmi Note 8 Pro running Android 11. All six checks passed.
+**COMPLETED — owner acceptance PASSED 7/7.** On 2026-12-22 the project owner tested the **1.27.44+1** Debug APK (`com.saoudi.thawabiti`) from [foundation commit `412ba58db4417dbc3a9d5f633bdfeed34a58bb30`](https://github.com/AbderrahmaneSAOUDI/Thawabiti/commit/412ba58db4417dbc3a9d5f633bdfeed34a58bb30) on a physical Redmi Note 8 Pro running Android 11.
 
-1. Install the debug APK successfully.
-2. Launch without a crash.
-3. Confirm the greeting “مرحبًا بك في ثوابتي”.
-4. Verify Arabic right-to-left direction.
-5. Close and reopen the app successfully.
-6. Launch in airplane mode.
+- [x] Installed the corrected APK successfully.
+- [x] Launched the app without a crash.
+- [x] Confirmed the Arabic greeting «مرحبًا بك في ثوابتي».
+- [x] Verified Arabic right-to-left (RTL) direction.
+- [x] Closed and reopened the app successfully.
+- [x] Launched in airplane mode with Wi-Fi disabled.
+- [x] Confirmed that the launcher name matched the Android system language. The Arabic resource is **ثوابتي** and the English default is **Thawabiti**. The Flutter session locale is independent.
 
-The corrected **1.27.44+1** debug APK passed package, version, minimum SDK, launcher and localized resource inspection with `aapt dump badging`, `aapt dump xmltree` and `aapt2 dump resources`. Its v2 signature passed `apksigner verify --verbose`. Physical acceptance remains pending.
+The owner's earlier **1.27.42+1** result on the same phone remains **6/6** for installation, launch, Arabic greeting, RTL, reopening and airplane-mode launch.
 
-Repeat the six checks on the phone with Wi-Fi off during the airplane-mode check. Confirm the launcher displays **ثوابتي** for Arabic or **Thawabiti** for English according to the Android locale. Changing the Flutter session locale does not change the launcher. Record the exact tested version in [Setup](../TODO/01_SETUP.md#imp-01).
+Codex previously ran [automated checks and builds](../TODO/99_COMPLETED.md#imp-01-final) for 1.27.44+1. The APK passed package, version, minimum SDK, launcher and localized resource inspection with `aapt dump badging`, `aapt dump xmltree` and `aapt2 dump resources`. Its v2 signature passed `apksigner verify --verbose`.
+
+The [closure record](../TODO/99_COMPLETED.md#imp-01-closure) also documents ChatGPT's independent GitHub review. The administrative version 1.27.45+1 was neither built nor tested on the phone.
 
 ## Pending AC15 visual and localization checks
 

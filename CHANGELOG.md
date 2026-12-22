@@ -1,10 +1,15 @@
 # Changelog
 
+## 1.27.45+1 - 2026-12-22
+
+- [IMP-01 — COMPLETED](TODO/99_COMPLETED.md#imp-01-closure). The project owner passed [all seven physical acceptance checks](docs/11_TESTING.md#imp-01) on the **1.27.44+1** Debug APK on Redmi Note 8 Pro, Android 11, including the launcher name. This closes IMP01-D01 through IMP01-D05.
+- 1.27.45+1 records administrative closure only. Only the version field changed in the app. No new build or device test was performed. M1 and AC01–AC28 remain open. IMP-02 has not started and awaits explicit owner authorization.
+
 ## 1.27.44+1 - 2026-12-22
 
 - IMP01-D01 — Track `app/pubspec.lock`. Both normal and enforced dependency resolution preserved all 76 packages and the original lockfile hash.
 - IMP01-D02 — Assigned Firestore Standard creation and verification, Android registration, configuration and initialization testing to [IMP-08A](TODO/01_SETUP.md#imp-08a), alongside ownership, Spark and billing rechecks, authentication and security. No cloud changes or new live checks. Android initialization remains disabled by default and Web remains synthetic.
-- IMP01-D03 — IMP-01 remains **BLOCKED** until the corrected APK passes the [six physical checks and launcher name verification](docs/11_TESTING.md#imp-01). The owner's earlier result covers 1.27.42+1 only.
+- IMP01-D03 — At this commit IMP-01 was **BLOCKED** pending the [six physical checks and launcher name verification](docs/11_TESTING.md#imp-01) on the corrected APK. The owner's earlier result covered 1.27.42+1 only.
 - IMP01-D04 — Replaced the Android launcher label `app` with native resources for ثوابتي (Arabic) and Thawabiti (English and default). Preserved `com.saoudi.thawabiti`, build 1 and Flutter session localization.
 - IMP01-D05 — Updated the roadmap to 1.1.0 for stage responsibilities and acceptance, and the detailed design to 1.0.1 for implementation references. Recorded the [five owner decisions](TODO/99_COMPLETED.md#imp-01-final). Specification 4.0.0 and AC01–AC28 are unchanged. IMP-02 has not started.
 - Analysis, three tests on each of the VM and Chrome, and both builds passed on Fedora. Android tools confirmed both launcher labels, version 1.27.44, build 1, minimum SDK 24, MainActivity and the v2 signature. No physical Android device was connected for the corrected build.
