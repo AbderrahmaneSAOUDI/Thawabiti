@@ -204,3 +204,10 @@
 - تحقق بنيوي: جميع معرّفات 70 قاعدة سابقة محفوظة؛ 49 نصًا مطابقًا و21 مواءمة؛ 35 قاعدة جديدة، 105 في 17 مجموعة؛ 28 معيار قبول و14 مرحلة. قواعد S/M/E/Q بلا تعديل. نصوص CSDR/CSDD الفردية مفقودة، وتفاصيل هندسية مؤجلة للتحقق في مراحلها؛ لا ادعاء استعادة النص الحرفي أو اجتياز اختبار تطبيقي. تمت مراجعة حصص Spark من مصادر Firebase الرسمية. IMP-01 ينتظر إذنًا.
 
 - تحقق أداة الإصدار الأصلية في بيئة مؤقتة بمطابقة blob `103dfc80c40c45dff4a1e111ea9a459bbcbfecdd`؛ `preview` و`complete --expect 1.27.41+1` وإعادة `complete` بالمعرف نفسه أعادت 1.27.41+1. سجل Antigravity المحلي غير متاح. تحقق Git عن بعد، لا نتائج اختبارات مستقبلية.
+
+## IMP-01 — نتائج جزئية فقط
+
+- [x] 2026-12-22 — أذن المالك بالتأسيس فقط، ثم اختار `com.saoudi.thawabiti` وطلب إنشاء `thawabiti-personal` والتحقق قبل الربط. أُنشئ المشروع وتُحقّق من الملكية وغياب الفوترة والحاويات. [سجل التحقق](../docs/10_SYNC_AND_BACKUP.md).
+- [x] تطبيق 1.27.42+1 على Fedora باستخدام Flutter 3.50.2 وDart 3.14.2. نجحت أوامر `flutter doctor -v` عند الإعادة و`flutter pub get` و`flutter gen-l10n` وفحص تنسيق ملفات Dart المعدّلة و`flutter analyze`. نجحت الاختبارات الثلاثة في `flutter test` و`flutter test --platform chrome` وبناء `flutter build web`. [خريطة الاختبارات](../docs/11_TESTING.md).
+- [x] نجح `flutter build apk --debug` ثم التحقق باستخدام `aapt dump badging` و`apksigner verify`. الحزمة `com.saoudi.thawabiti`، نشاط التشغيل `MainActivity`، الإصدار 1.27.42 ورقم البناء 1، توقيع v2. أظهر البناء تحذيرات دعم مستقبلي تخص Gradle 9.3.1 وAGP 9.1.1 وKotlin 2.4.10 واستعمال إضافة Kotlin في firebase_core.
+- **BLOCKED** — أجّل المالك إنشاء قاعدة Firestore وربط Android. التحقق من Standard وتجربة الهاتف معلّقان في [مهام التأسيس](01_SETUP.md#imp-01). لا اعتماد لمعايير AC01–AC28 ولا بدء IMP-02.

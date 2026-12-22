@@ -3,10 +3,11 @@
 | Scope | Check |
 | --- | --- |
 | Prompt versioning | Run [scripts/prompt_version_test.py](../scripts/prompt_version_test.py) from the repository root with `py -3 scripts/prompt_version_test.py -v` on Windows or `python3 scripts/prompt_version_test.py -v` on Fedora. Each test owns a temporary workspace. |
-| Flutter static analysis | Run `flutter analyze` from `app/`. It reported no issues on Fedora and Windows 11. |
-| Flutter builds | Run `flutter build web` and `flutter build apk --debug` from `app/`. Both builds were verified on Fedora. The Android debug APK build was also verified on Windows 11. |
-| Flutter tests & placeholder paths | [app/test/](../app/test/) and [app/integration_test/](../app/integration_test/) contain placeholder directories (`core/`, `features/`, `shared/`) without empty `*_test.dart` files; the default counter sample test was removed, and a temporary widget test verified centered `Hello World` rendering. |
-| Physical Android device | Track the `Hello World` launch check in [Setup](../TODO/01_SETUP.md). For future feature tests, follow [verify-changes](../.agents/skills/verify-changes/SKILL.md) for Arabic RTL, large text, and offline persistence. |
+| Setup in `app/` | `flutter pub get` then `flutter gen-l10n`. The generated files are ignored. |
+| Static analysis | `flutter analyze` and `dart format --output=none --set-exit-if-changed lib/main.dart lib/core/localization/locale_controller.dart lib/core/services/firebase_bootstrap.dart test/main_test.dart` |
+| [Foundation tests](../app/test/main_test.dart) | `flutter test test/main_test.dart`, then `flutter test` and `flutter test --platform chrome`. Start under an English system locale, verify Arabic RTL and Material 3, switch to English LTR and back with Riverpod, reject an unsupported locale, check 3× text at 240 logical pixels wide and simulate an unavailable Android Firebase plugin. |
+| Platform builds | `flutter build apk --debug` and `flutter build web`. Check current results in [Setup](../TODO/01_SETUP.md#imp-01). Web is synthetic only. |
+| Physical Android | `flutter devices` then `flutter run -d DEVICE_ID`. Verify the Arabic greeting with enlarged text and airplane mode on the Redmi Note 8 Pro. The previous Hello World launch predates IMP-01. |
 
 The [Balanced MVP acceptance checklist](03_DAILY_CONSTANTS.md#شروط-قبول-mvp)
 and its [verification tasks](../TODO/03_CORE_FEATURES.md#08-التحقق-وقبول-mvp)

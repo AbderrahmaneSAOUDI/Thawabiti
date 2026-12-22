@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.27.42+1 - 2026-12-22
+
+- IMP-01 (BLOCKED). Added the Riverpod bootstrap, centered Material 3 greeting and generated Arabic RTL / English LTR localization. Language selection lasts for the current session. No settings, domain logic or persistence yet.
+- Set the owner-selected Android ID and namespace to `com.saoudi.thawabiti`. Updated the Android Gradle and Kotlin plugins to the minimums enforced by Flutter 3.50.2. Kept build number 1.
+- Created the owner-approved Firebase project `thawabiti-personal` without billing. Verified ownership and unlinked billing. Firestore is disabled, so its Standard edition could not be verified. The optional Android Firebase Core bootstrap remains disabled. Web stays synthetic.
+- Verified analysis, three widget tests on both the VM and Chrome, the Web build and the signed Android debug APK. See [setup checks](TODO/01_SETUP.md#imp-01) for platform evidence. Physical Android launch and AC01–AC28 remain pending.
+
 ## 1.27.41+1 - 2026-12-22
 
 - Consolidated the owner-authorized specification 4.0.0, unified SDD, nine-table design, TRSP and backup/recovery design, 14 stages/6 milestones and AC01–AC28. Preserved 70 historical consolidated IDs (49 unchanged rules, 21 scope-aligned), added 35 rules; historical CSDR/CSDD individual texts remain missing and engineering verification is deferred to authorized stages. Verified current Spark limits from official sources and aligned the foundational overview/vision references with the approved Daily Constants cloud scope (other systems unchanged). IMP-00 documentation baseline established; no IMP-01 or application implementation.

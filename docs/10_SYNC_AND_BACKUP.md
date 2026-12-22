@@ -17,7 +17,16 @@
 - قبل إعداد Firebase تحقق من Spark وعدم ارتباط Billing وعدم طلب بطاقة. إذا ظهرت مطالبة بالدفع توقف.
 - المراجع: https://firebase.google.com/pricing ، https://firebase.google.com/docs/projects/billing/firebase-pricing-plans ، https://firebase.google.com/docs/firestore/quotas . يعاد التحقق أثناء IMP-00/IMP-08A.
 
-## خط الأساس الحالي (2026-12-22)
+## حالة تنفيذ IMP-01 — 2026-12-22
+
+سجل تنفيذي خارج نص السياسة المعتمدة. بعد جرد المشاريع وتأكيد المالك عدم وجود مشروع سابق، أذن بإنشاء [thawabiti-personal](https://console.firebase.google.com/project/thawabiti-personal/overview) وتثبيت هوية Android `com.saoudi.thawabiti` والتحقق قبل الربط.
+
+- نجح `firebase projects:create` دون بطاقة أو تفعيل فوترة. حالة المشروع ACTIVE، وتُحقّق من دور المالك عبر IAM. أعاد [استعلام الفوترة](https://cloud.google.com/billing/docs/reference/rest/v1/projects/getBillingInfo) قيمة `billingEnabled=false` دون حساب مرتبط. تتطابق النتيجة مع [Spark](https://firebase.google.com/docs/projects/billing/firebase-pricing-plans) وفق علاقة الخطط بالفوترة. لم تُقرأ تسمية الخطة من شاشة Console.
+- لم تُفعّل أي خدمة مدفوعة أو تحليلات للتطبيق. ظهرت واجهات تخزين Google Cloud ضمن [واجهات المشروع الافتراضية](https://cloud.google.com/service-usage/docs/enabled-service). تعداد الحاويات صفر، ولم يُفعّل Cloud Storage for Firebase.
+- **BLOCKED** — أعاد طلب تعداد قواعد Firestore `403 SERVICE_DISABLED`. اختار المالك صراحةً تأجيل إنشاء القاعدة والربط. يلزم التحقق من إصدار Standard للقاعدة المجانية قبل تسجيل تطبيق Android وربطه. لا تسجيل Android حاليًا، ولا نشر لقواعد أو بيانات.
+- التهيئة عبر `firebase_core` اختيارية ومعطّلة افتراضيًا على Android. لا يطلب Web تهيئة Firebase. إعدادات العميل التي يولّدها [FlutterFire](https://firebase.google.com/docs/flutter/setup) معرّفات للتطبيق، أما مفاتيح حساب الخدمة ورموز الدخول فهي أسرار لا تدخل التطبيق أو Git. راجع [مهام التأسيس](../TODO/01_SETUP.md#imp-01).
+
+## خط أساس IMP-00 (2026-12-22)
 
 [4.0.0](03_DAILY_CONSTANTS.md) هي المواصفة المعتمدة وفق تفويض إعادة التوحيد. [التصميم الموحد](17_DAILY_CONSTANTS_DETAILED_DESIGN.md) مرجع تفاصيل TRSP والحذف والنسخ والأجيال والقيود والإعدادات الهندسية. [الأرشيف](16_DAILY_CONSTANTS_DESIGN_ARCHIVE.md) محفوظ تاريخيًا؛ CSDR/CSDD معتمدة جماعيًا دون النصوص الفردية. التفويض الجديد يحل شرط الاسترجاع الحرفي السابق دون اختلاق نصوص أو تغيير مضمون القرارات. لا إعداد Firebase ولا تنفيذ IMP-01.
 
