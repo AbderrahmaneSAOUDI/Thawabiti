@@ -53,7 +53,7 @@
 - [ ] Evaluate local database options.
 - [ ] Define the data model.
 - [ ] Define data migrations.
-- [ ] Complete `docs/08_DATABASE.md`.
+- [x] Record the Daily Constants nine-table design reference in `docs/08_DATABASE.md`; actual schema implementation/verification pending.
 - [ ] Evaluate state management options.
 - [ ] Define application architecture.
 - [ ] Extend the existing code map without removing it.
@@ -65,7 +65,7 @@
 - [ ] Complete `docs/11_TESTING.md`.
 - [x] Record the [Daily Constants development roadmap](../docs/12_ROADMAP.md).
 - [x] Adopt Daily Constants specification 3.0.0 after TSR/PUSR; see [technical planning](03_CORE_FEATURES.md#01-التصميم-التقني).
-- [ ] IMP-00: formally consolidate specification 4.0.0, SDD-01–05, CSDR/CSDD, AC01–28 and the 14-stage implementation plan before authorized implementation.
+- [x] IMP-00: consolidated [4.0.0](../docs/03_DAILY_CONSTANTS.md), [SDD-01–05](../docs/17_DAILY_CONSTANTS_DETAILED_DESIGN.md), AC01–28 and the 14-stage plan under the owner's reconstruction authorization; CSDR/CSDD historical source gaps recorded. No implementation authorization.
 
 ## Phase 05 — Development Environment
 

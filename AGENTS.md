@@ -12,9 +12,9 @@
 
 - Use Flutter and Dart.
 - Follow a local-first architecture.
-- All essential features must work offline.
+- Essential local functions must work offline after initial device setup. Authentication of a new device, cloud synchronization, permanent distributed constant deletion and shared historical restoration require connectivity per the specification.
 - Use a local database for persistent storage.
-- Offline-first + Cloud Sync is owner-approved: Firebase Spark only, Firestore Standard and Google Sign-In. See [approved scope and no-billing policy](docs/10_SYNC_AND_BACKUP.md). Formal specification 4.0.0 consolidation is pending IMP-00; do not implement the conflicting local-only scope of 3.0.0.
+- Offline-first + Cloud Sync is owner-approved: Firebase Spark only, Firestore Standard and Google Sign-In. See [approved scope and no-billing policy](docs/10_SYNC_AND_BACKUP.md). The [approved specification 4.0.0](docs/03_DAILY_CONSTANTS.md) and [unified detailed design](docs/17_DAILY_CONSTANTS_DETAILED_DESIGN.md) establish the baseline; every implementation stage requires explicit owner authorization. Historical specifications must not reactivate superseded requirements.
 - Use Markdown for project documentation and reports.
 - Do not introduce unnecessary technologies or dependencies.
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.27.41+1 - 2026-12-22
+
+- Consolidated the owner-authorized specification 4.0.0, unified SDD, nine-table design, TRSP and backup/recovery design, 14 stages/6 milestones and AC01–AC28. Preserved 70 historical consolidated IDs (49 unchanged rules, 21 scope-aligned), added 35 rules; historical CSDR/CSDD individual texts remain missing and engineering verification is deferred to authorized stages. Verified current Spark limits from official sources and aligned the foundational overview/vision references with the approved Daily Constants cloud scope (other systems unchanged). IMP-00 documentation baseline established; no IMP-01 or application implementation.
+- Verified the original version helper by matching Git blob 103dfc80c40c45dff4a1e111ea9a459bbcbfecdd; preview, completion and repeated completion with a stable request ID returned 1.27.41+1 in an isolated fixture. Applied only the version line to the remote manifest. Antigravity's local completion receipt and working tree are not available to the connector.
+
 ## 1.27.40+1 - 2026-12-22
 
 - Preserved the owner's recovered IMP-00 design archive and available final prompt byte-for-byte as a non-normative reference in docs/16_DAILY_CONSTANTS_DESIGN_ARCHIVE.md. Updated the recovery log and open task. Individual CSDR/CSDD decisions and complete final specification/design/acceptance sources are still missing; IMP-00 remains blocked. No application code, dependencies, Firebase setup, approved specification, or acceptance criteria changed.

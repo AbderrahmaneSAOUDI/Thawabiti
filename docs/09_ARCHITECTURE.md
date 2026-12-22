@@ -2,7 +2,7 @@
 
 The Flutter application is initialized inside `app/` for Android. `app/lib/main.dart` renders a minimal centered Hello World screen using material_ui. Web is configured for development and synthetic-data preview only.
 
-[Daily Constants specification 3.0.0](03_DAILY_CONSTANTS.md) is authoritative. The owner approved the simplified scope after TSR/PUSR. Feature-first, practical separation of Presentation/Domain/Data, Riverpod and Drift/SQLite remain planned. Single local writer, fixed UTC+1 calendar, virtual obligations, direct daily records and on-demand derived results replace earlier complex designs. No persistent Web storage is required. The existing scaffold and dependencies are not evidence of feature implementation. Final schema and UI details remain pending in [the feature tasks](../TODO/03_CORE_FEATURES.md); no code is authorized by this map.
+[Daily Constants specification 4.0.0](03_DAILY_CONSTANTS.md) and [unified detailed design](17_DAILY_CONSTANTS_DETAILED_DESIGN.md) govern planned implementation. Feature-first Presentation/Domain/Data, Riverpod and Drift/SQLite are planned. SQLite is the immediate local source; Firestore Standard is the shared reference via TRSP v1, with owner authentication, a durable outbox, explicit conflicts and generation-aware backup/restore. Fixed UTC+1, virtual obligations, one daily record and on-demand derived results remain. Web is synthetic only. No production service, schema or implementation has been established; IMP-01 awaits authorization.
 
 | Repository path | Purpose |
 | --- | --- |
@@ -21,4 +21,4 @@ The Flutter application is initialized inside `app/` for Android. `app/lib/main.
 
 See the [test map](11_TESTING.md) for executable checks.
 
-The approved [UI and localization addendum](07_UI_DESIGN.md) adds Liquid Glass-inspired presentation, Arabic/English localization and independent local appearance preferences. No domain or database schema change; implementation remains pending.
+The approved [UI and localization addendum](07_UI_DESIGN.md) adds Liquid Glass-inspired presentation, Arabic/English localization and independent local appearance preferences. The UI addendum does not change domain rules; the cloud scope adds three technical tables. Implementation remains pending.
