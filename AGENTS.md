@@ -219,7 +219,7 @@ full archives, and unrelated documents during routine work.
 
 The owner approved AIM-01 on 2026-12-23. Named stages may be authorized in one batch; preserve their dependencies and run the required verification before advancing. Correct in-scope failures autonomously, retain essential evidence, and update existing documentation without duplicate reports. Group device checks where no mandatory dependency is deferred. Distinguish implemented, verified, pending owner acceptance, owner accepted, and blocked. Increment the manifest version for each commit. Stop only affected work for unresolved requirements, data risk, billing, unsafe Git, failed mandatory gates, or required owner intervention.
 
-AIM-01-A authorizes IMP-07 then IMP-08. AIM-01-B (IMP-08A–08C) and AIM-01-C (IMP-09–10) are planned only.
+AIM-01-A and M3 are owner accepted. AIM-01-B authorizes IMP-08A–08C in order, subject to technical gates. AIM-01-C (IMP-09–10) remains planned only.
 
 ## 14. AIM-02 — Incremental checkpoints
 

@@ -19,13 +19,13 @@
 - **IMP-04 — COMPLETED — OWNER ACCEPTED**. [إدارة الثوابت والمعايير](09_ARCHITECTURE.md#imp-04) وتغطية [AC02 وAC10 الجزئية](11_TESTING.md#imp-04). [سجل القبول](../TODO/99_COMPLETED.md#imp04-closure).
 - **IMP-05 — COMPLETED — OWNER ACCEPTED** ([محرك الجدولة والأهلية](09_ARCHITECTURE.md#imp-05)). **`IMP05-R01 — VERIFIED — OWNER ACCEPTED`** ([سجل التحقق](11_TESTING.md#imp05-r01)) بعد عزل حزمة التكامل `com.saoudi.thawabiti.integration` وإثبات نجاح `3/3` وبقاء `com.saoudi.thawabiti` وبياناته دون تغيير على الهاتف الحقيقي. [قرار المالك](../TODO/99_COMPLETED.md#imp05-closure).
 - **IMP-06 — COMPLETED — OWNER ACCEPTED** و**IMP06-R01 — VERIFIED — OWNER ACCEPTED** ([سجل القبول](../TODO/99_COMPLETED.md#imp06-closure)، [سجل الاختبار](11_TESTING.md#imp-06--imp06-r01-owner-acceptance--2026-12-23)). تبقى `AC03/04/06/07/08` جزئية.
-- **Milestone M2 — COMPLETED — OWNER ACCEPTED** (IMP-04 وIMP-05 وIMP-06). **التقدم: 7/14 مرحلة (50% بعدد المراحل)**، وتبقى 7 مراحل. **IMP-07 — IN PROGRESS — AUTHORIZED ضمن AIM-01-A**.
+- **Milestone M2 — COMPLETED — OWNER ACCEPTED** (IMP-04 وIMP-05 وIMP-06). **التقدم: 9/14 مرحلة**. **IMP-07 وIMP-08 وM3 — COMPLETED — OWNER ACCEPTED** وفق [القرار](../TODO/99_COMPLETED.md#m3-closure).
 
 | Milestone | المكتملة | الإجمالي |
 |---|---:|---:|
 | M1 | 4 | 4 |
 | M2 | 3 | 3 |
-| M3 | 0 | 2 |
+| M3 | 2 | 2 |
 | M4 | 0 | 3 |
 | M5 | 0 | 1 |
 | M6 | 0 | 1 |
@@ -71,4 +71,4 @@
 
 ## AIM-01 — دفعات التنفيذ
 
-اعتمد المالك في 2026-12-23 وضع التنفيذ المتسارع وفق [القرار](../TODO/99_COMPLETED.md#aim-01). الدفعة A: IMP-07 ثم IMP-08 وM3 مفوضة؛ الانتقال التقني بعد تحقق التبعيات لا يتطلب قبولًا منفصلًا. الدفعة B: IMP-08A–08C وM4، والدفعة C: IMP-09–10 وM5–M6، مخططتان فقط وغير مفوضتين. لا يتغير نطاق المراحل أو AC01–AC28، ولا يُدّعى قبول المالك قبل صدوره.
+اعتمد المالك في 2026-12-23 وضع التنفيذ المتسارع وفق [القرار](../TODO/99_COMPLETED.md#aim-01). الدفعة A وM3 مقبولتان. الدفعة B: IMP-08A–08C مفوضة بالترتيب بعد تحقق التبعيات؛ M4 غير مقبولة مسبقًا. الدفعة C: IMP-09–10 وM5–M6 غير مفوضة. لا يتغير نطاق المراحل أو AC01–AC28، ولا يُدّعى قبول المالك قبل صدوره.
