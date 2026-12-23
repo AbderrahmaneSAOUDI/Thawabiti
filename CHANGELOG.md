@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.28.64+1 - 2026-12-23
+
+- Adopted **COMMIT-NUMBERING-01** after transition commit `62afcf69860f16a20ef2dc17d920552f2405a424`: new Git commit subjects use `C<SEQUENCE> | vMAJOR.MINOR.PATCH: short description` starting at `C0075`, derived from complete linear Git history with no manual counter and no history rewrite. Updated `scripts/check_commit_version.py`, `scripts/check_commit_version_test.py` (13/13; 27/27 total Python script suite), and active project rules/skills.
+- Recorded owner acceptance of **[IMP06-R01](TODO/99_COMPLETED.md#imp06-r01--owner-accepted)** (`F01`–`F02` FIXED, `F03`–`F04` VERIFIED), **[IMP-06 closure](TODO/99_COMPLETED.md#imp06-closure)**, and **[Milestone M2 closure](TODO/99_COMPLETED.md#m2-closure)** (`7/14` stages, `50%`).
+- Administrative repository version only: accepted physical Android version remains **`1.28.63+1`**; `1.28.64+1` was not rebuilt or installed. `AC03/04/06/07/08` remain **PARTIAL**. `IMP03-D01` remains **PENDING — DEFERRED TO IMP-10**. `IMP-07` is not started or authorized.
+
 ## 1.28.63+1 — IMP06-R01 verification in progress
 
 - Hardened future-week evaluation and added owner-authorized exact `mL`/`L`, `m`/`km`, and duration conversion while preserving original storage units. Local tests and isolated Android integration passed; an in-place update preserved installation identity and local data. Cold launch and visual verification remain pending.

@@ -21,39 +21,9 @@ Do not create an empty commit when the prompt produces no repository changes.
 
 ## Commit message format
 
-The owner extended the version rule on 2026-12-22 to the entire GitHub
-history starting with the first commit containing `app/pubspec.yaml`.
-Keep the five earlier commits unchanged. Use this subject format.
+COMMIT-NUMBERING-01 starts after the fixed transition commit `62afcf69860f16a20ef2dc17d920552f2405a424` at `C0075`. New subjects use `C<SEQUENCE> | vMAJOR.MINOR.PATCH: short description`. Use `python3 scripts/check_commit_version.py --next` to derive the next number from complete linear history. A non-linear or incomplete history requires owner resolution; numbers are not globally reserved across parallel branches. The app version comes from the manifest in the commit, without `+BUILD`; repeated app versions are valid. The five pre-manifest and 69 legacy versioned commits retain their historical subjects. This decision does not authorize rewriting history.
 
-`vMAJOR.MINOR.PATCH: short description`
-
-Read the top-level `version:` in that commit's `app/pubspec.yaml`. Prefix
-the part before `+` with `v`. Keep `+BUILD` in the manifest
-for Android distribution and exclude it from the Git prefix. For example,
-`version: 1.27.47+1` gives `v1.27.47: correct unified commit versioning`.
-
-The application manifest is the single source of truth. There is no
-independent commit counter. Complete the request with the version helper
-before choosing the final commit subject. Do not increment the version
-again just to name a commit or retry the same request. If more than one
-commit is necessary within a request, derive each prefix from the manifest
-in its own tree. Commits with the same version share the same prefix.
-Document revisions remain independent.
-
-Run the [read-only check](../../scripts/check_commit_version.py) from the
-repository root. On Windows replace `python3` with `py -3`.
-
-1. Stage the intended manifest and run
-   `python3 scripts/check_commit_version.py --staged "MESSAGE"` with the
-   proposed subject. Verify that the commit will use that staged manifest.
-2. Run `python3 scripts/check_commit_version.py HEAD` after committing.
-   Resolve any mismatch before pushing.
-3. After pushing, confirm the GitHub branch tip equals the local SHA and
-   run `python3 scripts/check_commit_version.py SHA` for that published commit.
-
-Agents using the GitHub API must perform equivalent checks. To audit a full
-branch, run `python3 scripts/check_commit_version.py --history REVISION`
-in a complete checkout. A failed check does not authorize a history rewrite.
+Stage the manifest and verify `python3 scripts/check_commit_version.py --staged "MESSAGE"`; after commit run `python3 scripts/check_commit_version.py HEAD` and `python3 scripts/check_commit_version.py --history HEAD`. After push compare local and remote SHA and validate the published commit and complete history. Use the scoped procedure and never force push for COMMIT-NUMBERING-01.
 
 ## Renaming existing commits
 

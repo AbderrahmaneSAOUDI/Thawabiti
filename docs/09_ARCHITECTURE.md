@@ -106,7 +106,7 @@ IMP-05 is [owner accepted](../TODO/99_COMPLETED.md#imp05-closure). Derived eligi
 
 `CompletionEvaluator` derives eligible daily results and numeric progress from the original scheduled day, record and excuse. `WeeklyQuotaEvaluator` derives the original Saturday week without storing an obligation. Open results have no official credit; quota days are not independent official units. `DailyConstantsService` exposes recording and evaluation through `DailyConstantsRepository`. A single outer SQLite transaction observes and saves the clock boundary, reloads the parent, history, lifecycle and fact, validates the request and commits the fact and outbox entry before returning. Stable request IDs support safe retries; first-day quantitative and Boolean recording requires an explicit acknowledgment. The operation uses existing schema 1 and its nine tables. Historical correction/removal and lifecycle workflows remain in IMP-07; there is no new UI or cloud configuration.
 
-Current implementation and evidence remain under review in [the IMP-06 acceptance matrix](../TODO/IMP06_ACCEPTANCE_MATRIX.md). Android verification and owner acceptance are pending.
+The owner accepted IMP-06 and IMP06-R01 and closed M2; see the [acceptance matrix](../TODO/IMP06_ACCEPTANCE_MATRIX.md) and [decision](../TODO/99_COMPLETED.md#imp06-closure).
 
 ### IMP06-R01 — exact input conversion
 

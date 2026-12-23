@@ -87,7 +87,7 @@
 - [ ] [IMP-08A](01_SETUP.md#imp-08a) — Recheck ownership and no billing on Spark, create and verify Firestore Standard, register and configure Android, verify initialization and implement authentication and security.
 - [x] Implement local persistence in IMP-03.
 - [x] [IMP-04 local management](../docs/09_ARCHITECTURE.md#imp-04) implemented and tested.
-- [x] [Owner accepted IMP-04 and IMP04-R01](99_COMPLETED.md#imp04-closure). M2 remains open. IMP-05 is owner accepted; IMP-06 implementation and verification are in progress.
+- [x] [Owner accepted IMP-04 and IMP04-R01](99_COMPLETED.md#imp04-closure). M2 and IMP-06 are owner accepted; 7/14 phases are complete. IMP-07 is not started or authorized.
 - [ ] Implement the Daily Constants MVP through its [pending development stages](03_CORE_FEATURES.md).
 - [ ] Implement SMART goals.
 - [ ] Implement the capsule system.

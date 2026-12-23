@@ -320,3 +320,29 @@ IMP06-R01 physical follow-up: read-only inspection confirmed Redmi Note 8 Pro, A
 IMP06-R01 authorized physical follow-up: after explicit owner permission, the prior `com.saoudi.thawabiti` process was absent following force-stop, then Android reported `Status: ok`, `LaunchState: COLD`, and the newly launched process remained alive (3673 ms). The app-focused screen showed the Arabic welcome without an apparent error; the current process log contained no fatal marker. In this application the welcome appears after the storage/schedule provider succeeds, supporting successful local database opening, not a complete integrity audit. The visible centered greeting does not by itself prove every RTL layout, and the launcher icon/name require separate visual confirmation. No other application was stopped and no connectivity or clock settings were changed. Earlier data-preservation evidence remains distinct.
 
 The owner subsequently confirmed that the launcher name and icon are correct. The observed screen contains only a centered Arabic greeting, so it does not expose directional controls for a broader physical RTL layout check. The existing widget test checks `Directionality.rtl` for Arabic; this is automated evidence rather than a visual test of future screens. Within the current shell, physical cold launch, visible greeting and owner-confirmed launcher identity are verified; owner acceptance of IMP-06 remains separate.
+
+### IMP-06 & IMP06-R01 owner acceptance — 2026-12-23
+
+**`IMP06-R01 — VERIFIED — OWNER ACCEPTED` · `IMP-06 — COMPLETED — OWNER ACCEPTED` · `M2 — COMPLETED — OWNER ACCEPTED`.** See [owner decisions](../TODO/99_COMPLETED.md#imp06-closure). Accepted phone version remains **`1.28.63+1`**; administrative closure version `1.28.64+1` was not rebuilt or installed on the device.
+
+| Finding | Accepted Status | Reference |
+| --- | --- | --- |
+| IMP06-F01 | FIXED — OWNER ACCEPTED | Future weeks without actual completion or unnecessary checkpoint/Outbox updates |
+| IMP06-F02 | FIXED — OWNER ACCEPTED | Exact Duration (`ms`/`min`/`h`) and Quantity (`mL`/`L`, `m`/`km`) conversions |
+| IMP06-F03 | VERIFIED — OWNER ACCEPTED | Recorded automated test evidence |
+| IMP06-F04 | VERIFIED — OWNER ACCEPTED | Physical Android verification within recorded limits |
+
+Recorded evidence for `1.28.63+1` (counts overlap and must not be added; skipped groups are not passed tests): Flutter Analyze `0` issues, Flutter VM `178` passed, Flutter Chrome `101` passed (`8` native groups skipped), Dart VM/Chrome `152` passing platform executions, Python tools `18/18`, Android Integration `4/4`, Android `prod` and synthetic Web builds PASSED, APK v2 signature verified, in-place update and data preservation verified within recorded checks, `LaunchState: COLD`, `Status: ok`, process alive, Arabic greeting verified, owner-confirmed launcher icon and name, widget test `Directionality.rtl`, and `69` versioned commits before this request.
+
+Physical verification limitations: the centered Arabic greeting appears after storage/schedule initialization succeeds (supporting local DB opening, not a full integrity audit); data-preservation evidence during integration and in-place update is separate from the launch check; the current screen lacks directional controls for broader physical RTL inspection (covered by the widget test for the shell). `AC03/04/06/07/08` remain **PARTIAL**. `IMP03-D01` remains **PENDING — DEFERRED TO IMP-10**.
+
+### COMMIT-NUMBERING-01 verification — 2026-12-23
+
+- `python3 -m py_compile` on all 6 scripts under `scripts/`: **PASSED**.
+- `python3 scripts/check_commit_version_test.py -v`: **13/13 PASSED**.
+- `python3 scripts/prompt_version_test.py -v`: **9/9 PASSED**.
+- `python3 scripts/run_android_integration_test.py -v`: **5/5 PASSED**.
+- `python3 -m unittest discover -s scripts -p '*_test.py' -v`: **27/27 PASSED** (overlaps the three individual script suites above; do not sum).
+- `cd app && flutter analyze --no-pub`: **0 issues**.
+- Pre-commit mixed history audit (`python3 scripts/check_commit_version.py --history HEAD` at `62afcf69860f16a20ef2dc17d920552f2405a424`): `Total Commits: 74`, `Pre-Manifest Commits: 5`, `Legacy Versioned Commits: 69`, `New Numbered Commits: 0`, `Invalid Commits: 0`, `Latest Commit Number: none`, `Next Expected Commit Number: C0075`, `Transition Anchor Verification: OK`.
+- Flutter domain/widget/Android suites were not re-run for this administrative/tooling change; `1.28.63+1` evidence remains historical and accepted as recorded above.

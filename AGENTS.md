@@ -204,7 +204,7 @@ full archives, and unrelated documents during routine work.
 - Never delete existing Git history.
 - Never perform destructive Git operations without approval.
 - After each user prompt, every agent must follow the [Git workflow rule](.agents/rules/git-workflow.md), unless the user instructs otherwise.
-- Every GitHub commit since `app/pubspec.yaml` was introduced must use `vMAJOR.MINOR.PATCH: short description` from its own manifest, excluding `+BUILD`. Repeated versions are valid. Preserve earlier commits without a manifest. Never maintain a separate commit counter.
+- COMMIT-NUMBERING-01: after transition commit `62afcf69860f16a20ef2dc17d920552f2405a424`, use `C<SEQUENCE> | vMAJOR.MINOR.PATCH: short description`; derive the sequence from complete linear Git history and the version from that commit’s manifest without `+BUILD`. Preserve all legacy history unchanged; repeated app versions are valid. Do not use a manually maintained counter.
 - Follow the [version checks](.agents/rules/git-workflow.md#commit-message-format) before committing, after committing and after pushing. Rewriting published history requires an explicit owner request.
 - Maintain CHANGELOG.md for significant project changes.
 

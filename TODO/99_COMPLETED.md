@@ -347,3 +347,30 @@
 2026-12-23 — قرر مالك المشروع رسميًا قبول وإغلاق **IMP-05 — Scheduling & Eligibility** وقبول **IMP05-R01** والتحقق النهائي على هاتف Android الحقيقي. يشمل القبول التنفيذ واختبارات التكامل المعزولة والمحافظة على التطبيق الشخصي وقاعدة بياناته أثناء الاختبار والتحديث الموضعي، ضمن نطاق الأدلة المثبتة في [سجل الاختبار](../docs/11_TESTING.md#imp05-r01).
 
 **IMP-05 — COMPLETED — OWNER ACCEPTED** · **IMP05-R01 — VERIFIED — OWNER ACCEPTED**. تبقى M2 مفتوحة ولم تبدأ IMP-06 أو المراحل اللاحقة. يظل IMP03-D01 مؤجلًا إلى IMP-10.
+
+## IMP06-R01 — OWNER ACCEPTED
+
+**2026-12-23 — `IMP06-R01 — VERIFIED — OWNER ACCEPTED`.** Authority: Project Owner. Based on recorded commits `5cd81c3`, `b471481b39b6e5ee3cefb323f29db15095922e61`, `26d62adf7303f090d28a4a2342df8408c4c3a682`, and `62afcf69860f16a20ef2dc17d920552f2405a424` for `1.28.63+1`.
+
+| Finding | Accepted Status | Scope |
+| --- | --- | --- |
+| IMP06-F01 | FIXED — OWNER ACCEPTED | Future weeks without actual completion result or unnecessary checkpoint/Outbox updates |
+| IMP06-F02 | FIXED — OWNER ACCEPTED | Exact Duration (`ms`, `min`, `h`) and Quantity (`mL ↔ L`, `m ↔ km`) conversions preserving original storage units |
+| IMP06-F03 | VERIFIED — OWNER ACCEPTED | Recorded automated verification evidence |
+| IMP06-F04 | VERIFIED — OWNER ACCEPTED | Physical Android verification within recorded limits |
+
+## IMP06-closure
+
+**2026-12-23 — `IMP-06 — COMPLETED — OWNER ACCEPTED`.** Authority: Project Owner.
+
+اعتمد المالك صراحةً تنفيذ Recording و`CompletionEvaluator` و`WeeklyQuotaEvaluator` والتحويل الدقيق للوحدات والتكامل مع `DailyConstantsService` و`DailyConstantsRepository` والمعاملات الذرية وسلامة Outbox وهوية التسجيل وإعادة المحاولة واستخدام المعايير التاريخية والتكامل مع الجدولة والأهلية و`IMP06-R01`، ضمن أدلة `1.28.63+1` في [سجل الاختبارات](../docs/11_TESTING.md#imp-06--imp06-r01-owner-acceptance--2026-12-23). التحية ظهرت، وأكد المالك اسم المشغل والأيقونة. جرى التحقق من RTL آليًا؛ الشاشة الحالية لا تحتوي عناصر اتجاهية للفحص البصري الأوسع. تبقى `AC03/04/06/07/08` **PARTIAL**.
+
+## M2-closure
+
+**2026-12-23 — `M2 — COMPLETED — OWNER ACCEPTED`.** Authority: Project Owner.
+
+تكتمل M2 باكتمال وقبول مراحلها الثلاث: `IMP-04` و`IMP-05` و`IMP-06`. تحافظ M1 على حالتها `COMPLETED`. اكتملت **7/14 مرحلة (50% بعدد المراحل)**، وتبقى 7 مراحل (M3–M6). لا يُعد إغلاق M2 قبولًا نهائيًا للـMVP. **`IMP03-D01 — PENDING — DEFERRED TO IMP-10`**. **`IMP-07 — NOT STARTED — NOT AUTHORIZED`**.
+
+## COMMIT-NUMBERING-01
+
+**2026-12-23 — قرار المالك المعتمد:** ابتداءً من الالتزام التالي لـ`62afcf69860f16a20ef2dc17d920552f2405a424`، يستخدم العنوان رقمًا متسلسلًا مستقلًا مشتقًا من تاريخ Git الخطي الكامل: `C<SEQUENCE> | vMAJOR.MINOR.PATCH: short description`، بدءًا بـC0075. إصدار التطبيق من manifest الخاص بالالتزام دون `+BUILD`؛ لا عدّاد يدوي. تبقى الالتزامات الـ74 السابقة وعناوينها دون تغيير. لا يجيز هذا القرار إعادة كتابة التاريخ أو الدفع القسري. المرجع التنفيذي [قاعدة Git](../.agents/rules/git-workflow.md#commit-message-format).
