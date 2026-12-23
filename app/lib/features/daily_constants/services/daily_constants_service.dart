@@ -17,6 +17,9 @@ final class DailyConstantsService {
   Future<ConstantStatistics> statistics(String id) =>
       _repository.statistics(id, _clock);
 
+  Future<OverallStatistics> overallStatistics() =>
+      _repository.overallStatistics(_clock);
+
   Future<void> changeLifecycle({
     required String operationId,
     required String id,

@@ -12,6 +12,33 @@ import 'package:flutter_test/flutter_test.dart';
 import '../repositories/fixtures.dart';
 
 void main() {
+  test(
+    'overall statistics derive all constants from one clock reading',
+    () async {
+      final db = await LocalDatabase.open(NativeDatabase.memory());
+      addTearDown(db.close);
+      final repo = DailyConstantsRepository(db);
+      final clock = TestClock(now + 2 * Duration.millisecondsPerDay);
+      final service = DailyConstantsService(repo, clock);
+      await repo.insertConstant(fixture(), LocalOperation('create-a'));
+      await repo.insertConstant(
+        fixture(key: otherId),
+        LocalOperation('create-b'),
+      );
+      await service.setDailyValue(
+        operationId: 'correct-a',
+        id: id,
+        date: date,
+        value: 1,
+        unit: 'صفحة',
+      );
+      clock.readings = 0;
+      final overall = await service.overallStatistics();
+      expect(clock.readings, 1);
+      expect(overall.includedConstants, 2);
+      expect(overall.rate, 25);
+    },
+  );
   test('changing from daily to weekly starts a separate streak', () async {
     final db = await LocalDatabase.open(NativeDatabase.memory());
     addTearDown(db.close);
