@@ -45,6 +45,18 @@
 - [ ] استكمال فحوص القبول والمراجعة للمعايير [AC03/04/06/07/08](IMP06_ACCEPTANCE_MATRIX.md)، مع بقاء تصحيح التاريخ وواجهاته ضمن IMP-07.
 - [ ] استكمال تحقق IMP-07 وIMP-08 ومعايير M3 والهاتف. نجح تحليل Flutter و197 اختبارًا، بما فيها اختبار العذر والإيقاف والأرشفة والإخفاق والتصحيح في AC11، كما نجح بناء Web وAndroid debug عند الإصدار 1.28.64+1. لم يظهر هاتف عبر ADB أو USB؛ الفحص الفعلي وقبول المالك وبقية أدلة M3 معلّقة. لا تكفي هذه الأدلة لإغلاق المعايير كاملةً.
 
+### تتبع M3 وAC11 — أدلة محلية جزئية
+
+في التحقق الحالي نجح `flutter analyze` و199 اختبار Flutter VM، ونجحت اختبارات الإحصاء الأربعة على Chrome. نجح بناء Web وAndroid debug بالإصدار 1.28.73+1؛ لم يظهر جهاز في `adb devices -l`. هذه الأدلة لا تمثل اختبارًا على الهاتف ولا قبولًا للمالك.
+
+| القاعدة | الدليل القابل للتشغيل | الحد المتبقي |
+|---|---|---|
+| AC05/07: تصحيح قديم وأولوية الإنجاز والعذر | `lifecycle_test.dart`: archived history uses original criteria after years and reevaluates excuses؛ closed day accepts a correction while preserving its closure | التحقق الفعلي على Android وقبول المالك |
+| AC09: حماية اليوم وتغيير الحالة | `lifecycle_test.dart`: pause preserves today؛ lifecycle at midnight changes eligibility | التحقق الفعلي وتكامل الحصة الجارية |
+| AC11: العذر والإيقاف والأرشفة والإخفاق والتصحيح | `statistics_repository_test.dart`: AC11: excuse, pause and archive preserve streak; failure and correction recalculate | التحقق الفعلي وقبول المالك |
+| AC11: فصل الوحدات والمعدل العام | `statistics_repository_test.dart`: changing from daily to weekly starts a separate streak؛ `statistics_test.dart`: overall rate weights constants equally؛ returning to an earlier unit starts a new streak segment؛ empty and neutral histories have no rate or streak | لا يثبت اختبار VM وحده تكامل Android |
+| AC12: الحذف المحلي | `lifecycle_test.dart`: local cascade requires current remote marker and rolls back on failure | بروتوكول الحذف الموزع والاتصال مؤجل إلى IMP-08B؛ لا يُدّعى تحقق AC12 الشامل ضمن M3 |
+
 ## IMP06-R01
 
 - [ ] استكمال تحقق الإصدار النهائي على Android وقبول المالك؛ لا يعتمد نجاح اختبارات VM وChrome بديلًا عن فحص الجهاز.

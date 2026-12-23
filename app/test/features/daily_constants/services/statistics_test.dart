@@ -46,4 +46,26 @@ void main() {
       expect(empty.rate, isNull);
     },
   );
+  test('empty and neutral histories have no rate or streak', () {
+    final result = deriveConstantStatistics([
+      o(StreakUnit.day, ObligationStatus.excused),
+      o(StreakUnit.day, null),
+      o(StreakUnit.day, ObligationStatus.completed, finalResult: false),
+    ], currentUnit: StreakUnit.day);
+    expect(result.rate, isNull);
+    expect(result.currentStreak, 0);
+    expect(deriveOverallStatistics([result]).rate, isNull);
+    expect(deriveOverallStatistics([result]).includedConstants, 0);
+  });
+  test('returning to an earlier unit starts a new streak segment', () {
+    final result = deriveConstantStatistics([
+      o(StreakUnit.day, ObligationStatus.completed),
+      o(StreakUnit.day, ObligationStatus.completed),
+      o(StreakUnit.week, ObligationStatus.excused),
+      o(StreakUnit.day, ObligationStatus.completed),
+    ], currentUnit: StreakUnit.day);
+    expect(result.currentStreak, 1);
+    expect(result.longestDaily, 2);
+    expect(result.longestWeekly, 0);
+  });
 }
