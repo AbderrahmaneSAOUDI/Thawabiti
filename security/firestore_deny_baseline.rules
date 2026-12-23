@@ -1,0 +1,9 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Safe baseline only. Owner protocol rules are not implemented yet.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

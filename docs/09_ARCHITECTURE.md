@@ -36,6 +36,8 @@ See the [test map](11_TESTING.md) for executable checks.
 - See [IMP-03](#imp-03) for Drift/SQLite. Firebase Auth, Google Sign-In and Firestore client access are deferred to IMP-08A/B, with backup and restore in IMP-08C. No speculative domain or repository types are needed here.
 
 The IMP-08A local setup script `scripts/configure_firebase_android.py` validates a Firebase SDK configuration for the approved project and Android package and generates ignored native resources under the production flavor only. It prints no configuration values. The input and generated resources are not committed; integration flavor and Web do not inherit these resources. The production manifest removes Firebase's automatic initialization provider so the existing Dart bootstrap controls initialization. Firebase startup stays opt-in, and successful production initialization and owner authentication remain unverified.
+
+`security/firestore_deny_baseline.rules` is an unpublished fail-closed starting point: it denies all access, including the owner. `scripts/firestore_emulator_smoke_test.py` runs a local demo-project emulator and checks anonymous denial on state, generation and backup paths. This smoke test does not implement or verify owner access, the synchronization protocol or production security rules.
 - The [UI addendum](07_UI_DESIGN.md) assigns complete translations, settings, local preference persistence and Liquid Glass to IMP-09. Locale changes affect presentation only. User content stays untouched.
 
 ## IMP-02
