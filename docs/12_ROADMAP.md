@@ -16,8 +16,8 @@
 - **IMP-02 — COMPLETED**. اكتمل [أساس المجال والزمن](09_ARCHITECTURE.md#imp-02) وأكّد المالك [نجاح فحوص الهاتف الأربعة](11_TESTING.md#imp-02) للإصدار `1.27.49+1`. تغطية AC01/03/06/13 جزئية. لم يُعتمد اجتياز أي معيار من AC01–AC28.
 - **IMP-03 — COMPLETED — OWNER ACCEPTED**. اعتمد المالك [التخزين المحلي](08_DATABASE.md#imp-03) و[نتيجة الهاتف 6/7](11_TESTING.md#imp-03). تبقى تغطية AC01 وAC03 وAC06 وAC13 وAC14 وAC17 جزئية.
 - **Milestone M1 — COMPLETED**. اكتملت IMP-00 حتى IMP-03. سمح [IMP03-D01](../TODO/99_COMPLETED.md#imp03-d01) بالإغلاق مع بقاء [اختبار Android دون اتصال](../TODO/06_TESTING.md#imp-10) إلزاميًا في IMP-10.
-- **IMP-04 — COMPLETED — OWNER ACCEPTED**. [إدارة الثوابت والمعايير](09_ARCHITECTURE.md#imp-04) وتغطية [AC02 وAC10 الجزئية](11_TESTING.md#imp-04). [سجل القبول](../TODO/99_COMPLETED.md#imp04-closure). التقدم 5/14، وM2 مفتوحة (1/3).
-- **IMP-05 — AWAITING OWNER ACCEPTANCE** ([محرك الجدولة والأهلية](09_ARCHITECTURE.md#imp-05)). **`IMP05-R01 — VERIFIED`** ([سجل التحقق](11_TESTING.md#imp05-r01)) بعد عزل حزمة التكامل `com.saoudi.thawabiti.integration` وإثبات نجاح `3/3` وبقاء `com.saoudi.thawabiti` وبياناته دون تغيير على الهاتف الحقيقي. M2 مفتوحة، وIMP-06 غير مأذون بها.
+- **IMP-04 — COMPLETED — OWNER ACCEPTED**. [إدارة الثوابت والمعايير](09_ARCHITECTURE.md#imp-04) وتغطية [AC02 وAC10 الجزئية](11_TESTING.md#imp-04). [سجل القبول](../TODO/99_COMPLETED.md#imp04-closure). M2 مفتوحة.
+- **IMP-05 — COMPLETED — OWNER ACCEPTED** ([محرك الجدولة والأهلية](09_ARCHITECTURE.md#imp-05)). **`IMP05-R01 — VERIFIED — OWNER ACCEPTED`** ([سجل التحقق](11_TESTING.md#imp05-r01)) بعد عزل حزمة التكامل `com.saoudi.thawabiti.integration` وإثبات نجاح `3/3` وبقاء `com.saoudi.thawabiti` وبياناته دون تغيير على الهاتف الحقيقي. [قرار المالك](../TODO/99_COMPLETED.md#imp05-closure). اكتملت 6 من 14 مرحلة، وتبقى 8؛ التقدم 42.9% بعدد المراحل وليس حجم البرمجة. M2 مفتوحة، وIMP-06 والمراحل اللاحقة لم تبدأ.
 
 ## مراحل التنفيذ
 

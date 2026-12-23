@@ -98,3 +98,6 @@ Under the owner's IMP-05 authorization, [ScheduleResolver](../app/lib/features/d
 ScheduledWeek groups seven dates by constant and Saturday. Only quota dates belong to its original weekly version. Structural eligibility excludes neither saved excuses nor records. previewSchedule projects a bounded future range from existing facts without observing the clock. No evaluation, lifecycle mutations or persistent obligations.
 
 The shared repository reads parents, versions and transitions in batches with observe inside one transaction. scheduleProvider publishes only after commit, refreshes on resume, successful management writes and the next foreground boundary, and discards invalidated reads. A contradiction leaves closed history readable and suspends current results. Web preview has no native repository.
+
+
+IMP-05 is [owner accepted](../TODO/99_COMPLETED.md#imp05-closure). Derived eligibility and obligations are not stored as independent data. Completion evaluation, weekly quota evaluation and actual completion recording remain outside this phase. Schema 1 and its nine tables remain unchanged.

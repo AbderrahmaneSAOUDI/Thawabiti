@@ -1,5 +1,10 @@
 # Changelog
 
+
+## Owner acceptance — 2026-12-23
+
+- Owner accepted and closed [IMP-05 and IMP05-R01](TODO/99_COMPLETED.md#imp05-closure), including the historical isolated Android verification and database preservation evidence. IMP-05 is COMPLETED — OWNER ACCEPTED; IMP05-R01 is VERIFIED — OWNER ACCEPTED.
+- Six of 14 phases are complete (42.9% by phase count). M2 remains open; IMP-06 and later phases have not started. IMP03-D01 remains deferred to IMP-10.
 ## 1.28.60+1 - 2026-12-23
 
 - Verified [IMP05-R01](docs/11_TESTING.md#imp05-r01) on physical Redmi Note 8 Pro (Android 11 / API 30 / ARM64). Installed `app-prod-debug.apk` (`com.saoudi.thawabiti`) via `adb install -r`, confirmed cold launch and local DB creation, and ran `scripts/run_android_integration.py` (`--flavor integration`, `com.saoudi.thawabiti.integration`) passing **3/3** while preserving `com.saoudi.thawabiti` unchanged (`userId`, `firstInstallTime`, version, and SQLite/WAL digest).

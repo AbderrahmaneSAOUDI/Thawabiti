@@ -289,3 +289,10 @@ python3 scripts/run_android_integration.py -d <DEVICE_ID> --target integration_t
     - نجح `adb install -r` مع تطابق البصمة (`INSTALLED_PROD_MATCH=true`) وبقاء ملفات القاعدة و`WAL` مطابقة تمامًا (`DB_UNCHANGED_ACROSS_UPDATE=true`) ونفس `userId=10826` و`firstInstallTime=2026-12-23 13:17:49`، ونجح التشغيل البارد (`LaunchState: COLD`, `Status: ok`, `PROCESS_ALIVE=1`).
   - **الحالة:** `IMP05-R01 — VERIFIED` · `IMP-05 — AWAITING OWNER ACCEPTANCE` · `M2 — OPEN` · `IMP-06 — NOT STARTED`.
   - يبقى Offline الحقيقي **PENDING — DEFERRED TO IMP-10** وفق [IMP03-D01](../TODO/99_COMPLETED.md#imp03-d01).
+
+
+### IMP-05 owner acceptance — 2026-12-23
+
+[قرار المالك](../TODO/99_COMPLETED.md#imp05-closure): **IMP-05 — COMPLETED — OWNER ACCEPTED**؛ **IMP05-R01 — VERIFIED — OWNER ACCEPTED**. النتائج أعلاه تاريخية ومقبولة ضمن نطاقها، بما في ذلك 18/18 Python و148/148 VM و88 Chrome مع تخطي 7 مجموعات SQLite أصلية و3/3 Android. الأعداد متداخلة ولا تُجمع. حماية قاعدة البيانات مثبتة في ظروف الاختبار والتحديث المسجلة ولا تمثل ضمانًا مطلقًا. يبقى AC02 وAC06 وAC09 وAC01 وAC03 وAC10 وAC13 وAC14 وAC17 جزئية؛ M2 مفتوحة وIMP-06 لم تبدأ.
+
+**تحقق مهمة الإغلاق الجديدة:** بُني `app-prod-debug.apk` بالإصدار `1.28.61+1` للحزمة `com.saoudi.thawabiti`، ونجح فحص توقيع APK. نجح التحديث الموضعي على Redmi Note 8 Pro مع ثبات هوية التثبيت وحالة ملفات SQLite وWAL وSHM وJournal قبل التحديث وبعده، وتطابق الإصدار المثبت. نجح التشغيل البارد (`Status: ok`, `LaunchState: COLD`, `PROCESS_ALIVE=1`). لا يمثل ذلك ضمانًا ضد كل حالات فقد البيانات. نجحت اختبارات Python (18/18) وFlutter VM (148/148) والتحليل (0 مشكلات). نجح Chrome في 88 اختبارًا مع تخطي 7 مجموعات SQLite أصلية.

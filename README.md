@@ -10,7 +10,9 @@
 
 **IMP-03 — COMPLETED · M1 — COMPLETED**. اعتمد المالك التنفيذ و[نتائج الهاتف 6/7](docs/11_TESTING.md#imp-03) للإصدار `1.28.52+1`. أجّل [IMP03-D01](TODO/99_COMPLETED.md#imp03-d01) اختبار العمل الفعلي دون اتصال إلى [IMP-10](TODO/06_TESTING.md#imp-10). يبقى الاختبار إلزاميًا ومعلّقًا.
 
-**IMP-04 — COMPLETED — OWNER ACCEPTED**. تتيح [الخدمة المحلية](docs/09_ARCHITECTURE.md#imp-04) إنشاء الثابت وتعديل تفاصيله وتفعيله وإدارة إصدار مستقبلي واحد. [التحقق من التصحيح والهوية في 1.28.57+1](docs/11_TESTING.md#imp04-closure). تبقى M2 مفتوحة وIMP-05 دون تفويض.
+**IMP-04 — COMPLETED — OWNER ACCEPTED**. تتيح [الخدمة المحلية](docs/09_ARCHITECTURE.md#imp-04) إنشاء الثابت وتعديل تفاصيله وتفعيله وإدارة إصدار مستقبلي واحد. [التحقق من التصحيح والهوية في 1.28.57+1](docs/11_TESTING.md#imp04-closure). تبقى M2 مفتوحة.
+
+**IMP-05 — COMPLETED — OWNER ACCEPTED** و**IMP05-R01 — VERIFIED — OWNER ACCEPTED** وفق [قرار المالك](TODO/99_COMPLETED.md#imp05-closure). اكتملت 6/14 مرحلة (42.9% بعدد المراحل)؛ لم تبدأ IMP-06 والمراحل اللاحقة.
 
 يعمل التطبيق محليًا وتهيئة Firebase معطّلة افتراضيًا. نُقل إنشاء Firestore Standard وتسجيل Android وإعداد العميل إلى [IMP-08A](TODO/01_SETUP.md#imp-08a). يبقى Web للمعاينة الاصطناعية فقط.
 

@@ -27,7 +27,7 @@
 - [x] اختبارات التكامل المعزولة على Redmi Note 8 Pro (3/3) وبناء Android Debug وWeb Preview بالإصدار `1.28.58+1`.
 - [x] [IMP05-R01](../docs/11_TESTING.md#imp05-r01) — فصل نكهة `integration` (`com.saoudi.thawabiti.integration`) عن `prod` (`com.saoudi.thawabiti`) وإضافة [run_android_integration.py](../scripts/run_android_integration.py) (مع فحص `WAL`/`SHM`/`JOURNAL`) واختباراته (18/18 Python) وفحص حزمتَي `1.28.59+1`.
 - [x] تثبيت `app-prod-debug.apk` عبر `adb install -r` على Redmi Note 8 Pro وتشغيل `python3 scripts/run_android_integration.py -d 79ofdilbz995kbir` بنجاح **3/3** مع بقاء `com.saoudi.thawabiti` (`userId=10826`، `firstInstallTime`، الإصدار، وبصمة SQLite/WAL) دون أي تغيير.
-- [ ] مراجعة وقبول المالك لإغلاق IMP-05. تبقى AC02 وAC06 وAC09 جزئية وتبقى M2 مفتوحة.
+- [x] [قبول المالك وإغلاق IMP-05 وIMP05-R01](99_COMPLETED.md#imp05-closure). تبقى AC02 وAC06 وAC09 جزئية وتبقى M2 مفتوحة.
 
 ## IMP-10
 
