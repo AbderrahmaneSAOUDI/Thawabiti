@@ -139,4 +139,21 @@ void main() {
       reference,
     );
   });
+
+  test('weekday and addDays stay fixed to UTC+01:00 Gregorian dates', () {
+    expect(LogicalCalendar.weekday('2026-12-19'), DateTime.saturday);
+    expect(LogicalCalendar.weekday('2026-12-20'), DateTime.sunday);
+    expect(LogicalCalendar.weekday('2026-12-21'), DateTime.monday);
+    expect(LogicalCalendar.weekday('2026-12-22'), DateTime.tuesday);
+    expect(LogicalCalendar.weekday('2026-12-23'), DateTime.wednesday);
+    expect(LogicalCalendar.weekday('2026-12-24'), DateTime.thursday);
+    expect(LogicalCalendar.weekday('2026-12-25'), DateTime.friday);
+    expect(LogicalCalendar.addDays('2024-02-28', 1), '2024-02-29');
+    expect(LogicalCalendar.addDays('2024-02-29', 1), '2024-03-01');
+    expect(LogicalCalendar.addDays('2024-12-31', 1), '2025-01-01');
+    expect(LogicalCalendar.addDays('2025-01-01', -1), '2024-12-31');
+    expect(LogicalCalendar.addDays('2026-12-19', 0), '2026-12-19');
+    expect(() => LogicalCalendar.addDays('9999-12-31', 1), throwsRangeError);
+    expect(() => LogicalCalendar.addDays('0001-01-01', -1), throwsRangeError);
+  });
 }

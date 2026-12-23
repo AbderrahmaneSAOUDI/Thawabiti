@@ -81,6 +81,17 @@ final class TimeTarget {
   int startOn(String date) =>
       LogicalCalendar.dayStart(date) + minute * Duration.millisecondsPerMinute;
 
+  /// Intersection with [periodStart, midnight). A valid After window
+  /// always includes the final millisecond of the day.
+  bool hasOpportunityFrom(int periodStart) {
+    final start = startOn(LogicalCalendar.logicalDate(periodStart));
+    return switch (comparison) {
+      TimeComparison.before => periodStart < start,
+      TimeComparison.at => periodStart < start + Duration.millisecondsPerMinute,
+      TimeComparison.after => true,
+    };
+  }
+
   bool matches(String date, int occurredAt) {
     if (LogicalCalendar.logicalDate(occurredAt) != date) {
       throw ArgumentError('Occurrence must belong to the target day.');

@@ -85,5 +85,13 @@ void main() {
       expect(() => TimeCheckpoint(saturday - 1), throwsArgumentError);
       expect(() => TimeCheckpoint(saturday + 1), throwsArgumentError);
     });
+
+    test('logicalDate is null only when a clock contradiction exists', () {
+      final ok = TimeGuard.check(saturday + 5);
+      expect(ok.logicalDate, '2024-03-02');
+      final bad = TimeGuard.check(saturday - 1, previous: ok.checkpoint);
+      expect(bad.hasContradiction, isTrue);
+      expect(bad.logicalDate, isNull);
+    });
   });
 }

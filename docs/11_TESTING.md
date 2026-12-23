@@ -228,3 +228,25 @@ After reinstalling the original APK, the first start command timed out despite M
 - نجح بناء Web للمعاينة وتطابق version.json مع 1.28.57+1. عرض Chrome التحية العربية وعنوان ثوابتي، وطلب favicon بحالة HTTP 200 وفك ترميز الموارد الخمسة بالأحجام المحددة. تحقق اختبار الاتجاه من RTL. بقيت تحذيرات Gradle وAGP وKotlin وfirebase_core المستقبلية.
 - نجح `adb install -r` للحزمة النهائية. تطابقت بصمة APK المثبت مع البناء وبقيت بصمة قاعدة المستخدم مطابقة لما قبل التحديثين. ظهر اسم Thawabiti على شاشة MIUI الرئيسية مع أيقونة دائرية واضحة دون قص أو شعار Flutter. نجح التشغيل من الأيقونة وإعادة التشغيل منها بعد إيقاف العملية. تطابقت منطقة التحية مع التصحيح دون خطأ تخزين أو انهيار.
 - لم يعرض المشغّل درج تطبيقات منفصلًا، وفتح السحب لأعلى البحث. اقتصر قبول الهاتف على سطح التشغيل المتاح وقناعه الدائري. فُحصت الدائرة التقليدية والمربع والقناع المستدير محليًا، وفُحصت حدود الأمان لموارد Web. لم تتغير إعدادات المشغّل أو الاتصال. يبقى Offline الحقيقي معلقًا وفق IMP03-D01.
+
+## IMP-05
+
+2026-12-23 · `1.28.58+1` · [محرك الجدولة والأهلية](09_ARCHITECTURE.md#imp-05). نقطة البداية `b8f057ca6a28face78c1c0a2e16244cde7932ac4` على `main` بالإصدار `1.28.57+1`. الأعداد التالية متداخلة ولا تُجمع.
+
+| الفحص من `app/` | خط الأساس | النتيجة |
+| --- | --- | --- |
+| `dart format` (15 ملفًا معنيًا) | — | 0 تغييرات |
+| `flutter analyze --no-pub` | 0 مشكلات | 0 مشكلات |
+| `dart test -p vm` (مع `TZ=Pacific/Kiritimati` و`TZ=America/Los_Angeles`) | 61 | **84/84 PASSED** لكل منطقة زمنية |
+| `dart test -p chrome` | 61 | **84/84 PASSED** |
+| `flutter test -r compact` (VM) | 122 | **148/148 PASSED** |
+| `flutter test --platform chrome -r compact` | 65 (6 متخطاة) | **88 PASSED** و**7 مجموعات SQLite أصلية متخطاة** |
+| Android Integration (`integration_test/storage_test.dart`) | 2 | **3/3 PASSED** على Redmi Note 8 Pro (Android 11 / API 30 / ARM64) |
+
+- تغطي [اختبارات `ScheduleResolver`](../app/test/features/daily_constants/services/schedule_resolver_test.dart) التفعيل (S02–S04)، جميع أقنعة `SpecificDays` الـ127، الانتقالات التسعة بين أنماط التكرار، فجوات أرقام الإصدارات ورفض التاريخ غير المتسق، سيناريوهات دورة الحياة الستة وحماية اليوم والحدود (±1ms وترتيب `transition_no`)، فرصة `TimeTarget` وفوات الموعد، هوية الحصة الأسبوعية والانتقالات وسط الأسبوع وعند السبت، قراءة التاريخ المغلق أثناء رجوع الساعة، والمعاينة المستقبلية دون تعديل `TimeGuard`.
+- تغطي [اختبارات Snapshot](../app/test/features/daily_constants/repositories/schedule_snapshot_cases.dart) وسيناريو [إعادة الفتح](../app/test/features/daily_constants/services/schedule_reopen_scenario.dart) قراءة ساعة واحدة لكل تحديث، ثبات الجداول التسعة وعدم إنشاء بيانات مشتقة، عدم تقدم `TimeCheckpoint` بسبب المعاينة، بقاء الأعذار دون أثر على الأهلية البنيوية، وتطابق النتائج بعد إغلاق SQLite وإعادة فتحها.
+- أُضيفت اختبارات `LogicalCalendar.weekday` و`LogicalCalendar.addDays` و`TimeGuard.logicalDate`.
+- نجح `flutter build apk --debug --build-name=1.28.58 --build-number=1` و`flutter build web --build-name=1.28.58 --build-number=1` وتطابق `build/web/version.json` مع `1.28.58+1`. تحقّق `aapt` و`apksigner` من `com.saoudi.thawabiti` والإصدار `1.28.58` والرمز `1` و`minSdk 24` والاسمين `Thawabiti` و`ثوابتي` وتوقيع v2 (`55787f49f6c58e5dee8319e1cbee67f2f11b8a381cad1698fa7483f9d304a12e`) ووجود `libsqlite3.so` للمعماريات الثلاث وموارد الأيقونات الـ15 وملفّي Adaptive Icon. بصمة SHA-256 للحزمة: `b2ee1e2ca81ed29a1765efc42fb286bbdc4a77296df3f56c95359c72155ca17a`. ظهرت تحذيرات التوافق المستقبلي المعتادة لـGradle وAGP وKotlin و`firebase_core`.
+- **ملاحظة الهاتف الحقيقي (PENDING لإعادة التثبيت):** شُغّل `flutter test -d 79ofdilbz995kbir integration_test/storage_test.dart` واجتازت الاختبارات الثلاثة المعزولة على الهاتف، إلا أن مشغّل Flutter الافتراضي ألغى تثبيت الحزمة `com.saoudi.thawabiti` تلقائيًا بعد انتهاء الاختبار (مما أزال ملف القاعدة الفارغ الناتج عن شاشة الترحيب؛ لا توجد واجهات إدخال بيانات شخصية بعد). عند إعادة تثبيت الحزمة العادية `1.28.58+1` عبر `adb install -r` أعاد نظام MIUI: `INSTALL_FAILED_USER_RESTRICTED: Install canceled by user`. إعادة التثبيت والتحقق من التشغيل البارد وإعادة الفتح والترحيب العربي على الهاتف **PENDING** بانتظار فتح شاشة الهاتف والموافقة على التثبيت عبر USB.
+- **AC02 / AC06 / AC09:** تغطية **PARTIAL** ضمن حدود الجدولة والأهلية فقط. تبقى `AC01/03/10/13/14/17` جزئية. يبقى اختبار Offline الحقيقي **PENDING — DEFERRED TO IMP-10** وفق [IMP03-D01](../TODO/99_COMPLETED.md#imp03-d01).
+- الحالة: `IMP-05 — IMPLEMENTED — AWAITING VERIFICATION / OWNER ACCEPTANCE`. تبقى M2 مفتوحة وIMP-06 غير مأذون بها.

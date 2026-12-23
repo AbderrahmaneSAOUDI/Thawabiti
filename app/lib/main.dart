@@ -18,7 +18,7 @@ class ThawabitiApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final storage = ref.watch(repositoryProvider);
+    final storage = ref.watch(scheduleProvider);
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: ThemeData(useMaterial3: true),
@@ -32,13 +32,19 @@ class ThawabitiApp extends ConsumerWidget {
             builder: (context) {
               final labels = AppLocalizations.of(context);
               return storage.when(
+                skipLoadingOnRefresh: false,
                 loading: () =>
                     Text(labels.openingStorage, textAlign: TextAlign.center),
                 error: (_, _) => Text(
                   labels.storageUnavailable,
                   textAlign: TextAlign.center,
                 ),
-                data: (_) => Text(labels.welcome, textAlign: TextAlign.center),
+                data: (snapshot) => Text(
+                  snapshot?.time.hasContradiction == true
+                      ? labels.clockWarning
+                      : labels.welcome,
+                  textAlign: TextAlign.center,
+                ),
               );
             },
           ),

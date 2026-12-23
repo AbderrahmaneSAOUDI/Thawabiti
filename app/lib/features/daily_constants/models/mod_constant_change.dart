@@ -261,17 +261,8 @@ final class ChangePreview {
       LogicalCalendar.dayEnd(LogicalCalendar.logicalDate(effectiveAt));
   bool get abstinenceForRemainder =>
       proposed.measurement.type == MeasurementType.abstinence;
-  bool get lacksTimeOpportunity {
-    final target = proposed.measurement.timeTarget;
-    if (target == null) return false;
-    final start = target.startOn(LogicalCalendar.logicalDate(effectiveAt));
-    final end = start + Duration.millisecondsPerMinute;
-    return switch (target.comparison) {
-      TimeComparison.before => effectiveAt >= start,
-      TimeComparison.at => effectiveAt >= end,
-      TimeComparison.after => end >= firstDayEnd,
-    };
-  }
+  bool get lacksTimeOpportunity =>
+      proposed.measurement.timeTarget?.hasOpportunityFrom(effectiveAt) == false;
 
   // Cancellation takes effect at save, but targets a fixed future boundary.
   int get _confirmationBoundary =>

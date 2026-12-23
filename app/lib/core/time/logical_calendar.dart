@@ -38,6 +38,11 @@ abstract final class LogicalCalendar {
   static int dayStart(String date) =>
       _midnightUtc(date).millisecondsSinceEpoch - _offset;
 
+  static int weekday(String date) => _midnightUtc(date).weekday;
+
+  static String addDays(String date, int days) =>
+      logicalDate(dayStart(date) + days * _day);
+
   static int dayEnd(String date) => dayStart(date) + _day;
 
   static int weekStart(String date) {

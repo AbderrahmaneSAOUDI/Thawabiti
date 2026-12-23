@@ -90,3 +90,11 @@ Callers must supply the original criteria. The constructors check individual fac
 ### Launcher and preview assets
 
 The owner supplied the [source PNGs](../app/assets/logo/) for build-time use. The [Android manifest](../app/android/app/src/main/AndroidManifest.xml) selects standard and round mipmaps. API 26+ resolves both through [adaptive resources](../app/android/app/src/main/res/mipmap-anydpi-v26/) with a shared foreground and background. The [preview manifest](../app/web/manifest.json) and [HTML](../app/web/index.html) reference static Web icons. See the [asset mapping](07_UI_DESIGN.md#سجل-تنفيذ-الأيقونات--2026-12-23).
+
+## IMP-05
+
+Under the owner's IMP-05 authorization, [ScheduleResolver](../app/lib/features/daily_constants/services/schedule_resolver.dart) binds one immutable constant history and ordered transitions to a single TimeGuard observation. resolveCriteria uses the original effective interval. resolveLifecycle orders equal instants by transition number. ScheduledDay keeps management state separate from eligibility at midnight or activation. A pause one millisecond later preserves today. A return one millisecond later cannot restore a day that started paused. TimeTarget tests opportunity from that original start even after the deadline passes.
+
+ScheduledWeek groups seven dates by constant and Saturday. Only quota dates belong to its original weekly version. Structural eligibility excludes neither saved excuses nor records. previewSchedule projects a bounded future range from existing facts without observing the clock. No evaluation, lifecycle mutations or persistent obligations.
+
+The shared repository reads parents, versions and transitions in batches with observe inside one transaction. scheduleProvider publishes only after commit, refreshes on resume, successful management writes and the next foreground boundary, and discards invalidated reads. A contradiction leaves closed history readable and suspends current results. Web preview has no native repository.

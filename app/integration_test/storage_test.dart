@@ -12,9 +12,19 @@ import 'package:path_provider/path_provider.dart';
 import '../test/features/daily_constants/repositories/fixtures.dart';
 
 import '../test/features/daily_constants/services/reopen_scenario.dart';
+import '../test/features/daily_constants/services/schedule_reopen_scenario.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('Android: IMP-05 synthetic schedule and eligibility reopen', (
+    _,
+  ) async {
+    final support = await getApplicationSupportDirectory();
+    final sandbox = await support.createTemp('schedule-acceptance-');
+    addTearDown(() => sandbox.delete(recursive: true));
+    await checkScheduleReopen(sandbox);
+  });
 
   testWidgets('Android: IMP-04 synthetic criteria and durable retries', (
     _,

@@ -1,6 +1,7 @@
 {
   "@@locale": "en",
   "appTitle": "Thawabiti",
+  "clockWarning": "Check the device clock. Today’s schedule is temporarily unavailable.",
   "welcome": "Welcome to Thawabiti",
   "openingStorage": "Opening local storage…",
   "storageUnavailable": "Local storage could not be opened. Reopen the app to retry."

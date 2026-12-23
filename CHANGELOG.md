@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.28.58+1 - 2026-12-23
+
+- Implemented [IMP-05 scheduling and eligibility](docs/09_ARCHITECTURE.md#imp-05) with Pure Dart `ScheduleResolver`, original criteria lookup, deterministic lifecycle history resolution, current-day protection, `TimeTarget` opportunity checks, Saturday-anchored weekly quota derivation, bounded read-only future preview, and atomic repository snapshot refresh via `scheduleProvider`.
+- Verified [Pure Dart VM/Chrome (84/84), Flutter VM (148/148), Flutter Chrome (88 passed, 7 native skipped), Android Debug and Web builds, and isolated Android SQLite integration tests (3/3)](docs/11_TESTING.md#imp-05). Preserved schema 1, IMP04-R01, branding assets and Zero-Cost policy.
+- Status: `IMP-05 — IMPLEMENTED — AWAITING VERIFICATION / OWNER ACCEPTANCE`. M2 remains open; IMP-06 has not started. Real offline verification remains pending for IMP-10.
+
 ## 1.28.57+1 - 2026-12-23
 
 - Closed [IMP-04](TODO/99_COMPLETED.md#imp04-closure) after owner acceptance of the implementation and IMP04-R01. Verified both Android updates on Redmi with unchanged local data.

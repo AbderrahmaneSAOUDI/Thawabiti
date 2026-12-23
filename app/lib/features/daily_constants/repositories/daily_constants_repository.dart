@@ -14,6 +14,7 @@ import '../models/mod_daily_constant.dart';
 import '../models/mod_daily_excuse.dart';
 import '../models/mod_daily_record.dart';
 import '../models/mod_lifecycle_transition.dart';
+import '../services/schedule_resolver.dart';
 import 'fact_mapping.dart';
 part 'constant_writes.dart';
 
@@ -170,6 +171,37 @@ final class DailyConstantsRepository {
                 .get();
         return rows.map(transitionFrom).toList();
       });
+
+  /// Drift emits these notifications only after the outer transaction commits.
+  Stream<void> get scheduleChanges => _db
+      .tableUpdates(
+        TableUpdateQuery.onAllTables([
+          _db.dailyConstants,
+          _db.criteriaVersions,
+          _db.lifecycleTransitions,
+        ]),
+      )
+      .map((_) {});
+
+  Future<ScheduleSnapshot> refreshSchedule(Clock clock) => _guard(
+    StorageFailure.read,
+    () => _db.transaction(() async {
+      final time = await observe(clock);
+      final parents = await constants();
+      final events = <String, List<LifecycleTransition>>{};
+      for (final row in await _db.select(_db.lifecycleTransitions).get()) {
+        (events[row.constantId] ??= []).add(transitionFrom(row));
+      }
+      return ScheduleSnapshot(time, {
+        for (final parent in parents)
+          parent.id: ScheduleResolver(
+            parent,
+            events[parent.id] ?? const [],
+            time,
+          ),
+      });
+    }),
+  );
 
   Future<TimeCheckpoint?> checkpoint() => _guard(StorageFailure.read, () async {
     final row = await _db.select(_db.timeCheckpoint).getSingleOrNull();

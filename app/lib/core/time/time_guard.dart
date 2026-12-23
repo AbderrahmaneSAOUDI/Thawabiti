@@ -26,5 +26,8 @@ final class TimeGuard {
   bool get hasContradiction => observedAt < checkpoint.acceptedThrough;
 
   /// Only operations requiring the present instant depend on this value.
+  String? get logicalDate =>
+      hasContradiction ? null : LogicalCalendar.logicalDate(observedAt);
+
   int? get trustedNow => hasContradiction ? null : observedAt;
 }
