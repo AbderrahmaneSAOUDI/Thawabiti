@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.28.51+1 - 2026-12-23
+
+- Updated the [verification procedure](.agents/skills/verify-changes/SKILL.md) to preserve Wi-Fi and hotspot connectivity during testing. Recorded the separate [offline restart check](docs/11_TESTING.md#imp-02) on Debug `1.27.49+1`. This administrative update leaves the installed APK unchanged.
+
 ## 1.28.50+1 - 2026-12-23
 
 - Closed IMP-02 after the owner [confirmed 4/4 Android checks](docs/11_TESTING.md#imp-02) on Debug `1.27.49+1`, including reopening offline. ChatGPT separately accepted the domain and logical-time source within scope.

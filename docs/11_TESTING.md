@@ -10,6 +10,8 @@
 | Platform builds | `flutter build apk --debug` and `flutter build web`. See [IMP-01](#imp-01) and [IMP-02](#imp-02) for build evidence. Web is synthetic only. |
 | Physical Android | Check `flutter devices` and `adb devices -l`. For acceptance, install the inspected APK on the Redmi Note 8 Pro. For development, use `flutter run -d DEVICE_ID` and also check enlarged Arabic text. |
 
+Keep the phone and development machine connected during agent-run tests. Never turn off Wi-Fi or the hotspot, or enable airplane mode. Use app-scoped network simulation where available. Track physical offline checks separately and leave them pending when they cannot be performed without interrupting connectivity.
+
 The [Balanced MVP acceptance checklist](03_DAILY_CONSTANTS.md#شروط-قبول-mvp)
 and its [verification tasks](../TODO/03_CORE_FEATURES.md#08-التحقق-وقبول-mvp)
 are planned, not passed. Use AC01–AC28 and the specification's worked examples
@@ -80,5 +82,7 @@ The initial build ran without a phone attached. On 2026-12-22 the physical Redmi
 - [x] The owner closed and successfully reopened the app in airplane mode with Wi-Fi disabled.
 
 The earlier USB session ended during offline preparation with 3/4 checks recorded. The owner's confirmation resolves that blocker.
+
+On 2026-12-23, a separate USB check verified the installed APK against the SHA-256 above. After force-stop, Android reported a cold start with MainActivity resumed. Airplane mode was on, Wi-Fi was off and Android reported no default network before and after launch. The screenshot showed the Arabic greeting again. This check preceded the owner's instruction to preserve connectivity. Wi-Fi and hotspot tethering were subsequently confirmed active with airplane mode off.
 
 **IMP-02 — COMPLETED**. The phone checks covered the existing Android shell only. No production screen or database connects to the domain yet. These checks did not exercise domain models, TimeGuard, persistence or scheduling. ChatGPT separately reviewed and accepted the domain and logical-time implementation on GitHub within IMP-02 scope. AC01/03/06/13 remain partial. No AC01–AC28 criterion was closed. M1 remains open pending IMP-03.
