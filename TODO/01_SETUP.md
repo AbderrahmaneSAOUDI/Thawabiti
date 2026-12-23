@@ -27,9 +27,10 @@ The owner selected Android ID `com.saoudi.thawabiti` and Firebase project ID `th
 
 ## IMP-08A
 
-Deferred by [IMP01-D02](99_COMPLETED.md#imp-01-final) until this stage is authorized. These tasks do not block IMP-01.
+Authorized as AIM-01-B after [M3 closure](99_COMPLETED.md#m3-closure). These tasks do not block IMP-01.
 
 - [ ] Reverify ownership of `thawabiti-personal`, Spark and no linked billing. Stop if payment is required.
+- [ ] Complete the read-only preflight: the active account is Owner, billing is disabled and unlinked, and no Firebase apps are listed. Firestore enumeration returned 403 API disabled; database absence and edition are unverified. Resolve the permanent database location with the owner before creation and confirm the actual owner UID before production access. See the IMP-08A preflight in [sync policy](../docs/10_SYNC_AND_BACKUP.md).
 - [ ] Create the single free Firestore database and verify Standard edition before Android registration.
 - [ ] Register `com.saoudi.thawabiti`, configure and connect the Android Firebase client and verify successful initialization.
 - [ ] Implement the approved authentication and security foundation, including Google Sign-In and owner-only access. Keep production Firebase off Web.
