@@ -1,6 +1,84 @@
 part of 'daily_constants_repository.dart';
 
 extension StatisticsPersistence on DailyConstantsRepository {
+  /// Inclusive original-date range. Weekly results belong to their Friday.
+  Future<MeasurementReport> measurementReport(
+    String id,
+    String first,
+    String last,
+    Clock clock,
+  ) => _guard(
+    StorageFailure.read,
+    () => _db.transaction(() async {
+      final firstStart = LogicalCalendar.dayStart(first);
+      final lastStart = LogicalCalendar.dayStart(last);
+      if (firstStart > lastStart) throw ArgumentError('Invalid report range.');
+      final parent = await constant(id);
+      if (parent == null) throw ChangeFailure.missingConstant;
+      final time = await observe(clock);
+      final now = time.trustedNow;
+      if (now == null) throw ChangeFailure.untrustedTime;
+      final resolver = ScheduleResolver(parent, await transitions(id), time);
+      final days = <MeasurementReportDay>[];
+      final weeks = <MeasurementReportWeek>[];
+      Future<MeasurementReportWeek?> readWeek(String weekDate) async {
+        final week = resolver.resolveWeek(weekDate);
+        final records = <String, DailyRecord>{};
+        final excuses = <String, DailyExcuse>{};
+        for (final part in week.quotaDays) {
+          if (!part.structurallyEligible || part.isProjection) continue;
+          final fact = await record(part.criteria!, part.date);
+          final saved = await excuse(id, part.date);
+          if (fact != null) records[part.date] = fact;
+          if (saved != null) excuses[part.date] = saved;
+        }
+        final result = const WeeklyQuotaEvaluator().evaluate(
+          week,
+          records: records,
+          excuses: excuses,
+        );
+        return result == null || result.status == null
+            ? null
+            : MeasurementReportWeek(week.days.last.date, result);
+      }
+
+      var date = first;
+      while (LogicalCalendar.dayStart(date) <= lastStart &&
+          LogicalCalendar.dayStart(date) <= now) {
+        final day = resolver.resolveDay(date);
+        if (day.structurallyEligible && !day.isProjection) {
+          final fact = await record(day.criteria!, date);
+          final saved = await excuse(id, date);
+          days.add(
+            MeasurementReportDay(
+              date: date,
+              criteria: day.criteria!,
+              record: fact,
+              evaluation: const CompletionEvaluator().evaluate(
+                day,
+                record: fact,
+                excuse: saved,
+              ),
+              hasSavedExcuse: saved != null,
+            ),
+          );
+        }
+        if (LogicalCalendar.weekday(date) == DateTime.friday) {
+          final result = await readWeek(date);
+          if (result != null && result.evaluation.isFinal) weeks.add(result);
+        }
+        if (date == last) break;
+        date = LogicalCalendar.addDays(date, 1);
+      }
+      final today = LogicalCalendar.logicalDate(now);
+      final currentWeek =
+          today.compareTo(first) >= 0 && today.compareTo(last) <= 0
+          ? await readWeek(today)
+          : null;
+      return MeasurementReport(days, weeks, currentWeek);
+    }),
+  );
+
   /// Derives one constant's complete history within one consistent snapshot.
   Future<ConstantStatistics> statistics(String id, Clock clock) => _guard(
     StorageFailure.read,

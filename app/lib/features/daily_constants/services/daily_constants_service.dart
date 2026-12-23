@@ -7,6 +7,7 @@ import '../models/recording_request.dart';
 import 'completion_evaluator.dart';
 import 'weekly_quota_evaluator.dart';
 import 'statistics.dart';
+import 'measurement_report.dart';
 import '../repositories/daily_constants_repository.dart';
 
 final class DailyConstantsService {
@@ -19,6 +20,12 @@ final class DailyConstantsService {
 
   Future<OverallStatistics> overallStatistics() =>
       _repository.overallStatistics(_clock);
+
+  Future<MeasurementReport> measurementReport(
+    String id,
+    String first,
+    String last,
+  ) => _repository.measurementReport(id, first, last, _clock);
 
   Future<void> changeLifecycle({
     required String operationId,

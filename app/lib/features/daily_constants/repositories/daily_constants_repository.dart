@@ -24,6 +24,7 @@ import '../services/completion_evaluator.dart';
 import '../services/weekly_quota_evaluator.dart';
 import '../services/schedule_resolver.dart';
 import '../services/statistics.dart';
+import '../services/measurement_report.dart';
 import 'fact_mapping.dart';
 part 'constant_writes.dart';
 part 'recording_writes.dart';

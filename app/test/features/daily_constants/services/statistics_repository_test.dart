@@ -13,6 +13,102 @@ import '../repositories/fixtures.dart';
 
 void main() {
   test(
+    'measurement report uses original dates and keeps excuses separate',
+    () async {
+      final db = await LocalDatabase.open(NativeDatabase.memory());
+      addTearDown(db.close);
+      final repo = DailyConstantsRepository(db);
+      final clock = TestClock(now + 2 * Duration.millisecondsPerDay);
+      final service = DailyConstantsService(repo, clock);
+      await repo.insertConstant(fixture(), LocalOperation('create-report'));
+      await service.setDailyValue(
+        operationId: 'report-fact',
+        id: id,
+        date: date,
+        value: 3,
+        unit: 'صفحة',
+      );
+      await service.saveExcuse(
+        operationId: 'report-excuse',
+        id: id,
+        date: date,
+      );
+      await service.saveExcuse(
+        operationId: 'report-excuse-2',
+        id: id,
+        date: '2026-12-20',
+      );
+      final report = await service.measurementReport(id, date, '2026-12-20');
+      expect(report.days.map((day) => day.date), [date, '2026-12-20']);
+      expect(report.days.first.criteria.measurement.unit, 'صفحة');
+      expect(report.days.first.record!.numericValue, 3);
+      expect(report.savedExcuses, 2);
+      expect(report.effectiveExcuses, 1);
+      expect(report.weeks, isEmpty);
+      await service.removeDailyRecord(
+        operationId: 'report-correct',
+        id: id,
+        date: date,
+      );
+      expect(
+        (await service.measurementReport(id, date, date)).effectiveExcuses,
+        1,
+      );
+    },
+  );
+
+  test('weekly report attributes one quota to its original Friday', () async {
+    final db = await LocalDatabase.open(NativeDatabase.memory());
+    addTearDown(db.close);
+    final repo = DailyConstantsRepository(db);
+    final service = DailyConstantsService(
+      repo,
+      TestClock(now + 7 * Duration.millisecondsPerDay),
+    );
+    await repo.insertConstant(
+      fixture(recurrence: Recurrence.weeklyQuota(1)),
+      LocalOperation('create-report-week'),
+    );
+    await service.setDailyValue(
+      operationId: 'report-week-fact',
+      id: id,
+      date: date,
+      value: 1,
+      unit: 'صفحة',
+    );
+    final report = await service.measurementReport(id, date, '2026-12-25');
+    expect(report.weeks, hasLength(1));
+    expect(report.weeks.single.friday, '2026-12-25');
+    expect(report.weeks.single.evaluation.completedDays, 1);
+    expect(report.weeks.single.evaluation.isFinal, isTrue);
+    expect(
+      (await service.measurementReport(id, date, '2026-12-24')).weeks,
+      isEmpty,
+    );
+  });
+  test('open weekly progress is separate from final quota results', () async {
+    final db = await LocalDatabase.open(NativeDatabase.memory());
+    addTearDown(db.close);
+    final repo = DailyConstantsRepository(db);
+    final service = DailyConstantsService(repo, TestClock(now));
+    await repo.insertConstant(
+      fixture(recurrence: Recurrence.weeklyQuota(1)),
+      LocalOperation('open-week'),
+    );
+    await service.setDailyValue(
+      operationId: 'open-fact',
+      id: id,
+      date: date,
+      value: 1,
+      unit: 'صفحة',
+    );
+    final report = await service.measurementReport(id, date, date);
+    expect(report.weeks, isEmpty);
+    expect(report.currentWeek!.friday, '2026-12-25');
+    expect(report.currentWeek!.evaluation.completedDays, 1);
+    expect(report.currentWeek!.evaluation.isFinal, isFalse);
+  });
+  test(
     'overall statistics derive all constants from one clock reading',
     () async {
       final db = await LocalDatabase.open(NativeDatabase.memory());
