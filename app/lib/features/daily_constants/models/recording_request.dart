@@ -7,6 +7,8 @@ enum RecordingAction {
   setViolation,
   confirmAbstinence,
   saveExcuse,
+  removeRecord,
+  removeExcuse,
 }
 
 final class RecordingRequest {

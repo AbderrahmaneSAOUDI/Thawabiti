@@ -2,6 +2,7 @@ import 'package:app/core/time/clock.dart';
 
 import '../models/mod_constant_change.dart';
 import '../models/mod_daily_constant.dart';
+import '../models/mod_lifecycle_transition.dart';
 import '../models/recording_request.dart';
 import 'completion_evaluator.dart';
 import 'weekly_quota_evaluator.dart';
@@ -12,8 +13,45 @@ final class DailyConstantsService {
   final DailyConstantsRepository _repository;
   final Clock _clock;
 
+  Future<void> changeLifecycle({
+    required String operationId,
+    required String id,
+    required LifecycleState target,
+    String? reason,
+  }) => _repository.changeLifecycle(
+    operationId: operationId,
+    id: id,
+    target: target,
+    reason: reason,
+    clock: _clock,
+  );
+
   Future<void> record(RecordingRequest request) =>
       _repository.applyRecording(request, _clock);
+  Future<void> removeDailyRecord({
+    required String operationId,
+    required String id,
+    required String date,
+  }) => record(
+    RecordingRequest(
+      operationId: operationId,
+      constantId: id,
+      date: date,
+      action: RecordingAction.removeRecord,
+    ),
+  );
+  Future<void> removeExcuse({
+    required String operationId,
+    required String id,
+    required String date,
+  }) => record(
+    RecordingRequest(
+      operationId: operationId,
+      constantId: id,
+      date: date,
+      action: RecordingAction.removeExcuse,
+    ),
+  );
   Future<void> setDailyValue({
     required String operationId,
     required String id,

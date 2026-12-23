@@ -20,13 +20,17 @@ extension RecordingPersistence on DailyConstantsRepository {
         final generation = metadata?.metadataValue == null
             ? null
             : jsonDecode(metadata!.metadataValue!) as String;
+        final removal =
+            request.action == RecordingAction.removeRecord ||
+            request.action == RecordingAction.removeExcuse;
         if (previousOperation.dataGeneration != generation ||
-            previousOperation.operationType != 'put' ||
+            previousOperation.operationType != (removal ? 'delete' : 'put') ||
             previousOperation.entityKey !=
                 jsonEncode([request.constantId, request.date]) ||
             payload['recordingRequestV1'] != request.identity ||
             previousOperation.entityType !=
-                (request.action == RecordingAction.saveExcuse
+                (request.action == RecordingAction.saveExcuse ||
+                        request.action == RecordingAction.removeExcuse
                     ? 'daily_excuses'
                     : 'daily_records')) {
           throw StorageFailure.operationMismatch;
@@ -49,10 +53,7 @@ extension RecordingPersistence on DailyConstantsRepository {
       } on ArgumentError {
         throw ChangeFailure.invalidInput;
       }
-      if (!day.structurallyEligible ||
-          day.isProjection ||
-          (day.isClosed &&
-              request.action != RecordingAction.confirmAbstinence)) {
+      if (!day.structurallyEligible || day.isProjection) {
         throw ChangeFailure.invalidInput;
       }
       final criteria = day.criteria!;
@@ -84,6 +85,9 @@ extension RecordingPersistence on DailyConstantsRepository {
       );
       DailyRecord? value;
       DailyExcuse? savedExcuse;
+      final removal =
+          request.action == RecordingAction.removeRecord ||
+          request.action == RecordingAction.removeExcuse;
       switch (request.action) {
         case RecordingAction.setValue:
         case RecordingAction.adjustValue:
@@ -193,8 +197,20 @@ extension RecordingPersistence on DailyConstantsRepository {
             updatedAt: now,
             reason: request.reason,
           );
+        case RecordingAction.removeRecord:
+        case RecordingAction.removeExcuse:
+          if (request.value != null ||
+              request.unit != null ||
+              request.reason != null ||
+              (request.action == RecordingAction.removeRecord
+                  ? old == null
+                  : oldExcuse == null)) {
+            throw ChangeFailure.invalidInput;
+          }
       }
-      final isExcuse = savedExcuse != null;
+      final isExcuse =
+          request.action == RecordingAction.saveExcuse ||
+          request.action == RecordingAction.removeExcuse;
       final row = value == null ? null : recordRow(value);
       final excuseData = savedExcuse == null ? null : excuseRow(savedExcuse);
       final entity = isExcuse ? 'daily_excuses' : 'daily_records';
@@ -227,14 +243,28 @@ extension RecordingPersistence on DailyConstantsRepository {
         ),
         entity: entity,
         key: key,
-        action: 'put',
+        action: removal ? 'delete' : 'put',
         createdAt: now,
         payload: {
           'recordingRequestV1': request.identity,
-          'fact': row?.toJson() ?? excuseData!.toJson(),
+          if (!removal) 'fact': row?.toJson() ?? excuseData!.toJson(),
         },
         write: () async {
-          if (row != null) {
+          if (removal && isExcuse) {
+            await (_db.delete(_db.dailyExcuses)..where(
+                  (e) =>
+                      e.constantId.equals(parent.id) &
+                      e.logicalDate.equals(day.date),
+                ))
+                .go();
+          } else if (removal) {
+            await (_db.delete(_db.dailyRecords)..where(
+                  (r) =>
+                      r.constantId.equals(parent.id) &
+                      r.logicalDate.equals(day.date),
+                ))
+                .go();
+          } else if (row != null) {
             await _db
                 .into(_db.dailyRecords)
                 .insert(

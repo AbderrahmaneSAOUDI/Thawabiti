@@ -25,6 +25,7 @@ import '../services/schedule_resolver.dart';
 import 'fact_mapping.dart';
 part 'constant_writes.dart';
 part 'recording_writes.dart';
+part 'lifecycle_writes.dart';
 
 /// The application owns one database. All mutations pass through its
 /// serialized transactions. No SQL, rows or raw exceptions reach the UI.
