@@ -6,12 +6,16 @@ import '../models/mod_lifecycle_transition.dart';
 import '../models/recording_request.dart';
 import 'completion_evaluator.dart';
 import 'weekly_quota_evaluator.dart';
+import 'statistics.dart';
 import '../repositories/daily_constants_repository.dart';
 
 final class DailyConstantsService {
   const DailyConstantsService(this._repository, this._clock);
   final DailyConstantsRepository _repository;
   final Clock _clock;
+
+  Future<ConstantStatistics> statistics(String id) =>
+      _repository.statistics(id, _clock);
 
   Future<void> changeLifecycle({
     required String operationId,

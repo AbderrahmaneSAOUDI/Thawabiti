@@ -4,6 +4,7 @@ import 'package:app/core/database/local_database.dart' hide TimeCheckpoint;
 import 'package:app/core/database/local_outbox.dart';
 import 'package:app/core/time/clock.dart';
 import 'package:app/core/time/logical_calendar.dart';
+import 'package:app/core/time/mod_recurrence.dart';
 import 'package:app/core/time/mod_time_checkpoint.dart';
 import 'package:app/core/time/time_guard.dart';
 import 'package:drift/drift.dart';
@@ -22,10 +23,12 @@ import '../models/recording_request.dart';
 import '../services/completion_evaluator.dart';
 import '../services/weekly_quota_evaluator.dart';
 import '../services/schedule_resolver.dart';
+import '../services/statistics.dart';
 import 'fact_mapping.dart';
 part 'constant_writes.dart';
 part 'recording_writes.dart';
 part 'lifecycle_writes.dart';
+part 'statistics_reads.dart';
 
 /// The application owns one database. All mutations pass through its
 /// serialized transactions. No SQL, rows or raw exceptions reach the UI.

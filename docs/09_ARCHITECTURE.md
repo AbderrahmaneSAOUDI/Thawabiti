@@ -118,4 +118,4 @@ Lifecycle transitions, historical fact corrections and removals use local transa
 
 ## IMP-08 — initial work
 
-The pure `statistics.dart` accumulator derives rates and unit-separated streaks from an ordered sequence supplied by the caller. It does not yet read repository facts, construct original daily and weekly obligations, or implement the complete reports. Consequently this is not yet an implemented statistics feature or evidence that AC11 is met.
+The `statistics.dart` accumulator derives rates and unit-separated streaks from an ordered sequence. The repository now constructs closed daily and weekly obligations from the original criteria, lifecycle, records and excuses in one local transaction, and exposes per-constant statistics through the service. Known clock contradictions suspend this current-statistics query. Overall repository aggregation, measurement-separated reports, additional edge cases and AC11 verification remain outstanding; this is not complete statistics acceptance.

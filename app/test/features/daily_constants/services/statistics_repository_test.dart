@@ -1,0 +1,109 @@
+import 'package:app/core/database/local_database.dart';
+import 'package:app/core/database/local_outbox.dart';
+import 'package:app/core/time/mod_recurrence.dart';
+import 'package:app/features/daily_constants/models/mod_constant_change.dart';
+import 'package:app/features/daily_constants/models/mod_measurement.dart';
+import 'package:app/features/daily_constants/repositories/daily_constants_repository.dart';
+import 'package:app/features/daily_constants/services/daily_constants_service.dart';
+import 'package:app/features/daily_constants/services/statistics.dart';
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../repositories/fixtures.dart';
+
+void main() {
+  test('changing from daily to weekly starts a separate streak', () async {
+    final db = await LocalDatabase.open(NativeDatabase.memory());
+    addTearDown(db.close);
+    final repo = DailyConstantsRepository(db);
+    final clock = TestClock(now);
+    final service = DailyConstantsService(repo, clock);
+    await repo.insertConstant(fixture(), LocalOperation('create'));
+    await service.setDailyValue(
+      operationId: 'daily',
+      id: id,
+      date: date,
+      value: 1,
+      unit: 'صفحة',
+    );
+    await service.scheduleCriteriaChange(
+      ScheduleCriteria(
+        'weekly',
+        id,
+        Criteria(
+          Measurement.count(NumericComparison.atLeast, 1, unit: 'صفحة'),
+          Recurrence.weeklyQuota(1),
+        ),
+      ),
+    );
+    clock.instant += 7 * Duration.millisecondsPerDay;
+    await service.setDailyValue(
+      operationId: 'week-fact',
+      id: id,
+      date: '2026-12-20',
+      value: 1,
+      unit: 'صفحة',
+    );
+    final stats = await service.statistics(id);
+    expect(stats.completed, 2);
+    expect(stats.currentUnit, StreakUnit.week);
+    expect(stats.currentStreak, 1);
+    expect(stats.longestDaily, 1);
+    expect(stats.longestWeekly, 1);
+  });
+  test(
+    'daily statistics follow corrected original facts after closure',
+    () async {
+      final db = await LocalDatabase.open(NativeDatabase.memory());
+      addTearDown(db.close);
+      final repo = DailyConstantsRepository(db);
+      final clock = TestClock(now + 2 * Duration.millisecondsPerDay);
+      final service = DailyConstantsService(repo, clock);
+      await repo.insertConstant(fixture(), LocalOperation('create'));
+      var stats = await service.statistics(id);
+      expect(stats.missed, 2);
+      await service.setDailyValue(
+        operationId: 'correct',
+        id: id,
+        date: date,
+        value: 2,
+        unit: 'صفحة',
+      );
+      stats = await service.statistics(id);
+      expect(stats.completed, 1);
+      expect(stats.missed, 1);
+      expect(stats.rate, 50);
+      expect(stats.currentStreak, 0);
+      expect(stats.longestDaily, 1);
+      await service.removeDailyRecord(
+        operationId: 'remove',
+        id: id,
+        date: date,
+      );
+      expect((await service.statistics(id)).completed, 0);
+    },
+  );
+  test('one weekly quota counts once', () async {
+    final db = await LocalDatabase.open(NativeDatabase.memory());
+    addTearDown(db.close);
+    final repo = DailyConstantsRepository(db);
+    final clock = TestClock(now + 7 * Duration.millisecondsPerDay);
+    final service = DailyConstantsService(repo, clock);
+    await repo.insertConstant(
+      fixture(recurrence: Recurrence.weeklyQuota(1)),
+      LocalOperation('create'),
+    );
+    await service.setDailyValue(
+      operationId: 'correct',
+      id: id,
+      date: date,
+      value: 1,
+      unit: 'صفحة',
+    );
+    final stats = await service.statistics(id);
+    expect(stats.completed, 1);
+    expect(stats.missed, 0);
+    expect(stats.currentUnit, StreakUnit.week);
+    expect(stats.currentStreak, 1);
+  });
+}
