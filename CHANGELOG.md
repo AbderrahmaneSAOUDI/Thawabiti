@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.28.50+1 - 2026-12-23
+
+- Closed IMP-02 after the owner [confirmed 4/4 Android checks](docs/11_TESTING.md#imp-02) on Debug `1.27.49+1`, including reopening offline. ChatGPT separately accepted the domain and logical-time source within scope.
+- Administrative version only. No build or installation. M1 remains open and IMP-03 awaits explicit owner authorization.
+
 ## 1.27.49+1 - 2026-12-22
 
 - Corrected only the logo commit prefix from v1.27.49 to v1.27.48 (`8fa940e` → `3f2543b`) to match its manifest. Preserved all files, metadata and ancestry. The correction consumed no application version.

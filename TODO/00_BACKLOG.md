@@ -82,8 +82,8 @@
 
 ## Phase 06 — Core Development
 
-- [ ] [IMP-02 — BLOCKED](03_CORE_FEATURES.md#03-الجدولة-والزمن-المنطقي). Domain and logical time implemented. Physical Android smoke check pending on 1.27.49+1.
-- [ ] IMP-03 — NOT STARTED. Verify storage precision, unique keys and atomic checkpoint persistence after separate authorization.
+- [x] [IMP-02 — COMPLETED](99_COMPLETED.md#imp-02-closure). Domain and logical time implemented. Owner confirmed 4/4 Android shell checks on 1.27.49+1.
+- [ ] IMP-03 — NOT STARTED — AWAITING EXPLICIT OWNER AUTHORIZATION. Verify storage precision, unique keys and atomic checkpoint persistence.
 - [ ] [IMP-08A](01_SETUP.md#imp-08a) — Recheck ownership and no billing on Spark, create and verify Firestore Standard, register and configure Android, verify initialization and implement authentication and security.
 - [ ] Implement local persistence.
 - [ ] Implement the Daily Constants MVP through its [pending development stages](03_CORE_FEATURES.md).

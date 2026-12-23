@@ -59,11 +59,26 @@ Run `dart test -p vm -p chrome test/core/time test/features/daily_constants/mode
 
 The proposed ceiling `9,007,199,254,740,991` round-tripped as an integer in both runtimes. The VM distinguished 2^53 from 2^53 + 1. Chrome with Dart2JS treated those two as equal. The domain rejects both, along with fractions, negatives, NaN and infinities. Conversion to int occurs only after validating an exact whole value. Future input code must preserve precision before passing a number to the domain. IMP-03 must verify the storage path independently.
 
-### 2026-12-22 verification of 1.27.49+1
+### Previous Codex verification of 1.27.49+1 on 2026-12-22
 
 - Fedora, Flutter 3.50.2, Dart 3.14.2 and Chrome 159. Lockfile enforcement, localization generation, formatting (22 files) and `flutter analyze` passed. All 21 imports across the 12 domain source files resolve to those same two source directories. Only SystemClock reads the system clock.
 - All 37 domain tests passed on VM under both `TZ=Pacific/Kiritimati` and `TZ=America/Los_Angeles`, under Chrome with Dart2JS and in the focused Flutter run. Full `flutter test` and `flutter test --platform chrome` each passed 40/40 including the three IMP-01 tests. Chrome's test harness logged lifecycle, font manifest and developer extension warnings. The VM plugin-unavailable message was expected in the Firebase failure test.
 - `flutter build apk --debug` passed with existing future support warnings for Gradle 9.3.1, AGP 9.1.1, Kotlin 2.4.10 and firebase_core's Kotlin plugin. Android Build Tools 36.0.0 confirmed package `com.saoudi.thawabiti`, version 1.27.49, build 1, minSdk 24, MainActivity, both localized names and a valid v2 signature. SHA-256 of `app/build/app/outputs/flutter-apk/app-debug.apk` was `9fa3ea5a98aab9dd4eea8a6f9d24094bc5a9f8cf76e2009a58587bf429ab2101`.
 - `flutter build web` passed for synthetic preview, including its Wasm dry run. `build/web/version.json` reported 1.27.49 and build 1.
 
-**Physical smoke check pending — IMP-02 BLOCKED.** After building, `adb devices -l` was empty and `flutter devices` listed only Linux and Chrome. On the Redmi Note 8 Pro running Android 11, install the inspected APK, confirm the installed version, launch without a crash, check the Arabic RTL greeting and reopen it offline with Wi-Fi disabled. This checks the existing app shell. The domain has no screen or database yet. The earlier IMP-01 acceptance applies to its own build. AC01/03/06/13 remain partial and M1 remains open.
+- Version helper tests passed 9/9, commit-version checker tests passed 4/4 and the full Git history audit passed.
+
+### Owner verification on Redmi Note 8 Pro · Android 11
+
+**2026-12-22 · PASSED 4/4**. The project owner performed and confirmed all four checks on `com.saoudi.thawabiti` Debug `1.27.49+1`, built from `2129aa853751f87abac7d4e5846e1faae093f2f8`.
+
+The initial build ran without a phone attached. On 2026-12-22 the physical Redmi Note 8 Pro (API 30) was available over USB. The checks used the [IMP-02 build](https://github.com/AbderrahmaneSAOUDI/Thawabiti/commit/2129aa853751f87abac7d4e5846e1faae093f2f8) identified above.
+
+- [x] Installed the existing Debug APK with `adb install -r` without clearing data. Android reported `com.saoudi.thawabiti`, version 1.27.49 and build 1. The installed APK matched the local SHA-256.
+- [x] Cold launch returned `Status: ok`. MainActivity resumed, the process stayed alive and its crash log was empty during observation.
+- [x] The phone screenshot showed «مرحبًا بك في ثوابتي» centered, in the correct Arabic right-to-left reading order without clipping.
+- [x] The owner closed and successfully reopened the app in airplane mode with Wi-Fi disabled.
+
+The earlier USB session ended during offline preparation with 3/4 checks recorded. The owner's confirmation resolves that blocker.
+
+**IMP-02 — COMPLETED**. The phone checks covered the existing Android shell only. No production screen or database connects to the domain yet. These checks did not exercise domain models, TimeGuard, persistence or scheduling. ChatGPT separately reviewed and accepted the domain and logical-time implementation on GitHub within IMP-02 scope. AC01/03/06/13 remain partial. No AC01–AC28 criterion was closed. M1 remains open pending IMP-03.
