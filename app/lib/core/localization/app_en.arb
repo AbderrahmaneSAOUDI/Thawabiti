@@ -1,5 +1,7 @@
 {
   "@@locale": "en",
   "appTitle": "Thawabiti",
-  "welcome": "Welcome to Thawabiti"
+  "welcome": "Welcome to Thawabiti",
+  "openingStorage": "Opening local storage…",
+  "storageUnavailable": "Local storage could not be opened. Reopen the app to retry."
 }

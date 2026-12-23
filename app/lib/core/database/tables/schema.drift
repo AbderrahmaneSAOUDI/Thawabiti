@@ -1,0 +1,151 @@
+-- SDD-02. Every timestamp is UTC milliseconds. The supported range matches
+-- LogicalCalendar, including the offset at the first and last logical day.
+CREATE TABLE daily_constants (
+  id TEXT NOT NULL PRIMARY KEY CHECK (
+    length(id) = 36 AND id GLOB '????????-????-????-????-????????????'
+    AND length("replace"(id, '-', '')) = 32
+    AND "replace"(id, '-', '') NOT GLOB '*[^0-9a-fA-F]*'
+  ),
+  name TEXT NOT NULL CHECK (length(trim(name)) > 0),
+  description TEXT,
+  color_key TEXT,
+  icon_key TEXT,
+  activation_at INTEGER NOT NULL CHECK (activation_at BETWEEN created_at AND 253402297199999),
+  last_version_no INTEGER NOT NULL CHECK (last_version_no BETWEEN 1 AND 9007199254740991),
+  created_at INTEGER NOT NULL CHECK (created_at BETWEEN -62135600400000 AND 253402297199999),
+  updated_at INTEGER NOT NULL CHECK (updated_at BETWEEN -62135600400000 AND 253402297199999)
+) STRICT AS ConstantRow;
+
+CREATE TABLE criteria_versions (
+  constant_id TEXT NOT NULL REFERENCES daily_constants(id) ON DELETE CASCADE,
+  version_no INTEGER NOT NULL CHECK (version_no BETWEEN 1 AND 9007199254740991),
+  measurement_type TEXT NOT NULL,
+  comparison_type TEXT,
+  target_value INTEGER,
+  target_minute INTEGER,
+  unit TEXT,
+  recurrence_type TEXT NOT NULL,
+  weekdays_mask INTEGER,
+  weekly_quota INTEGER,
+  effective_at INTEGER NOT NULL CHECK (effective_at BETWEEN -62135600400000 AND 253402297199999),
+  created_at INTEGER NOT NULL CHECK (created_at BETWEEN -62135600400000 AND 253402297199999),
+  updated_at INTEGER NOT NULL CHECK (updated_at BETWEEN -62135600400000 AND 253402297199999),
+  PRIMARY KEY (constant_id, version_no),
+  UNIQUE (constant_id, effective_at),
+  -- CHECK accepts NULL in SQLite. Reject unknown as well as false.
+  CHECK (coalesce(
+    (measurement_type IN ('boolean','abstinence') AND comparison_type IS NULL
+      AND target_value IS NULL AND target_minute IS NULL AND unit IS NULL)
+    OR (measurement_type IN ('count','duration','quantity')
+      AND comparison_type IN ('atLeast','atMost','exactly')
+      AND target_value BETWEEN 0 AND 9007199254740991
+      AND (comparison_type <> 'atLeast' OR target_value > 0)
+      AND target_minute IS NULL
+      AND ((measurement_type = 'duration' AND unit IS NULL)
+        OR (measurement_type <> 'duration' AND length(trim(unit)) > 0)))
+    OR (measurement_type = 'time' AND comparison_type IN ('before','at','after')
+      AND target_minute BETWEEN 0 AND 1439
+      AND (comparison_type <> 'before' OR target_minute > 0)
+      AND (comparison_type <> 'after' OR target_minute < 1439)
+      AND target_value IS NULL AND unit IS NULL), 0)),
+  CHECK (coalesce(
+    (recurrence_type = 'daily' AND weekdays_mask IS NULL AND weekly_quota IS NULL)
+    OR (recurrence_type = 'specificDays' AND weekdays_mask BETWEEN 1 AND 127 AND weekly_quota IS NULL)
+    OR (recurrence_type = 'weeklyQuota' AND weekdays_mask IS NULL AND weekly_quota BETWEEN 1 AND 7), 0))
+) STRICT AS CriteriaRow;
+
+CREATE TABLE daily_records (
+  constant_id TEXT NOT NULL REFERENCES daily_constants(id) ON DELETE CASCADE,
+  logical_date TEXT NOT NULL CHECK (length(logical_date) = 10 AND logical_date >= '0001-01-01'
+    AND date(logical_date, '+0 days') IS logical_date),
+  measurement_type TEXT NOT NULL,
+  actual_value INTEGER,
+  occurred_at INTEGER,
+  violation_recorded INTEGER,
+  abstinence_confirmed_at INTEGER,
+  recorded_at INTEGER NOT NULL CHECK (recorded_at BETWEEN unixepoch(logical_date)*1000-3600000 AND 253402297199999),
+  updated_at INTEGER NOT NULL CHECK (updated_at BETWEEN -62135600400000 AND 253402297199999),
+  PRIMARY KEY (constant_id, logical_date),
+  CHECK (coalesce(
+    (((measurement_type = 'boolean' AND actual_value IN (0,1))
+      OR (measurement_type IN ('count','duration','quantity') AND actual_value BETWEEN 0 AND 9007199254740991))
+      AND occurred_at IS NULL AND violation_recorded IS NULL AND abstinence_confirmed_at IS NULL)
+    OR (measurement_type = 'time' AND occurred_at <= updated_at
+      AND occurred_at >= unixepoch(logical_date)*1000-3600000
+      AND occurred_at < unixepoch(logical_date)*1000+82800000
+      AND actual_value IS NULL AND violation_recorded IS NULL AND abstinence_confirmed_at IS NULL)
+    OR (measurement_type = 'abstinence' AND violation_recorded IN (0,1)
+      AND actual_value IS NULL AND occurred_at IS NULL
+      AND (abstinence_confirmed_at IS NULL OR abstinence_confirmed_at
+        BETWEEN unixepoch(logical_date)*1000+82800000 AND updated_at)), 0))
+) STRICT AS RecordRow;
+
+CREATE TABLE daily_excuses (
+  constant_id TEXT NOT NULL REFERENCES daily_constants(id) ON DELETE CASCADE,
+  logical_date TEXT NOT NULL CHECK (length(logical_date) = 10 AND logical_date >= '0001-01-01'
+    AND date(logical_date, '+0 days') IS logical_date),
+  reason TEXT,
+  recorded_at INTEGER NOT NULL CHECK (recorded_at BETWEEN unixepoch(logical_date)*1000-3600000 AND 253402297199999),
+  updated_at INTEGER NOT NULL CHECK (updated_at BETWEEN -62135600400000 AND 253402297199999),
+  PRIMARY KEY (constant_id, logical_date)
+) STRICT AS ExcuseRow;
+
+CREATE TABLE lifecycle_transitions (
+  constant_id TEXT NOT NULL REFERENCES daily_constants(id) ON DELETE CASCADE,
+  transition_no INTEGER NOT NULL CHECK (transition_no BETWEEN 1 AND 9007199254740991),
+  target_state TEXT NOT NULL CHECK (target_state IN ('active','paused','archived')),
+  occurred_at INTEGER NOT NULL CHECK (occurred_at BETWEEN -62135600400000 AND 253402297199999),
+  reason TEXT,
+  PRIMARY KEY (constant_id, transition_no)
+) STRICT AS TransitionRow;
+
+CREATE INDEX lifecycle_by_time ON lifecycle_transitions(constant_id, occurred_at, transition_no);
+
+CREATE TABLE time_checkpoint (
+  id INTEGER NOT NULL PRIMARY KEY CHECK (id = 1),
+  accepted_through INTEGER NOT NULL CHECK (
+    accepted_through BETWEEN -62135600400000 AND 253402297199999
+    AND (accepted_through + 3600000) % 86400000 = 0)
+) STRICT, WITHOUT ROWID AS CheckpointRow;
+
+CREATE TRIGGER preserve_accepted_boundary
+BEFORE UPDATE OF accepted_through ON time_checkpoint
+WHEN NEW.accepted_through < OLD.accepted_through
+BEGIN
+  SELECT RAISE(ABORT, 'checkpoint_regression');
+END;
+
+CREATE TABLE sync_outbox (
+  operation_id TEXT NOT NULL PRIMARY KEY CHECK (length(trim(operation_id)) > 0),
+  device_id TEXT NOT NULL CHECK (length(trim(device_id)) > 0),
+  entity_type TEXT NOT NULL,
+  entity_key TEXT NOT NULL,
+  operation_type TEXT NOT NULL,
+  base_revision INTEGER CHECK (base_revision >= 0),
+  payload TEXT NOT NULL CHECK (json_valid(payload) AND json_type(payload) = 'object'),
+  local_sequence INTEGER NOT NULL UNIQUE CHECK (local_sequence > 0),
+  created_at INTEGER NOT NULL,
+  attempt_count INTEGER NOT NULL DEFAULT 0 CHECK (attempt_count >= 0),
+  status TEXT NOT NULL DEFAULT 'Pending' CHECK (status IN ('Pending','Sending','Retry','Confirmed','Conflict')),
+  last_error TEXT,
+  data_generation TEXT,
+  dependencies TEXT NOT NULL CHECK (json_valid(dependencies) AND json_type(dependencies) = 'array'),
+  conflict_data TEXT CHECK (conflict_data IS NULL OR json_valid(conflict_data) AND json_type(conflict_data) = 'object')
+) STRICT AS OperationRow;
+
+CREATE TABLE sync_metadata (
+  metadata_key TEXT NOT NULL PRIMARY KEY CHECK (length(trim(metadata_key)) > 0),
+  remote_revision INTEGER CHECK (remote_revision >= 0),
+  metadata_value TEXT CHECK (metadata_value IS NULL OR json_valid(metadata_value)),
+  updated_at INTEGER NOT NULL
+) STRICT AS MetadataRow;
+
+CREATE TABLE sync_tombstones (
+  entity_type TEXT NOT NULL,
+  entity_key TEXT NOT NULL,
+  deletion_revision INTEGER NOT NULL CHECK (deletion_revision >= 0),
+  operation_id TEXT NOT NULL,
+  deleted_at INTEGER NOT NULL,
+  data_generation TEXT NOT NULL,
+  PRIMARY KEY (entity_type, entity_key, data_generation)
+) STRICT AS TombstoneRow;

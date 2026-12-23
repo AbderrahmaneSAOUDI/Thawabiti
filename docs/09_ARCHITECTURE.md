@@ -2,7 +2,7 @@
 
 Android is the production target. Web is for synthetic preview only. In IMP-01, `main()` mounts a Riverpod `ProviderScope` before attempting optional Android initialization. The local UI never waits for Firebase. `ThawabitiApp` listens to the session locale and displays a centered Material 3 greeting.
 
-[Daily Constants specification 4.0.0](03_DAILY_CONSTANTS.md) and [unified detailed design](17_DAILY_CONSTANTS_DETAILED_DESIGN.md) govern implementation. IMP-02 provides the domain. Future stages will connect presentation and implement Drift/SQLite for local storage and Firestore Standard for synchronization via TRSP v1. Web is synthetic only. No production service or schema is connected.
+[Daily Constants specification 4.0.0](03_DAILY_CONSTANTS.md) and [unified detailed design](17_DAILY_CONSTANTS_DETAILED_DESIGN.md) govern implementation. IMP-02 provides the domain. IMP-03 connects local Drift/SQLite storage on Android. Web remains synthetic. Production workflows and Firestore Standard synchronization via TRSP v1 are deferred.
 
 | Repository path | Purpose |
 | --- | --- |
@@ -33,12 +33,12 @@ See the [test map](11_TESTING.md) for executable checks.
 - [flutter_riverpod](https://pub.dev/packages/flutter_riverpod/versions/3.4.2) 3.4.2 provides `NotifierProvider` without code generation. Only the locale is held in memory.
 - [material_ui](https://pub.dev/packages/material_ui) was already the app's Material library. Replaced `any` with `^1.14.0` to keep the existing Material 3 implementation and its localization delegates. The Flutter SDK's `flutter_localizations` and [intl](https://pub.dev/packages/intl) 0.20.3 are direct dependencies for [gen-l10n](https://docs.flutter.dev/ui/internationalization).
 - [firebase_core](https://pub.dev/packages/firebase_core/versions/5.1.0) is the only direct cloud dependency. Android can call `Firebase.initializeApp()` using native resources only when built with `THAWABITI_FIREBASE_CONFIGURED=true`. No such resources are supplied. Keep this flag off. [IMP-08A](../TODO/01_SETUP.md#imp-08a) owns the project rechecks, Firestore Standard creation and verification, Android registration, client configuration and initialization test. Web never requests Firebase initialization. A failed initialization returns false without exposing exception details.
-- Drift/SQLite and migration tooling belong to IMP-03. Firebase Auth, Google Sign-In and Firestore client access are deferred to IMP-08A/B, with backup and restore in IMP-08C. No speculative domain or repository types are needed here.
+- See [IMP-03](#imp-03) for Drift/SQLite. Firebase Auth, Google Sign-In and Firestore client access are deferred to IMP-08A/B, with backup and restore in IMP-08C. No speculative domain or repository types are needed here.
 - The [UI addendum](07_UI_DESIGN.md) assigns complete translations, settings, local preference persistence and Liquid Glass to IMP-09. Locale changes affect presentation only. User content stays untouched.
 
 ## IMP-02
 
-The owner authorized the Pure Dart foundation only. The entry points are constructors and deterministic functions. The IMP-01 greeting has no domain or storage dependency. Presentation and future data adapters depend on the domain. The domain uses Dart core and local Dart files only.
+The owner authorized the Pure Dart foundation only. The entry points are constructors and deterministic functions. At IMP-02 the IMP-01 greeting had no domain or storage dependency. Presentation and future data adapters depend on the domain. The domain uses Dart core and local Dart files only.
 
 ### Calendar and closure
 
@@ -52,7 +52,7 @@ IMP-03 must read and save the checkpoint atomically before exposing updated resu
 
 IMP-02 reuses the existing [daily_constants/models](../app/lib/features/daily_constants/models/) path for immutable facts. The models omit current criteria, lifecycle snapshots, eligibility, results and statistics. The initial Active state is implicit. Non-eligibility has no obligation status.
 
-Boolean uses a Dart bool (future 0/1 encoding). Missing records are absent. Count has a unit label, Duration uses integer milliseconds and Quantity uses an explicit fixed storage unit. SDD-02-C proposes an engineering ceiling of 2^53 − 1 for integer measurements on VM and JavaScript. IMP-02 tests representation and IMP-03 must still verify storage. Time compares one actual instant to a target minute in the same day. M06 opportunity and M07 eligibility checks that require history remain with later stages. Abstinence keeps violation and final confirmation independent.
+Boolean uses a Dart bool (0/1 in storage). Missing records are absent. Count has a unit label, Duration uses integer milliseconds and Quantity uses an explicit fixed storage unit. SDD-02-C proposes an engineering ceiling of 2^53 − 1 for integer measurements on VM and JavaScript. IMP-02 tests representation and IMP-03 verifies the native storage path. Time compares one actual instant to a target minute in the same day. M06 opportunity and M07 eligibility checks that require history remain with later stages. Abstinence keeps violation and final confirmation independent.
 
 | Source under `app/lib/` | Contract |
 | --- | --- |
@@ -66,3 +66,11 @@ Boolean uses a Dart bool (future 0/1 encoding). Missing records are absent. Coun
 | [mod_lifecycle_transition.dart](../app/lib/features/daily_constants/models/mod_lifecycle_transition.dart) | LifecycleTransition carries the UUID, transition number, target, occurrence and optional reason independently of criteria. |
 
 Callers must supply the original criteria. The constructors check individual facts and history structure. Persistence must enforce unique keys and ownership. Resolving the applicable version, protecting the activation day, deciding eligibility and evaluating results belong to later stages. [Tests and evidence](11_TESTING.md#imp-02) cover only this foundation.
+
+## IMP-03
+
+- [main.dart](../app/lib/main.dart) watches [repositoryProvider](../app/lib/features/daily_constants/repositories/repository_provider.dart) in the root scope. Opening, failure and the existing greeting have separate localized states. The scope disposes the shared connection. Database failures expose safe codes. Firebase remains optional and disabled by default.
+- [open_native.dart](../app/lib/core/database/open_native.dart) opens one Android file using path_provider and Drift's background native executor. [open_preview.dart](../app/lib/core/database/open_preview.dart) keeps native imports off Web. The synthetic greeting needs no repository or browser storage. Tests inject a native executor directly. See [schema, path and migration](08_DATABASE.md#imp-03).
+- [DailyConstantsRepository](../app/lib/features/daily_constants/repositories/daily_constants_repository.dart) reads an aggregate in one transaction, writes supplied domain facts with their outbox operations and exposes the atomic clock observation. The greeting does not initiate a time-dependent workflow. [Mapping](../app/lib/features/daily_constants/repositories/fact_mapping.dart) reuses the IMP-02 constructors. Neither the domain nor the widgets issue SQL.
+- [Drift native](https://drift.simonbinder.eu/platforms/vm/) 2.36.0 resolves sqlite3 3.9.3 with bundled native assets. The tests also use sqlite3 directly to inspect failed creation independently. [path_provider](https://pub.dev/packages/path_provider) 2.1.7 locates private storage. The already locked uuid 4.6.0 supplies local identifiers. The Flutter SDK integration_test package is development-only.
+- From `app/`, run `flutter pub get --enforce-lockfile`, `flutter gen-l10n` and `dart run build_runner build` before analysis, tests or builds. Repeat generation after editing [schema.drift](../app/lib/core/database/tables/schema.drift). [build.yaml](../app/build.yaml) configures drift_dev 2.36.0 with build_runner 2.17.2. The lockfile is tracked and generated `local_database.g.dart` is ignored.

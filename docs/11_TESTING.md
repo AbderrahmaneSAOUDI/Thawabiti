@@ -4,10 +4,10 @@
 | --- | --- |
 | Prompt versioning | Run [scripts/prompt_version_test.py](../scripts/prompt_version_test.py) from the repository root with `py -3 scripts/prompt_version_test.py -v` on Windows or `python3 scripts/prompt_version_test.py -v` on Fedora. Each test owns a temporary workspace. |
 | Git commit versions | Run `python3 scripts/check_commit_version_test.py -v` and `python3 scripts/check_commit_version.py --history HEAD` in a complete checkout (Windows uses `py -3`). See [Git workflow](../.agents/rules/git-workflow.md#commit-message-format) for staged and published checks. |
-| Setup in `app/` | Verify the tracked lockfile with `flutter pub get --enforce-lockfile`, then run `flutter gen-l10n`. Generated localization files are ignored. |
+| Setup in `app/` | Verify the tracked lockfile with `flutter pub get --enforce-lockfile`, then run `flutter gen-l10n` and `dart run build_runner build`. Generated localization and Drift files are ignored. |
 | Static analysis | `flutter analyze` and `dart format --output=none --set-exit-if-changed lib/main.dart lib/core/localization/locale_controller.dart lib/core/services/firebase_bootstrap.dart lib/core/time lib/features/daily_constants/models test/main_test.dart test/core/time test/features/daily_constants/models` |
 | [Foundation tests](../app/test/main_test.dart) | `flutter test test/main_test.dart`, then `flutter test` and `flutter test --platform chrome`. Start under an English system locale, verify Arabic RTL and Material 3, switch to English LTR and back with Riverpod, reject an unsupported locale, check 3× text at 240 logical pixels wide and simulate an unavailable Android Firebase plugin. |
-| Platform builds | `flutter build apk --debug` and `flutter build web`. See [IMP-01](#imp-01) and [IMP-02](#imp-02) for build evidence. Web is synthetic only. |
+| Platform builds | `flutter build apk --debug` and `flutter build web`. See [IMP-01](#imp-01), [IMP-02](#imp-02) and [IMP-03](#imp-03) for build evidence. Web is synthetic only. |
 | Physical Android | Check `flutter devices` and `adb devices -l`. For acceptance, install the inspected APK on the Redmi Note 8 Pro. For development, use `flutter run -d DEVICE_ID` and also check enlarged Arabic text. |
 
 Keep the phone and development machine connected during agent-run tests. Never turn off Wi-Fi or the hotspot, or enable airplane mode. Use app-scoped network simulation where available. Track physical offline checks separately and leave them pending when they cannot be performed without interrupting connectivity.
@@ -86,3 +86,69 @@ The earlier USB session ended during offline preparation with 3/4 checks recorde
 On 2026-12-23, a separate USB check verified the installed APK against the SHA-256 above. After force-stop, Android reported a cold start with MainActivity resumed. Airplane mode was on, Wi-Fi was off and Android reported no default network before and after launch. The screenshot showed the Arabic greeting again. This check preceded the owner's instruction to preserve connectivity. Wi-Fi and hotspot tethering were subsequently confirmed active with airplane mode off.
 
 **IMP-02 — COMPLETED**. The phone checks covered the existing Android shell only. No production screen or database connects to the domain yet. These checks did not exercise domain models, TimeGuard, persistence or scheduling. ChatGPT separately reviewed and accepted the domain and logical-time implementation on GitHub within IMP-02 scope. AC01/03/06/13 remain partial. No AC01–AC28 criterion was closed. M1 remains open pending IMP-03.
+
+## IMP-03
+
+### Reproduction on Fedora — 2026-12-23
+
+Flutter 3.50.2, Dart 3.14.2, Chrome 159. The starting commit `cc958c944f096cb01fc8c2e0112b22771e48d2ce` passed analysis and 40/40 Flutter VM tests. From `app/`, run the setup above and the following checks. Explicitly exclude generated code from formatting.
+
+```bash
+flutter pub get --enforce-lockfile
+flutter gen-l10n
+dart run build_runner build
+dart format --output=none --set-exit-if-changed lib/main.dart lib/core/localization/locale_controller.dart lib/core/services/firebase_bootstrap.dart lib/core/time lib/core/database/{local_database,local_outbox,open_native,open_preview}.dart lib/features/daily_constants/{models,repositories} test integration_test
+flutter analyze
+TZ=Pacific/Kiritimati dart test -p vm test/core/time test/features/daily_constants/models
+TZ=America/Los_Angeles dart test -p vm test/core/time test/features/daily_constants/models
+dart test -p chrome test/core/time test/features/daily_constants/models
+flutter test test/core/time test/features/daily_constants/models
+flutter test test/core/database test/features/daily_constants/repositories
+flutter test
+flutter test --platform chrome
+```
+
+| Check | Evidence |
+|---|---|
+| Resolution and generation | `flutter pub get` and lock enforcement passed. 44 new locked packages, including native tooling, code generation and the SDK integration test runner. No existing locked version changed. 15 newer packages outside current constraints. Localization and Drift generation passed. Repeating generation produced no changes. |
+| Quality | Formatting passed for 40 files. Analysis found no issues. |
+| Domain | 37/37 in each VM time zone, 37/37 on Dart Chrome, 37/37 in the focused Flutter run. |
+| [Open and schema](../app/test/core/database/local_database_test.dart) | 11/11. Real SQLite, including temporary files and a background connection. Verified STRICT column shapes, PKs, FK ownership, index order, FULL sync and the singleton. SQLite commit rejection left no application tables and user_version 0. A normal retry succeeded. Unknown versions, missing ownership, an unrecognized schema with Arabic data and unreadable bytes were rejected without reset. |
+| [Repository](../app/test/features/daily_constants/repositories/daily_constants_repository_test.dart) | 24/24. Ten [mapping and constraint cases](../app/test/features/daily_constants/repositories/round_trip_cases.dart), ten [transaction cases](../app/test/features/daily_constants/repositories/transaction_cases.dart) and four [file cases](../app/test/features/daily_constants/repositories/file_persistence_cases.dart). Real SQLite with synthetic inputs and no network dependency. |
+| Flutter VM | 76/76 including all earlier tests and [startup failure isolation](../app/test/storage_startup_test.dart). The unavailable Firebase plugin diagnostic is expected. |
+| Flutter Chrome | 41/41 shared tests passed. Five native groups explicitly skipped. Test harness warnings about the font manifest, lifecycle channel and developer extensions persisted. |
+| Git tooling | From the root, `python3 scripts/prompt_version_test.py -v` passed 9/9 and `python3 scripts/check_commit_version_test.py -v` passed 4/4. The incoming history passed `python3 scripts/check_commit_version.py --history HEAD` with 54 versioned commits and five before the manifest. |
+
+The first generation flagged reserved SQL tokens. Quoting the function name and using conflict_data resolved them. A loading animation failed the narrow-screen regression test and was replaced with localized static text. Test assertions now use the generated snake_case JSON keys and the background executor's exception wrapper. Flutter compiled FFI imports before evaluating VM tags, so the two entry points use conditional imports. [Browser exclusions](../app/test/native_only.dart) explicitly identify the five native groups. No browser test is evidence of SQLite durability.
+
+### Acceptance coverage
+
+| Criterion | Status | Evidence and boundary |
+|---|---|---|
+| AC03 | PARTIAL | All six measurement types round-trip. False, zero and absence stay distinct. Integers through 9,007,199,254,740,991 survive Drift, SQLite and JSON. Invalid types, fractions, negatives and overflow fail. No recording workflow. |
+| AC13 | PARTIAL | One reading per observation. First checkpoint, exact equality, jump, reopen and boundary minus 1 ms. No generated facts. Failed checkpoint, outbox or outer commit cannot publish a new boundary. No shared time validation. |
+| AC14 | PARTIAL | File reopen, independent data after synthetic cascade, failed creation and safe retry passed. Upgrading from a previous production schema is NOT APPLICABLE TO IMP-03. Phone durability and physical offline acceptance remain PENDING. |
+| AC17 | PARTIAL | Parent plus history, totals, excuses, transitions and checkpoint are atomic with their pending operations. Injected failures in criteria, metadata, outbox and commit roll back. Concurrent writes serialize. Same-ID replay preserves later facts and rejects changed meaning. File reopen retains pending, sending, retry and conflict fixtures without network activity. Recording, correction and synchronization remain deferred. |
+
+AC01 and AC06 retain their partial IMP-02 coverage. No AC01–AC28 criterion is closed by these checks.
+
+### Device checks still pending
+
+`adb devices -l` reported no handset. `flutter devices` reported Linux and Chrome only. No settings or connectivity changes were attempted. Local-only transactions and injected SQLite failures test storage independently of network access. Real offline behavior on Android is PENDING.
+
+1. Keep Wi-Fi and hotspot connectivity unchanged. With the Redmi Note 8 Pro on Android 11 attached, verify its identity, the installed package and signing compatibility. Use only an in-place `adb install -r build/app/outputs/flutter-apk/app-debug.apk` from `app/` if safe. Stop on any conflict. Never uninstall or clear data.
+2. Verify package, version, cold launch, Arabic greeting, RTL, app reopening and absence of a storage failure. On Android the greeting follows a successful open. This alone cannot establish durable writes.
+3. [Android integration test](../app/integration_test/storage_test.dart) uses a unique synthetic subdirectory and never opens the application database. It writes a parent, history, large integer and checkpoint, closes the file and reopens it to check pending operations and rollback protection. Use a safe development test installation with the same signing identity. The Flutter integration runner builds a separate test APK. Keep it distinct from acceptance of the inspected app APK.
+4. Leave any real offline check to the owner in an environment independent of the shared connection. No request to interrupt connectivity. A phone restart is also deferred if it would affect tethering.
+
+### Build evidence for 1.28.52+1
+
+The request preview supplied the same overrides for both builds in `app/`.
+
+```bash
+flutter build apk --debug --build-name=1.28.52 --build-number=1
+flutter build web --build-name=1.28.52 --build-number=1
+```
+
+- Android Debug passed. Build Tools 36.0.0 `aapt dump badging` and `apksigner verify --verbose` verified `com.saoudi.thawabiti`, version 1.28.52, code 1, minSdk 24, MainActivity, launcher icons, Thawabiti and ثوابتي, one signer and signature scheme v2. The APK includes native SQLite for arm64-v8a, armeabi-v7a and x86_64 and both backup exclusion resources. `build/app/outputs/flutter-apk/app-debug.apk` SHA-256 is `75754c07e59e22abd21970eb2cab61a2b29267862ac8b5215882e87a1dc5664d`. Flutter warned about future support for Gradle 9.3.1, AGP 9.1.1, Kotlin 2.4.10 and the firebase_core Kotlin plugin.
+- Synthetic Web build and Wasm dry run passed. `build/web/version.json` matches 1.28.52+1. The build reported normal icon tree shaking. No Web SQLite persistence is claimed.

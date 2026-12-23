@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.28.52+1 - 2026-12-23
+
+- Implemented [IMP-03 local storage](docs/08_DATABASE.md#imp-03) with nine strict Drift/SQLite tables, private Android storage, safe startup and transactional schema creation. Added Arabic and English opening and failure messages. Web stays synthetic.
+- Mapped IMP-02 facts without changing the domain. Preserved exact measurements, atomic local outbox operations, durable device identity, ordering and accepted boundaries. No cloud sync or permanent deletion workflow.
+- [Verification](docs/11_TESTING.md#imp-03) passed on Fedora including 35 native storage tests, Android Debug packaging and Web build. Physical Android, real offline verification and owner acceptance remain pending. M1 is open. IMP-04 has not started.
+
 ## 1.28.51+1 - 2026-12-23
 
 - Updated the [verification procedure](.agents/skills/verify-changes/SKILL.md) to preserve Wi-Fi and hotspot connectivity during testing. Recorded the separate [offline restart check](docs/11_TESTING.md#imp-02) on Debug `1.27.49+1`. This administrative update leaves the installed APK unchanged.

@@ -50,10 +50,10 @@
 
 ## Phase 04 — Technical Planning
 
-- [ ] Evaluate local database options.
+- [x] The approved Daily Constants storage uses Drift and SQLite on Android.
 - [ ] Define the data model.
 - [ ] Define data migrations.
-- [x] Record the Daily Constants nine-table design reference in `docs/08_DATABASE.md`; actual schema implementation/verification pending.
+- [x] Record the Daily Constants nine-table design reference in `docs/08_DATABASE.md`. See [local implementation and remaining checks](02_DATABASE.md).
 - [ ] Evaluate state management options.
 - [ ] Define application architecture.
 - [ ] Extend the existing code map without removing it.
@@ -83,7 +83,7 @@
 ## Phase 06 — Core Development
 
 - [x] [IMP-02 — COMPLETED](99_COMPLETED.md#imp-02-closure). Domain and logical time implemented. Owner confirmed 4/4 Android shell checks on 1.27.49+1.
-- [ ] IMP-03 — NOT STARTED — AWAITING EXPLICIT OWNER AUTHORIZATION. Verify storage precision, unique keys and atomic checkpoint persistence.
+- [ ] IMP-03 — IMPLEMENTED — AWAITING VERIFICATION / OWNER ACCEPTANCE. [Local checks passed. Phone acceptance pending.](06_TESTING.md) M1 remains open.
 - [ ] [IMP-08A](01_SETUP.md#imp-08a) — Recheck ownership and no billing on Spark, create and verify Firestore Standard, register and configure Android, verify initialization and implement authentication and security.
 - [ ] Implement local persistence.
 - [ ] Implement the Daily Constants MVP through its [pending development stages](03_CORE_FEATURES.md).

@@ -1,0 +1,64 @@
+import 'dart:io';
+
+import 'package:app/core/database/local_database.dart';
+import 'package:app/core/database/local_outbox.dart';
+import 'package:app/features/daily_constants/models/domain_validation.dart';
+import 'package:app/features/daily_constants/repositories/daily_constants_repository.dart';
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:path_provider/path_provider.dart';
+
+import '../test/features/daily_constants/repositories/fixtures.dart';
+
+void main() {
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets(
+    'Android: reopen a separate synthetic file and its pending operation',
+    (_) async {
+      // Never start the application or open its production file.
+      final support = await getApplicationSupportDirectory();
+      final folder = await Directory('${support.path}/local_store')
+          .create(recursive: true);
+      final sandbox = await folder.createTemp('acceptance-');
+      addTearDown(() => sandbox.delete(recursive: true));
+      final file = File('${sandbox.path}/synthetic.sqlite');
+      Future<LocalDatabase> open() =>
+          LocalDatabase.open(NativeDatabase.createInBackground(file));
+      final original = await open();
+      try {
+        final repository = DailyConstantsRepository(original);
+        final parent = fixture();
+        await repository.insertConstant(parent, LocalOperation('create'));
+        await repository.putRecord(
+          total(parent, maxSafeInteger),
+          LocalOperation('save'),
+        );
+        await repository.observe(TestClock(now));
+      } finally {
+        await original.close();
+      }
+      final reopened = await open();
+      addTearDown(reopened.close);
+      final repository = DailyConstantsRepository(reopened);
+      final parent = (await repository.constant(id))!;
+      expect(parent.name, 'قراءة تجريبية');
+      expect(
+        (await repository.record(
+          parent.criteriaVersions.single,
+          date,
+        ))!.numericValue,
+        maxSafeInteger,
+      );
+      expect(
+        (await repository.observe(TestClock(midnight - 1))).hasContradiction,
+        isTrue,
+      );
+      final pending = await reopened.select(reopened.syncOutbox).get();
+      expect(pending.map((op) => op.status), everyElement('Pending'));
+      expect(pending, hasLength(3));
+      expect(pending.map((op) => op.operationId), contains('save'));
+    },
+  );
+}
