@@ -35,5 +35,5 @@ Authorized as AIM-01-B after [M3 closure](99_COMPLETED.md#m3-closure). These tas
 - [x] IMP08A-D01 explicitly authorized enabling only Firestore API before enumeration. The completed Firestore inventory contained no database; no permission error was interpreted as an empty result.
 - [x] Created and re-enumerated the single `(default)` Firestore Native Standard database in `europe-west1`, with `freeTier=true` and PITR disabled. Billing remained disabled and unlinked. An unauthenticated read returned 403, which is not a substitute for security rules testing.
 - [ ] A local Firestore emulator download was interrupted before completion; no Rules tests ran and no provisional rules were published.
-- [ ] Register `com.saoudi.thawabiti`, configure and connect the Android Firebase client and verify successful initialization.
+- [ ] Configure and connect the Android Firebase client and verify successful initialization without connecting the integration flavor or Web to production. `com.saoudi.thawabiti` was registered once and the physical debug signing certificate SHA-1 was added and re-enumerated; no client configuration has been committed.
 - [ ] Implement the approved authentication and security foundation, including Google Sign-In and owner-only access. Keep production Firebase off Web.
