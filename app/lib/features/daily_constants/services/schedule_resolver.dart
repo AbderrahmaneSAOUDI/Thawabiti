@@ -48,9 +48,10 @@ final class ScheduledDay {
 }
 
 final class ScheduledWeek {
-  ScheduledWeek._(this.days, this.isClosed);
+  ScheduledWeek._(this.days, this.isClosed, this.isFuture);
   final List<ScheduledDay> days;
   final bool isClosed;
+  final bool isFuture;
   String get saturday => days.first.date;
   String get constantId => days.first.constantId;
   Iterable<ScheduledDay> get quotaDays =>
@@ -159,6 +160,8 @@ final class ScheduleResolver {
           resolveDay(LogicalCalendar.addDays(first, i)),
       ]),
       LogicalCalendar.isWeekClosed(date, time.checkpoint.acceptedThrough),
+      time.trustedNow != null &&
+          LogicalCalendar.weekStart(date) > time.trustedNow!,
     );
   }
 

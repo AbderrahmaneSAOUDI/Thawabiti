@@ -97,6 +97,33 @@ extension RecordingPersistence on DailyConstantsRepository {
               request.value is bool &&
               request.unit == null) {
             value = makeRecord(booleanValue: request.value as bool);
+          } else if (type == MeasurementType.duration &&
+              (request.unit == 'ms' ||
+                  request.unit == 'min' ||
+                  request.unit == 'h')) {
+            try {
+              final input = durationMilliseconds(request.value, request.unit);
+              final total = request.action == RecordingAction.adjustValue
+                  ? (old?.numericValue ?? 0) + input
+                  : input;
+              value = makeRecord(numericValue: measurementInteger(total));
+            } on ArgumentError {
+              throw ChangeFailure.invalidInput;
+            }
+          } else if (type == MeasurementType.quantity && request.unit != null) {
+            try {
+              final input = quantityStorageInteger(
+                request.value,
+                request.unit,
+                criteria.measurement.unit!,
+              );
+              final total = request.action == RecordingAction.adjustValue
+                  ? (old?.numericValue ?? 0) + input
+                  : input;
+              value = makeRecord(numericValue: measurementInteger(total));
+            } on ArgumentError {
+              throw ChangeFailure.invalidInput;
+            }
           } else if ([
                 MeasurementType.count,
                 MeasurementType.duration,
@@ -258,7 +285,16 @@ extension RecordingPersistence on DailyConstantsRepository {
     () => _db.transaction(() async {
       final parent = await constant(id);
       if (parent == null) throw ChangeFailure.missingConstant;
-      final time = await observe(clock);
+      final instant = clock.nowUtcMs();
+      final observation = TimeGuard.check(
+        instant,
+        previous: await checkpoint(),
+      );
+      if (!observation.hasContradiction &&
+          LogicalCalendar.weekStart(date) > instant) {
+        return null;
+      }
+      final time = await observe(_ReferenceClock(instant));
       final week = ScheduleResolver(
         parent,
         await transitions(id),
@@ -280,4 +316,11 @@ extension RecordingPersistence on DailyConstantsRepository {
       );
     }),
   );
+}
+
+final class _ReferenceClock implements Clock {
+  const _ReferenceClock(this.instant);
+  final int instant;
+  @override
+  int nowUtcMs() => instant;
 }

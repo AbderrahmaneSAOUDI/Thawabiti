@@ -7,6 +7,10 @@ import 'dart:io';
 
 import 'package:app/core/database/local_database.dart';
 import 'package:app/core/database/local_outbox.dart';
+import 'package:app/core/time/logical_calendar.dart';
+import 'package:app/core/time/mod_recurrence.dart';
+import 'package:app/features/daily_constants/models/mod_measurement.dart';
+import 'package:app/features/daily_constants/models/mod_constant_change.dart';
 import 'package:app/features/daily_constants/models/domain_validation.dart';
 import 'package:app/features/daily_constants/models/mod_daily_record.dart';
 import 'package:app/features/daily_constants/models/recording_request.dart';
@@ -39,6 +43,54 @@ void main() {
     final clock = TestClock(now);
     var service = DailyConstantsService(repository, clock);
     await repository.insertConstant(fixture(), LocalOperation('parent'));
+    await repository.insertConstant(
+      fixture(
+        key: otherId,
+        measure: Measurement.duration(NumericComparison.atLeast, 1),
+        recurrence: Recurrence.weeklyQuota(1),
+      ),
+      LocalOperation('duration-parent'),
+    );
+    const quantityId = '00000000-0000-4000-8000-000000000003';
+    await repository.insertConstant(
+      fixture(
+        key: quantityId,
+        measure: Measurement.quantity(NumericComparison.atLeast, 1, unit: 'mL'),
+      ),
+      LocalOperation('quantity-parent'),
+    );
+    const quantity = RecordingRequest(
+      operationId: 'quantity',
+      constantId: quantityId,
+      date: date,
+      action: RecordingAction.adjustValue,
+      value: '0.5',
+      unit: 'L',
+    );
+    await service.record(quantity);
+    await service.record(quantity);
+    await expectLater(
+      service.setDailyValue(
+        operationId: 'invalid-quantity',
+        id: quantityId,
+        date: date,
+        value: '0.0001',
+        unit: 'L',
+      ),
+      throwsA(ChangeFailure.invalidInput),
+    );
+    await service.setDailyValue(
+      operationId: 'duration',
+      id: otherId,
+      date: date,
+      value: '1.5',
+      unit: 'h',
+    );
+    expect(
+      await service.evaluateWeek(otherId, LogicalCalendar.addDays(date, 7)),
+      isNull,
+    );
+
     const request = RecordingRequest(
       operationId: 'entry',
       constantId: id,
@@ -54,6 +106,29 @@ void main() {
     repository = DailyConstantsRepository(database);
     service = DailyConstantsService(repository, clock);
     await service.record(request);
+    final quantityParent = (await repository.constant(quantityId))!;
+    expect(
+      (await repository.record(
+        quantityParent.criteriaVersions.single,
+        date,
+      ))!.numericValue,
+      500,
+    );
+    await service.record(quantity);
+    expect(
+      (await database.select(database.syncOutbox).get()).where(
+        (row) => row.operationId == 'quantity',
+      ),
+      hasLength(1),
+    );
+    final durationParent = (await repository.constant(otherId))!;
+    expect(
+      (await repository.record(
+        durationParent.criteriaVersions.single,
+        date,
+      ))!.numericValue,
+      5400000,
+    );
     final parent = (await repository.constant(id))!;
     expect(
       (await repository.record(

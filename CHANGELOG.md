@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.28.63+1 — IMP06-R01 verification in progress
+
+- Hardened future-week evaluation and added owner-authorized exact `mL`/`L`, `m`/`km`, and duration conversion while preserving original storage units. Local tests and isolated Android integration passed; an in-place update preserved installation identity and local data. Cold launch and visual verification remain pending.
+
 ## 1.28.62+1 — IMP-06 verification in progress
 
 - Added daily recording, derived Strict evaluation and weekly quotas on the existing nine-table schema, with atomic local outbox operations and durable retries. See [architecture](docs/09_ARCHITECTURE.md#imp-06--implementation-and-verification-in-progress) and [acceptance limits](TODO/IMP06_ACCEPTANCE_MATRIX.md).

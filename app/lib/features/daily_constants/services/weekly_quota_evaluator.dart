@@ -31,6 +31,7 @@ final class WeeklyQuotaEvaluator {
     Map<String, DailyRecord> records = const {},
     Map<String, DailyExcuse> excuses = const {},
   }) {
+    if (week.isFuture) return null;
     final version = week.quotaVersion;
     if (version == null) return null;
     final quota = version.recurrence.weeklyQuota!;

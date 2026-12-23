@@ -357,7 +357,7 @@ void main() {
           id: otherId,
           date: date,
           value: 2,
-          unit: 'L',
+          unit: 'm',
         ),
         throwsA(ChangeFailure.invalidInput),
       );
@@ -484,6 +484,145 @@ void main() {
         throwsA(ChangeFailure.invalidInput),
       );
       expect((await db.select(db.dailyRecords).get()).single.actualValue, 4);
+    },
+  );
+  test(
+    'future quota evaluation does not advance checkpoint or enqueue operations',
+    () async {
+      await repo.insertConstant(
+        fixture(
+          key: otherId,
+          measure: const Measurement.boolean(),
+          recurrence: Recurrence.weeklyQuota(2),
+        ),
+        LocalOperation('future-parent'),
+      );
+      final before = await db.select(db.syncOutbox).get();
+      final result = await service.evaluateWeek(
+        otherId,
+        LogicalCalendar.addDays(date, 7),
+      );
+      expect(result, isNull);
+      expect(await repo.checkpoint(), isNull);
+      expect(await db.select(db.syncOutbox).get(), hasLength(before.length));
+      expect(await db.select(db.dailyRecords).get(), isEmpty);
+    },
+  );
+  test('duration conversion and retry preserve exact milliseconds', () async {
+    await repo.insertConstant(
+      fixture(
+        key: otherId,
+        measure: Measurement.duration(NumericComparison.atLeast, 1),
+      ),
+      LocalOperation('duration-conversion-parent'),
+    );
+    await service.setDailyValue(
+      operationId: 'hours',
+      id: otherId,
+      date: date,
+      value: '1.5',
+      unit: 'h',
+    );
+    await service.adjustDailyValue(
+      operationId: 'subtract',
+      id: otherId,
+      date: date,
+      delta: '-30',
+      unit: 'min',
+    );
+    await service.adjustDailyValue(
+      operationId: 'subtract',
+      id: otherId,
+      date: date,
+      delta: '-30',
+      unit: 'min',
+    );
+    final original = (await repo.constant(otherId))!.criteriaVersions.single;
+    expect((await repo.record(original, date))!.numericValue, 3600000);
+    await expectLater(
+      service.setDailyValue(
+        operationId: 'fraction-ms',
+        id: otherId,
+        date: date,
+        value: '0.1',
+        unit: 'ms',
+      ),
+      throwsA(ChangeFailure.invalidInput),
+    );
+    await expectLater(
+      service.setDailyValue(
+        operationId: 'bad-unit',
+        id: otherId,
+        date: date,
+        value: 1,
+        unit: 'day',
+      ),
+      throwsA(ChangeFailure.invalidInput),
+    );
+  });
+  test(
+    'quantity conversion persists, retries, subtracts and preserves identity',
+    () async {
+      await repo.insertConstant(
+        fixture(
+          key: otherId,
+          measure: Measurement.quantity(
+            NumericComparison.atLeast,
+            1,
+            unit: 'mL',
+          ),
+        ),
+        LocalOperation('quantity-conversion-parent'),
+      );
+      await service.setDailyValue(
+        operationId: 'liters',
+        id: otherId,
+        date: date,
+        value: '1.25',
+        unit: 'L',
+      );
+      final first = (await db.select(db.dailyRecords).get()).single;
+      await service.adjustDailyValue(
+        operationId: 'sub-liters',
+        id: otherId,
+        date: date,
+        delta: '-0.25',
+        unit: 'L',
+      );
+      await service.adjustDailyValue(
+        operationId: 'sub-liters',
+        id: otherId,
+        date: date,
+        delta: '-0.25',
+        unit: 'L',
+      );
+      final record = (await db.select(db.dailyRecords).get()).single;
+      expect(record.actualValue, 1000);
+      expect(record.recordedAt, first.recordedAt);
+      expect(
+        (await service.evaluateDay(otherId, date)).status,
+        ObligationStatus.completed,
+      );
+      await expectLater(
+        service.setDailyValue(
+          operationId: 'inexact',
+          id: otherId,
+          date: date,
+          value: '0.0001',
+          unit: 'L',
+        ),
+        throwsA(ChangeFailure.invalidInput),
+      );
+      await expectLater(
+        service.setDailyValue(
+          operationId: 'incompatible',
+          id: otherId,
+          date: date,
+          value: 1,
+          unit: 'm',
+        ),
+        throwsA(ChangeFailure.invalidInput),
+      );
     },
   );
 }

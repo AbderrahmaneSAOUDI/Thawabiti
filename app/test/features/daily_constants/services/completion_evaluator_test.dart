@@ -359,4 +359,28 @@ void main() {
       ObligationStatus.missed,
     );
   });
+  test('future week has no actual quota result at the boundary', () {
+    final next = LogicalCalendar.addDays(date, 7);
+    final boundary = LogicalCalendar.weekStart(next);
+    final before = resolver(
+      const Measurement.boolean(),
+      boundary - 1,
+      recurrence: Recurrence.weeklyQuota(1),
+    );
+    expect(before.resolveWeek(next).isFuture, isTrue);
+    expect(
+      const WeeklyQuotaEvaluator().evaluate(before.resolveWeek(next)),
+      isNull,
+    );
+    final at = resolver(
+      const Measurement.boolean(),
+      boundary,
+      recurrence: Recurrence.weeklyQuota(1),
+    );
+    expect(at.resolveWeek(next).isFuture, isFalse);
+    expect(
+      const WeeklyQuotaEvaluator().evaluate(at.resolveWeek(next))!.status,
+      ObligationStatus.pending,
+    );
+  });
 }

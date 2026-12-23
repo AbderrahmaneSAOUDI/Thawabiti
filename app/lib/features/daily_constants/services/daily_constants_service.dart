@@ -36,7 +36,7 @@ final class DailyConstantsService {
     required String operationId,
     required String id,
     required String date,
-    required num delta,
+    required Object delta,
     String? unit,
     bool confirmAfterActivation = false,
   }) => record(
