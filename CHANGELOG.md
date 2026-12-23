@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.28.57+1 - 2026-12-23
+
+- Closed [IMP-04](TODO/99_COMPLETED.md#imp04-closure) after owner acceptance of the implementation and IMP04-R01. Verified both Android updates on Redmi with unchanged local data.
+- Applied the supplied Thawabiti icons to Android and the Web preview. M2 remains open.
+
 ## 1.28.56+1 - 2026-12-23
 
 - Fixed [IMP04-R01](docs/11_TESTING.md#imp04-r01). Confirming cancellation later on the same logical day succeeds while the previewed criteria version remains unchanged and future. Receipt and schema 1 stay compatible.
