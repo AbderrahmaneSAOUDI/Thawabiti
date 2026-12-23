@@ -29,10 +29,11 @@ The owner selected Android ID `com.saoudi.thawabiti` and Firebase project ID `th
 
 Authorized as AIM-01-B after [M3 closure](99_COMPLETED.md#m3-closure). These tasks do not block IMP-01.
 
-- [ ] Reverify ownership of `thawabiti-personal`, Spark and no linked billing. Stop if payment is required.
-- [ ] Complete the read-only preflight: the active account is Owner, billing is disabled and unlinked, and no Firebase apps are listed. Firestore enumeration returned 403 API disabled; database absence and edition are unverified. Confirm the selected permanent database location is available before creation and confirm the actual owner UID before production access. See the IMP-08A preflight in [sync policy](../docs/10_SYNC_AND_BACKUP.md).
-- [ ] The owner delegated the free location choice; `europe-west1` (Belgium) is the selected regional candidate, subject to confirming that no existing database or project location constraint prevents it. No location has been provisioned.
-- [ ] Firestore API is disabled according to Service Usage; Cloud Asset Inventory database enumeration returned 403 PERMISSION_DENIED. The requirement to enumerate databases before cloud changes prevents enabling the API without a specific owner exception. A local Firestore emulator download was interrupted before completion; no Rules tests ran and no provisional rules were published.
-- [ ] Create the single free Firestore database and verify Standard edition before Android registration.
+- [x] Reverified the active account's Owner role and no linked or enabled billing before and after database creation; Spark label was not read directly. No payment requested.
+- [x] Completed the ownership, billing, app inventory and database inventory preflight after the IMP08A-D01 exception; the initial 403 API-disabled result was superseded by a successful complete inventory. See the [sync policy record](../docs/10_SYNC_AND_BACKUP.md).
+- [x] The owner delegated the location choice; `europe-west1` (Belgium) was selected and verified for the newly created free database.
+- [x] IMP08A-D01 explicitly authorized enabling only Firestore API before enumeration. The completed Firestore inventory contained no database; no permission error was interpreted as an empty result.
+- [x] Created and re-enumerated the single `(default)` Firestore Native Standard database in `europe-west1`, with `freeTier=true` and PITR disabled. Billing remained disabled and unlinked. An unauthenticated read returned 403, which is not a substitute for security rules testing.
+- [ ] A local Firestore emulator download was interrupted before completion; no Rules tests ran and no provisional rules were published.
 - [ ] Register `com.saoudi.thawabiti`, configure and connect the Android Firebase client and verify successful initialization.
 - [ ] Implement the approved authentication and security foundation, including Google Sign-In and owner-only access. Keep production Firebase off Web.

@@ -57,3 +57,7 @@
 في 2026-12-23 أظهر Firebase CLI المشروع `thawabiti-personal` بحالة ACTIVE، وقائمة تطبيقات Firebase فارغة. أكد استعلام IAM دور Owner للحساب النشط، وأعاد Cloud Billing `billingEnabled=false` دون حساب مرتبط؛ لم تُقرأ تسمية خطة Spark مباشرة. أعاد تعداد قواعد Firestore خطأ 403 لأن واجهة Firestore API معطلة؛ لا يثبت ذلك عدم وجود قاعدة أو إصدارها. لم تُفعّل الواجهة ولم تُنشأ قاعدة أو يُسجّل تطبيق أو تُنشر قواعد. يبقى فحص القواعد والموقع الدائم وهوية UID المعتمدة قبل التمكين الإنتاجي معلقًا.
 
 راجع الفحص [خطط Firebase الرسمية](https://firebase.google.com/docs/projects/billing/firebase-pricing-plans) و[حصص Firestore](https://firebase.google.com/docs/firestore/quotas): Spark لا يحتاج معلومات دفع، والحصة المجانية لقاعدة واحدة لكل مشروع. لا يغني ذلك عن التحقق من الحالة الفعلية قبل أي إعداد دائم.
+
+## IMP08A-D01 — تفعيل الواجهة والقاعدة المجانية
+
+في 2026-12-23 أذن المالك استثناءً بتفعيل `firestore.googleapis.com` فقط قبل استكمال الجرد، دون استثناء مالي. أظهر استعلام الفوترة قبل التفعيل والإنشاء وبعدهما `billingEnabled=false` دون حساب مرتبط. بعد تفعيل الواجهة نجح جرد Firestore كاملًا بصفحة واحدة خالية. أنشئت القاعدة الوحيدة `(default)` في `europe-west1`، وأكد جرد لاحق وجودها وحدها مع `FIRESTORE_NATIVE` و`STANDARD` و`freeTier=true` وPITR معطل. أعادت قراءة غير مصادق عليها HTTP 403؛ لا يثبت ذلك كفاية قواعد الأمان. لم تُسجّل تطبيقات Android أو تُنشر قواعد، ولا يزال اختبار Emulator وربط UID وإعداد Android معلقًا.
