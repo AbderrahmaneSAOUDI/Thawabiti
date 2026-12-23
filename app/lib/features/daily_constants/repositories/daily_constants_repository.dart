@@ -14,9 +14,15 @@ import '../models/mod_daily_constant.dart';
 import '../models/mod_daily_excuse.dart';
 import '../models/mod_daily_record.dart';
 import '../models/mod_lifecycle_transition.dart';
+import '../models/mod_measurement.dart';
+import '../models/domain_validation.dart';
+import '../models/recording_request.dart';
+import '../services/completion_evaluator.dart';
+import '../services/weekly_quota_evaluator.dart';
 import '../services/schedule_resolver.dart';
 import 'fact_mapping.dart';
 part 'constant_writes.dart';
+part 'recording_writes.dart';
 
 /// The application owns one database. All mutations pass through its
 /// serialized transactions. No SQL, rows or raw exceptions reach the UI.

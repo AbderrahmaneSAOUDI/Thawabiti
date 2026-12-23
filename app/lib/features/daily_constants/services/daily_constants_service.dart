@@ -2,12 +2,98 @@ import 'package:app/core/time/clock.dart';
 
 import '../models/mod_constant_change.dart';
 import '../models/mod_daily_constant.dart';
+import '../models/recording_request.dart';
+import 'completion_evaluator.dart';
+import 'weekly_quota_evaluator.dart';
 import '../repositories/daily_constants_repository.dart';
 
 final class DailyConstantsService {
   const DailyConstantsService(this._repository, this._clock);
   final DailyConstantsRepository _repository;
   final Clock _clock;
+
+  Future<void> record(RecordingRequest request) =>
+      _repository.applyRecording(request, _clock);
+  Future<void> setDailyValue({
+    required String operationId,
+    required String id,
+    required String date,
+    required Object value,
+    String? unit,
+    bool confirmAfterActivation = false,
+  }) => record(
+    RecordingRequest(
+      operationId: operationId,
+      constantId: id,
+      date: date,
+      action: RecordingAction.setValue,
+      value: value,
+      unit: unit,
+      confirmAfterActivation: confirmAfterActivation,
+    ),
+  );
+  Future<void> adjustDailyValue({
+    required String operationId,
+    required String id,
+    required String date,
+    required num delta,
+    String? unit,
+    bool confirmAfterActivation = false,
+  }) => record(
+    RecordingRequest(
+      operationId: operationId,
+      constantId: id,
+      date: date,
+      action: RecordingAction.adjustValue,
+      value: delta,
+      unit: unit,
+      confirmAfterActivation: confirmAfterActivation,
+    ),
+  );
+  Future<void> setAbstinenceViolation({
+    required String operationId,
+    required String id,
+    required String date,
+    required bool violation,
+  }) => record(
+    RecordingRequest(
+      operationId: operationId,
+      constantId: id,
+      date: date,
+      action: RecordingAction.setViolation,
+      value: violation,
+    ),
+  );
+  Future<void> confirmAbstinence({
+    required String operationId,
+    required String id,
+    required String date,
+  }) => record(
+    RecordingRequest(
+      operationId: operationId,
+      constantId: id,
+      date: date,
+      action: RecordingAction.confirmAbstinence,
+    ),
+  );
+  Future<void> saveExcuse({
+    required String operationId,
+    required String id,
+    required String date,
+    String? reason,
+  }) => record(
+    RecordingRequest(
+      operationId: operationId,
+      constantId: id,
+      date: date,
+      action: RecordingAction.saveExcuse,
+      reason: reason,
+    ),
+  );
+  Future<DailyEvaluation> evaluateDay(String id, String date) =>
+      _repository.evaluateDay(id, date, _clock);
+  Future<WeeklyQuotaEvaluation?> evaluateWeek(String id, String date) =>
+      _repository.evaluateWeek(id, date, _clock);
 
   Future<DailyConstant?> constant(String id) => _repository.constant(id);
   Future<List<DailyConstant>> constants() => _repository.constants();

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.28.62+1 — IMP-06 verification in progress
+
+- Added daily recording, derived Strict evaluation and weekly quotas on the existing nine-table schema, with atomic local outbox operations and durable retries. See [architecture](docs/09_ARCHITECTURE.md#imp-06--implementation-and-verification-in-progress) and [acceptance limits](TODO/IMP06_ACCEPTANCE_MATRIX.md).
+- Automated tests and final Android prod/Web builds passed; physical Android verification and owner acceptance remain pending. IMP03-D01 remains deferred to IMP-10, M2 remains open and IMP-07 has not started.
+
 
 ## Owner acceptance — 2026-12-23
 

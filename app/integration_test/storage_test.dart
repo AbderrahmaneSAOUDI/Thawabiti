@@ -8,6 +8,9 @@ import 'dart:io';
 import 'package:app/core/database/local_database.dart';
 import 'package:app/core/database/local_outbox.dart';
 import 'package:app/features/daily_constants/models/domain_validation.dart';
+import 'package:app/features/daily_constants/models/mod_daily_record.dart';
+import 'package:app/features/daily_constants/models/recording_request.dart';
+import 'package:app/features/daily_constants/services/daily_constants_service.dart';
 import 'package:app/features/daily_constants/repositories/daily_constants_repository.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -21,6 +24,55 @@ import '../test/features/daily_constants/services/schedule_reopen_scenario.dart'
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('Android: IMP-06 synthetic recording survives reopen and retry', (
+    _,
+  ) async {
+    final support = await getApplicationSupportDirectory();
+    final sandbox = await support.createTemp('recording-acceptance-');
+    addTearDown(() => sandbox.delete(recursive: true));
+    final file = File('${sandbox.path}/synthetic.sqlite');
+    Future<LocalDatabase> open() =>
+        LocalDatabase.open(NativeDatabase.createInBackground(file));
+    var database = await open();
+    var repository = DailyConstantsRepository(database);
+    final clock = TestClock(now);
+    var service = DailyConstantsService(repository, clock);
+    await repository.insertConstant(fixture(), LocalOperation('parent'));
+    const request = RecordingRequest(
+      operationId: 'entry',
+      constantId: id,
+      date: date,
+      action: RecordingAction.adjustValue,
+      value: 2,
+      unit: 'صفحة',
+    );
+    await service.record(request);
+    await database.close();
+    database = await open();
+    addTearDown(database.close);
+    repository = DailyConstantsRepository(database);
+    service = DailyConstantsService(repository, clock);
+    await service.record(request);
+    final parent = (await repository.constant(id))!;
+    expect(
+      (await repository.record(
+        parent.criteriaVersions.single,
+        date,
+      ))!.numericValue,
+      2,
+    );
+    expect(
+      (await service.evaluateDay(id, date)).status,
+      ObligationStatus.completed,
+    );
+    expect(
+      (await database.select(database.syncOutbox).get()).where(
+        (row) => row.operationId == 'entry',
+      ),
+      hasLength(1),
+    );
+  });
 
   testWidgets('Android: IMP-05 synthetic schedule and eligibility reopen', (
     _,
