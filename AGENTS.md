@@ -204,7 +204,7 @@ full archives, and unrelated documents during routine work.
 - Never delete existing Git history.
 - Never perform destructive Git operations without approval.
 - After each user prompt, every agent must follow the [Git workflow rule](.agents/rules/git-workflow.md), unless the user instructs otherwise.
-- COMMIT-NUMBERING-01: after transition commit `62afcf69860f16a20ef2dc17d920552f2405a424`, use `C<SEQUENCE> | vMAJOR.MINOR.PATCH: short description`; derive the sequence from complete linear Git history and the version from that commit’s manifest without `+BUILD`. Preserve all legacy history unchanged; repeated app versions are valid. Do not use a manually maintained counter.
+- Use `vMAJOR.MINOR.PATCH: short description` without a separate commit counter. Increment the manifest PATCH once for every commit, including checkpoints. The subject must match that commit’s manifest without `+BUILD`. The rule applies after `62afcf69860f16a20ef2dc17d920552f2405a424`; earlier history is preserved.
 - Follow the [version checks](.agents/rules/git-workflow.md#commit-message-format) before committing, after committing and after pushing. Rewriting published history requires an explicit owner request.
 - Maintain CHANGELOG.md for significant project changes.
 
@@ -217,10 +217,10 @@ full archives, and unrelated documents during routine work.
 
 ## 13. AIM-01 — Accelerated Implementation Mode
 
-The owner approved AIM-01 on 2026-12-23. Named stages may be authorized in one batch; preserve their dependencies and run the required verification before advancing. Correct in-scope failures autonomously, retain essential evidence, and update existing documentation without duplicate reports. Group device checks where no mandatory dependency is deferred. Distinguish implemented, verified, pending owner acceptance, owner accepted, and blocked. Use one prompt-version increment per request. Stop only affected work for unresolved requirements, data risk, billing, unsafe Git, failed mandatory gates, or required owner intervention.
+The owner approved AIM-01 on 2026-12-23. Named stages may be authorized in one batch; preserve their dependencies and run the required verification before advancing. Correct in-scope failures autonomously, retain essential evidence, and update existing documentation without duplicate reports. Group device checks where no mandatory dependency is deferred. Distinguish implemented, verified, pending owner acceptance, owner accepted, and blocked. Increment the manifest version for each commit. Stop only affected work for unresolved requirements, data risk, billing, unsafe Git, failed mandatory gates, or required owner intervention.
 
 AIM-01-A authorizes IMP-07 then IMP-08. AIM-01-B (IMP-08A–08C) and AIM-01-C (IMP-09–10) are planned only.
 
 ## 14. AIM-02 — Incremental checkpoints
 
-The owner approved AIM-02 on 2026-12-23. Commit and push each stable, tested, logically scoped unit without waiting for the batch to finish. Checkpoints do not imply owner acceptance. Derive each commit sequence from Git and its version from that commit's manifest; a request uses one stable version-helper ID and does not increment PATCH for intermediate commits. Preserve unrelated work and publish no unstable code, secrets or personal data. Resume from the last published checkpoint.
+The owner approved AIM-02 on 2026-12-23. Commit and push each stable, tested, logically scoped unit without waiting for the batch to finish. Checkpoints do not imply owner acceptance. Derive each subject from its manifest and increment PATCH for every commit, including intermediate commits; use a distinct stable version-helper ID for each commit and reuse it only for retries. Preserve unrelated work and publish no unstable code, secrets or personal data. Resume from the last published checkpoint.

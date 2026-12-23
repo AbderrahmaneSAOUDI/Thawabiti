@@ -8,15 +8,11 @@ description: Load when calculating a Thawabiti version, finishing a request, or 
 `app/pubspec.yaml` owns the version. Keep one top-level line in the form
 `version: MAJOR.MINOR.PATCH+BUILD`. Preserve MAJOR. MINOR is the difference in
 calendar dates between today in Europe/Berlin and the first commit on 2026-11-25.
-Add exactly one to PATCH at the end of each completed Thawabiti user request,
+Add exactly one to PATCH for every commit,
 carrying it across days. For example, the next day's first completion takes
 `1.0.2+1` to `1.1.3+1`. Manage Android BUILD separately for distribution.
 
-App Version, Android BUILD and document revision remain independent. COMMIT-NUMBERING-01 adds a Git-derived commit sequence after transition `62afcf69860f16a20ef2dc17d920552f2405a424`. New subjects are `C<SEQUENCE> | vMAJOR.MINOR.PATCH: short description`, with at least four digits; get the sequence from `python3 scripts/check_commit_version.py --next`. The manifest supplies the app version, excluding `+BUILD` in the subject. Repeated app versions are valid. Preserve the previous unnumbered subjects and pre-manifest history. Never maintain a separate counter file. See the [Git workflow](git-workflow.md#commit-message-format).
-
-AIM-02 intermediate checkpoints retain the current manifest version. They do
-not complete the request or trigger an additional PATCH increment; the final
-completion uses the same stable request ID across retries.
+App Version, Android BUILD and document revision remain independent. Every commit, including an AIM-02 checkpoint, increments PATCH once. Use `vMAJOR.MINOR.PATCH: short description` from the committed manifest, excluding `+BUILD`; do not add a separate commit counter. Use a distinct stable version-helper ID for each commit and reuse it only for retries. See the [Git workflow](git-workflow.md#commit-message-format).
 
 From the repository root, use the [version helper](../../scripts/prompt_version.py)
 with Python 3.9+ and Europe/Berlin timezone data (system zoneinfo or Python

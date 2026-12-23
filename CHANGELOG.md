@@ -2,7 +2,11 @@
 
 - 2026-12-23: اعتمد المالك AIM-01 ودفعة التنفيذ المحلية IMP-07 ثم IMP-08؛ الدفعات اللاحقة غير مفوضة.
 - 2026-12-23: اعتمد المالك IMP07-D01 الخيار A لمعالجة التصحيح عند تناقض الساعة؛ تفاصيل القرار في سجل المهام المكتملة.
-- 2026-12-23: اعتمد المالك AIM-02 لنشر نقاط حفظ مرحلية مختبرة دون زيادة PATCH لكل نقطة أو اعتبارها قبولًا.
+- 2026-12-23: اعتمد المالك AIM-02 لنشر نقاط حفظ مرحلية مختبرة مع زيادة PATCH لكل نقطة وفق قرار المالك اللاحق أو اعتبارها قبولًا.
+
+## 1.28.73+1 - 2026-12-23
+
+- Owner corrected commit naming: removed the separate C-number, renumbered the nine commits after `62afcf6` as `1.28.64` through `1.28.72`, and required one PATCH increment per future commit. The earlier history remains unchanged. Android acceptance remains at `1.28.63+1`.
 
 ## 1.28.64+1 - 2026-12-23
 

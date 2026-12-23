@@ -40,15 +40,16 @@ def commits(revision):
     return tip, history
 
 
-def check_subject(subject, manifest, sequence=None):
+def check_subject(subject, manifest):
     _, _, version = parse_version(manifest)
-    prefix = (f'C{sequence:04d} | ' if sequence is not None else '') + f"v{version.split('+')[0]}: "
+    prefix = f"v{version.split('+')[0]}: "
     if not subject.startswith(prefix) or not subject[len(prefix):].strip():
         raise ValueError(f'Expected {prefix}short description, got {subject!r}')
 
 
 def audit(revision, history):
     tip, sequence = commits(revision)
+    previous = None
     for i, commit in enumerate(sequence, 1):
         present = bool(git('ls-tree', commit, '--', MANIFEST).strip())
         if i <= PRE_MANIFEST:
@@ -57,15 +58,19 @@ def audit(revision, history):
             continue
         if not present:
             raise ValueError(f'{commit}: application manifest missing')
+        _, _, version = parse_version(git('cat-file', 'blob', f'{commit}:{MANIFEST}'))
+        current = tuple(map(int, version.split('+')[0].split('.')))
+        if i > TRANSITION_POSITION and previous is not None and (current[0] != previous[0] or current[2] != previous[2] + 1):
+            raise ValueError(f'{commit}: PATCH must increase by one from the preceding commit')
+        previous = current
         if history or i == len(sequence):
             subject = git('show', '-s', '--format=%s', commit).decode().strip()
             try:
-                check_subject(subject, git('cat-file', 'blob', f'{commit}:{MANIFEST}'), i if i > TRANSITION_POSITION else None)
+                check_subject(subject, git('cat-file', 'blob', f'{commit}:{MANIFEST}'))
             except ValueError as error:
                 raise ValueError(f'{commit}: {error}') from error
     if history:
-        n = len(sequence)
-        print(f'Total Commits: {n}\nPre-Manifest Commits: {min(n, PRE_MANIFEST)}\nLegacy Versioned Commits: {max(0, min(n, TRANSITION_POSITION)-PRE_MANIFEST)}\nNew Numbered Commits: {max(0, n-TRANSITION_POSITION)}\nInvalid Commits: 0\nLatest Commit Number: ' + (f'C{n:04d}' if n > TRANSITION_POSITION else 'none') + f'\nNext Expected Commit Number: C{n+1:04d}\nTransition Anchor Verification: OK')
+        print(f'Total Commits: {len(sequence)}\nInvalid Commits: 0\nTransition Anchor Verification: OK')
     else:
         print(f'{tip}: verified')
 
@@ -88,9 +93,18 @@ def main():
             with contextlib.redirect_stdout(io.StringIO()):
                 audit('HEAD', True)
             if args.next:
-                print(f'C{len(history)+1:04d}')
+                _, _, version = parse_version(git('show', f'HEAD:{MANIFEST}'))
+                major, minor, patch = map(int, version.split('+')[0].split('.'))
+                print(f'{major}.{minor}.{patch + 1}')
             else:
-                check_subject(args.staged, git('cat-file', 'blob', f':{MANIFEST}'), len(history)+1)
+                manifest = git('cat-file', 'blob', f':{MANIFEST}')
+                check_subject(args.staged, manifest)
+                _, _, current = parse_version(manifest)
+                _, _, previous = parse_version(git('show', f'HEAD:{MANIFEST}'))
+                c = tuple(map(int, current.split('+')[0].split('.')))
+                p = tuple(map(int, previous.split('+')[0].split('.')))
+                if c[0] != p[0] or c[2] != p[2] + 1:
+                    raise ValueError('Staged PATCH must increase by one from HEAD')
         else:
             audit(args.revision or 'HEAD', args.history)
     except (ValueError, OSError, subprocess.CalledProcessError) as error:

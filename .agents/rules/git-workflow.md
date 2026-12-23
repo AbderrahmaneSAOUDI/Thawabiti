@@ -13,23 +13,20 @@ particular prompt take precedence, including a request not to commit or push.
 Use the [scoped commit procedure](../skills/scoped-commit/SKILL.md). Preserve
 unrelated staged and unstaged changes, and do not include them in the commit.
 Before the final commit, advance `app/pubspec.yaml` using the
-[versioning rule](versioning.md) and `scripts/prompt_version.py`, with one
-stable request ID retained across retries. Include the manifest in the scoped
+[versioning rule](versioning.md) and `scripts/prompt_version.py`, with one stable commit-specific ID retained across retries. Include the manifest in the scoped
 commit. Follow the existing MAJOR, MINOR, PATCH, and BUILD semantics; do not
 invent IDs for earlier prompts or activate Stop before its prerequisites.
 Do not create an empty commit when the prompt produces no repository changes.
 
 Under AIM-02, publish stable, tested scoped checkpoints during an authorized
-request. Intermediate commits retain the current manifest version; use the
-same request ID and complete the version helper once when the request is
-complete. Check each commit and push individually. A checkpoint is not owner
+request. Increment the manifest version for every checkpoint using a distinct stable ID per commit; reuse each ID only for retries. Check each commit and push individually. A checkpoint is not owner
 acceptance or completion of a stage.
 
 ## Commit message format
 
-COMMIT-NUMBERING-01 starts after the fixed transition commit `62afcf69860f16a20ef2dc17d920552f2405a424` at `C0075`. New subjects use `C<SEQUENCE> | vMAJOR.MINOR.PATCH: short description`. Use `python3 scripts/check_commit_version.py --next` to derive the next number from complete linear history. A non-linear or incomplete history requires owner resolution; numbers are not globally reserved across parallel branches. The app version comes from the manifest in the commit, without `+BUILD`; repeated app versions are valid. The five pre-manifest and 69 legacy versioned commits retain their historical subjects. This decision does not authorize rewriting history.
+Use `vMAJOR.MINOR.PATCH: short description` without a separate counter. From the commit after `62afcf69860f16a20ef2dc17d920552f2405a424`, increment PATCH once per commit, including checkpoints. The subject must match that commit's manifest excluding `+BUILD`. Preserve earlier history and use `python3 scripts/check_commit_version.py --next` to inspect the next PATCH. A non-linear or incomplete history requires owner resolution.
 
-Stage the manifest and verify `python3 scripts/check_commit_version.py --staged "MESSAGE"`; after commit run `python3 scripts/check_commit_version.py HEAD` and `python3 scripts/check_commit_version.py --history HEAD`. After push compare local and remote SHA and validate the published commit and complete history. Use the scoped procedure and never force push for COMMIT-NUMBERING-01.
+Stage the manifest and verify `python3 scripts/check_commit_version.py --staged "MESSAGE"`; after commit run `python3 scripts/check_commit_version.py HEAD` and `python3 scripts/check_commit_version.py --history HEAD`. After push compare local and remote SHA and validate the published commit and complete history. Use the scoped procedure and force push only when the owner explicitly authorizes a history rewrite.
 
 ## Renaming existing commits
 
