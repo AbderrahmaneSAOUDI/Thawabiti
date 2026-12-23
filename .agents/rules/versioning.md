@@ -14,6 +14,10 @@ carrying it across days. For example, the next day's first completion takes
 
 App Version, Android BUILD and document revision remain independent. COMMIT-NUMBERING-01 adds a Git-derived commit sequence after transition `62afcf69860f16a20ef2dc17d920552f2405a424`. New subjects are `C<SEQUENCE> | vMAJOR.MINOR.PATCH: short description`, with at least four digits; get the sequence from `python3 scripts/check_commit_version.py --next`. The manifest supplies the app version, excluding `+BUILD` in the subject. Repeated app versions are valid. Preserve the previous unnumbered subjects and pre-manifest history. Never maintain a separate counter file. See the [Git workflow](git-workflow.md#commit-message-format).
 
+AIM-02 intermediate checkpoints retain the current manifest version. They do
+not complete the request or trigger an additional PATCH increment; the final
+completion uses the same stable request ID across retries.
+
 From the repository root, use the [version helper](../../scripts/prompt_version.py)
 with Python 3.9+ and Europe/Berlin timezone data (system zoneinfo or Python
 `tzdata` on Windows). Use `python3` on Fedora or `py -3` on Windows.

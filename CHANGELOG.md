@@ -1,5 +1,9 @@
 # Changelog
 
+- 2026-12-23: اعتمد المالك AIM-01 ودفعة التنفيذ المحلية IMP-07 ثم IMP-08؛ الدفعات اللاحقة غير مفوضة.
+- 2026-12-23: اعتمد المالك IMP07-D01 الخيار A لمعالجة التصحيح عند تناقض الساعة؛ تفاصيل القرار في سجل المهام المكتملة.
+- 2026-12-23: اعتمد المالك AIM-02 لنشر نقاط حفظ مرحلية مختبرة دون زيادة PATCH لكل نقطة أو اعتبارها قبولًا.
+
 ## 1.28.64+1 - 2026-12-23
 
 - Adopted **COMMIT-NUMBERING-01** after transition commit `62afcf69860f16a20ef2dc17d920552f2405a424`: new Git commit subjects use `C<SEQUENCE> | vMAJOR.MINOR.PATCH: short description` starting at `C0075`, derived from complete linear Git history with no manual counter and no history rewrite. Updated `scripts/check_commit_version.py`, `scripts/check_commit_version_test.py` (13/13; 27/27 total Python script suite), and active project rules/skills.

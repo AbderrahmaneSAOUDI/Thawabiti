@@ -14,7 +14,7 @@
 - Follow a local-first architecture.
 - Essential local functions must work offline after initial device setup. Authentication of a new device, cloud synchronization, permanent distributed constant deletion and shared historical restoration require connectivity per the specification.
 - Use a local database for persistent storage.
-- Offline-first + Cloud Sync is owner-approved: Firebase Spark only, Firestore Standard and Google Sign-In. See [approved scope and no-billing policy](docs/10_SYNC_AND_BACKUP.md). The [approved specification 4.0.0](docs/03_DAILY_CONSTANTS.md) and [unified detailed design](docs/17_DAILY_CONSTANTS_DETAILED_DESIGN.md) establish the baseline; every implementation stage requires explicit owner authorization. Historical specifications must not reactivate superseded requirements.
+- Offline-first + Cloud Sync is owner-approved: Firebase Spark only, Firestore Standard and Google Sign-In. See [approved scope and no-billing policy](docs/10_SYNC_AND_BACKUP.md). The [approved specification 4.0.0](docs/03_DAILY_CONSTANTS.md) and [unified detailed design](docs/17_DAILY_CONSTANTS_DETAILED_DESIGN.md) establish the baseline; each implementation stage requires explicit owner authorization, individually or as a named stage in an authorized batch (AIM-01). Historical specifications must not reactivate superseded requirements.
 - Use Markdown for project documentation and reports.
 - Do not introduce unnecessary technologies or dependencies.
 
@@ -214,3 +214,13 @@ full archives, and unrelated documents during routine work.
 - Use English for source code identifiers and technical file names.
 - Explain important decisions clearly.
 - Report what was changed, verified, and left incomplete.
+
+## 13. AIM-01 — Accelerated Implementation Mode
+
+The owner approved AIM-01 on 2026-12-23. Named stages may be authorized in one batch; preserve their dependencies and run the required verification before advancing. Correct in-scope failures autonomously, retain essential evidence, and update existing documentation without duplicate reports. Group device checks where no mandatory dependency is deferred. Distinguish implemented, verified, pending owner acceptance, owner accepted, and blocked. Use one prompt-version increment per request. Stop only affected work for unresolved requirements, data risk, billing, unsafe Git, failed mandatory gates, or required owner intervention.
+
+AIM-01-A authorizes IMP-07 then IMP-08. AIM-01-B (IMP-08A–08C) and AIM-01-C (IMP-09–10) are planned only.
+
+## 14. AIM-02 — Incremental checkpoints
+
+The owner approved AIM-02 on 2026-12-23. Commit and push each stable, tested, logically scoped unit without waiting for the batch to finish. Checkpoints do not imply owner acceptance. Derive each commit sequence from Git and its version from that commit's manifest; a request uses one stable version-helper ID and does not increment PATCH for intermediate commits. Preserve unrelated work and publish no unstable code, secrets or personal data. Resume from the last published checkpoint.
