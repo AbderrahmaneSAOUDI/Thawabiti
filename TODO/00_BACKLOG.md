@@ -85,7 +85,9 @@
 - [x] [IMP-02 — COMPLETED](99_COMPLETED.md#imp-02-closure). Domain and logical time implemented. Owner confirmed 4/4 Android shell checks on 1.27.49+1.
 - [x] IMP-03 — COMPLETED. M1 — COMPLETED. Owner accepted 6/7 on Android under [IMP03-D01](99_COMPLETED.md#imp03-d01). The [mandatory offline check](06_TESTING.md#imp-10) remains pending for IMP-10.
 - [ ] [IMP-08A](01_SETUP.md#imp-08a) — Recheck ownership and no billing on Spark, create and verify Firestore Standard, register and configure Android, verify initialization and implement authentication and security.
-- [ ] Implement local persistence.
+- [x] Implement local persistence in IMP-03.
+- [x] [IMP-04 local management](../docs/09_ARCHITECTURE.md#imp-04) implemented and tested.
+- [ ] Owner review of IMP-04. M2 remains open. IMP-05 is unauthorized.
 - [ ] Implement the Daily Constants MVP through its [pending development stages](03_CORE_FEATURES.md).
 - [ ] Implement SMART goals.
 - [ ] Implement the capsule system.

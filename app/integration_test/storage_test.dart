@@ -11,8 +11,19 @@ import 'package:path_provider/path_provider.dart';
 
 import '../test/features/daily_constants/repositories/fixtures.dart';
 
+import '../test/features/daily_constants/services/reopen_scenario.dart';
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('Android: IMP-04 synthetic criteria and durable retries', (
+    _,
+  ) async {
+    final support = await getApplicationSupportDirectory();
+    final sandbox = await support.createTemp('criteria-acceptance-');
+    addTearDown(() => sandbox.delete(recursive: true));
+    await checkManagementReopen(sandbox);
+  });
 
   testWidgets(
     'Android: reopen a separate synthetic file and its pending operation',

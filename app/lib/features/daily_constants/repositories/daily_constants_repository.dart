@@ -8,12 +8,14 @@ import 'package:app/core/time/time_guard.dart';
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
+import '../models/mod_constant_change.dart';
 import '../models/mod_criteria_version.dart';
 import '../models/mod_daily_constant.dart';
 import '../models/mod_daily_excuse.dart';
 import '../models/mod_daily_record.dart';
 import '../models/mod_lifecycle_transition.dart';
 import 'fact_mapping.dart';
+part 'constant_writes.dart';
 
 /// The application owns one database. All mutations pass through its
 /// serialized transactions. No SQL, rows or raw exceptions reach the UI.
@@ -25,6 +27,8 @@ final class DailyConstantsRepository {
   Future<T> _guard<T>(StorageFailure failure, Future<T> Function() run) async {
     try {
       return await run();
+    } on ChangeFailure {
+      rethrow;
     } on StorageFailure {
       rethrow;
     } catch (_) {

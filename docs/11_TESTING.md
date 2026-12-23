@@ -7,7 +7,7 @@
 | Setup in `app/` | Verify the tracked lockfile with `flutter pub get --enforce-lockfile`, then run `flutter gen-l10n` and `dart run build_runner build`. Generated localization and Drift files are ignored. |
 | Static analysis | `flutter analyze` and `dart format --output=none --set-exit-if-changed lib/main.dart lib/core/localization/locale_controller.dart lib/core/services/firebase_bootstrap.dart lib/core/time lib/features/daily_constants/models test/main_test.dart test/core/time test/features/daily_constants/models` |
 | [Foundation tests](../app/test/main_test.dart) | `flutter test test/main_test.dart`, then `flutter test` and `flutter test --platform chrome`. Start under an English system locale, verify Arabic RTL and Material 3, switch to English LTR and back with Riverpod, reject an unsupported locale, check 3× text at 240 logical pixels wide and simulate an unavailable Android Firebase plugin. |
-| Platform builds | `flutter build apk --debug` and `flutter build web`. See [IMP-01](#imp-01), [IMP-02](#imp-02) and [IMP-03](#imp-03) for build evidence. Web is synthetic only. |
+| Platform builds | `flutter build apk --debug` and `flutter build web`. See [IMP-01](#imp-01), [IMP-02](#imp-02), [IMP-03](#imp-03) and [IMP-04](#imp-04) for build evidence. Web is synthetic only. |
 | Physical Android | Check `flutter devices` and `adb devices -l`. For acceptance, install the inspected APK on the Redmi Note 8 Pro. For development, use `flutter run -d DEVICE_ID` and also check enlarged Arabic text. |
 
 Keep the phone and development machine connected during agent-run tests. Never turn off Wi-Fi or the hotspot, or enable airplane mode. Use app-scoped network simulation where available. Track physical offline checks separately and leave them pending when they cannot be performed without interrupting connectivity.
@@ -172,3 +172,22 @@ After reinstalling the original APK, the first start command timed out despite M
 ### Owner decision — 2026-12-23
 
 **IMP-03 — COMPLETED · Milestone M1 — COMPLETED**. Owner accepted the implementation and 6/7 physical checks on 1.28.52+1. [IMP03-D01](../TODO/99_COMPLETED.md#imp03-d01) defers only real Android offline verification to the [mandatory IMP-10 task](../TODO/06_TESTING.md#imp-10). This check remains pending. AC01, AC03, AC06, AC13, AC14 and AC17 remain PARTIAL. No acceptance criterion changed to PASSED.
+
+## IMP-04
+
+2026-12-23 · `1.28.55+1` · [حدود الخدمة](09_ARCHITECTURE.md#imp-04). نقطة البداية `678cc0d` على main بالإصدار `1.28.54+1`. الأعداد التالية متداخلة ولا تُجمع.
+
+| الفحص من app/ | خط الأساس | النتيجة |
+| --- | --- | --- |
+| `flutter test -r expanded` | 76 | 116 PASSED |
+| `flutter test --platform chrome -r expanded` | 41 وخمس مجموعات متخطاة | 62 PASSED وست مجموعات SQLite أصلية متخطاة |
+| `dart test -p vm test/core/time test/features/daily_constants/models` | — | 58 PASSED لكل من TZ=Pacific/Kiritimati وTZ=America/Los_Angeles |
+| الأمر نفسه مع `-p chrome` | — | 58 PASSED |
+
+- نجحت أوامر إعداد المشروع في رأس الملف وتهيئة الترجمات والتوليد وفحص التنسيق للملفات المعنية و`flutter analyze`. صُححت ملاحظات الأقواس وفُصل اختبار الملف عن تهيئة قاعدة الذاكرة لتجنب تحذير تعدد اتصالات Drift.
+- [اختبارات المجال](../app/test/features/daily_constants/models/mod_constant_change_test.dart) تشمل حدود اليوم والدقيقة والسنة الكبيسة، تأكيد اليوم، التغييرات الدلالية، الانتقالات التسعة والقراءة حول السريان. [اختبارات الخدمة](../app/test/features/daily_constants/services/management_cases.dart) تشمل التركيبات الـ18، حالات دورة الحياة، ساعة Riverpod، التزامن، إعادة المحاولة، توافق IMP-03 وتراجع المعاملة عند فشل الأب والمعيار وOutbox والالتزام النهائي.
+- نجح `flutter build apk --debug` و`flutter build web` مع `--build-name=1.28.55 --build-number=1`. تحقق إصدار Web في version.json. ظهرت تحذيرات توافق مستقبلي تخص Gradle وAGP وKotlin وfirebase_core. بقيت الاعتماديات مقفلة.
+- تحقّق aapt وapksigner من `build/app/outputs/flutter-apk/app-debug.apk` للحزمة `com.saoudi.thawabiti` بالإصدار 1.28.55 والرمز 1 وتوقيع v2. وُجدت libsqlite3.so لكل من arm64-v8a وarmeabi-v7a وx86_64. بصمة SHA-256 للحزمة `36aefd6fd09df139cc2a718f8dbe23a0f00fd0e5a9f20085c2c1a94851bf5eb5` ولشهادة التوقيع `55787f49f6c58e5dee8319e1cbee67f2f11b8a381cad1698fa7483f9d304a12e`.
+- أظهر Flutter وADB هاتف Redmi Note 8 Pro بنظام Android 11 وAPI 30 بعد إذن المالك الدائم لهذا الجهاز في وضع ADB. تطابقت شهادة الإصدار السابق 1.28.52 وشهادتا الحزمتين. نجح `adb install -r` والتشغيل البارد. شُغّل [اختبار التكامل](../app/integration_test/storage_test.dart) بحزمة مؤقتة arm64 من نسخة معزولة ومشغّل يطبع نتيجة allTestsPassed. أبلغ الهاتف `THAWABITI_SQLITE_RESULT=true count=2`. شمل الاختبار السابق دقة العدد ونقطة الزمن. شمل [السيناريو الجديد](../app/test/features/daily_constants/services/reopen_scenario.dart) إنشاء ثابت وتعديل تكوينه الأول وتفاصيله وإصدار 2 وتعديله وإلغاءه وإصدار 3، ثم إعادة فتح الملف والتحقق من التاريخ [1، 3] والعمليات السبع وإعادة الطلبات.
+- أُعيد تثبيت APK الأصلي وتطابقت بصمته مع الحزمة المثبتة. نجح التشغيل البارد الإضافي وظهرت التحية العربية. تطابقت بصمة ملف قاعدة المستخدم قبل التثبيت وبعده وبعد التكامل والاستعادة وإعادة الفتح. لم تُسجّل محتويات القاعدة أو بصمتها في Git. لم تتغير الشبكة أو الساعة.
+- AC02 وAC10 **PARTIAL**. تبقى الأهلية والجدولة الكاملة وحساب الحصة ونتائج الماضي للمراحل اللاحقة. بقيت AC01/03/06/13/14/17 جزئية. اختبار Offline الحقيقي **PENDING** وفق [IMP03-D01](../TODO/99_COMPLETED.md#imp03-d01) في IMP-10. لم تُختبر واجهة تحرير نهائية أو مزامنة في هذه المرحلة.

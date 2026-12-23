@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.28.55+1 - 2026-12-23
+
+- Implemented [IMP-04 local constants and criteria management](docs/09_ARCHITECTURE.md#imp-04), including activation previews, protected version history, one future change and durable retries on schema 1.
+- Verified [Android and Web builds, automated tests and isolated Android persistence](docs/11_TESTING.md#imp-04). Owner acceptance and M2 remain open. Physical offline verification remains pending for IMP-10.
+
 ## 1.28.54+1 - 2026-12-23
 
 - Closed IMP-03 and M1 by owner decision [IMP03-D01](TODO/99_COMPLETED.md#imp03-d01). Android acceptance remains 6/7 on `1.28.52+1`. Real offline verification is [pending and required in IMP-10](TODO/06_TESTING.md#imp-10).
