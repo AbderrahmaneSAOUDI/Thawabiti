@@ -111,3 +111,11 @@ The owner accepted IMP-06 and IMP06-R01 and closed M2; see the [acceptance matri
 ### IMP06-R01 — exact input conversion
 
 The owner authorized on 2026-12-23 the compatible Quantity pairs `mL`/`L` and `m`/`km`, in both directions. Duration supports `ms`, `min`, `h`. Decimal input is parsed as text using integer arithmetic, and must be exactly representable in the original criteria storage unit; other Quantity units remain valid when input and storage match. No storage unit, historical fact or schema is changed. The weekly evaluator also distinguishes future weeks from current and closed weeks using the same trusted reference time.
+
+## IMP-07 — in progress
+
+Lifecycle transitions, historical fact corrections and removals use local transactions and the outbox. IMP07-D01 suspends timestamp-dependent writes during a known clock contradiction without reopening closed periods. The local cascade component requires an archived constant and a persisted tombstone for the current generation; it deletes exclusive domain children in one transaction and preserves technical tables. It is not a user deletion flow: IMP-08B must verify and persist the remote commitment and implement the remaining L05 protocol. Verification and acceptance remain incomplete.
+
+## IMP-08 — initial work
+
+The pure `statistics.dart` accumulator derives rates and unit-separated streaks from an ordered sequence supplied by the caller. It does not yet read repository facts, construct original daily and weekly obligations, or implement the complete reports. Consequently this is not yet an implemented statistics feature or evidence that AC11 is met.
