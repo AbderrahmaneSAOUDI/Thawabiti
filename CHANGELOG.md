@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.28.59+1 - 2026-12-23
+
+- Implemented [IMP05-R01](docs/11_TESTING.md#imp05-r01) to permanently isolate Android integration tests under `com.saoudi.thawabiti.integration` (`--flavor integration`) with distinct labels (`Thawabiti Integration` / `ثوابتي اختبارات`), preserving the personal app under `com.saoudi.thawabiti` (`--flavor prod`).
+- Added `scripts/run_android_integration.py` and its unit tests (`scripts/run_android_integration_test.py`) to enforce `--flavor integration` and verify pre/post package identity and local SQLite digest invariance without printing personal data.
+- Verified 18/18 Python script tests and both `1.28.59+1` APK builds (`prod` and `integration`) with `aapt` and `apksigner`. Physical phone re-installation and isolated run verification remain pending while the phone is disconnected.
+
 ## 1.28.58+1 - 2026-12-23
 
 - Implemented [IMP-05 scheduling and eligibility](docs/09_ARCHITECTURE.md#imp-05) with Pure Dart `ScheduleResolver`, original criteria lookup, deterministic lifecycle history resolution, current-day protection, `TimeTarget` opportunity checks, Saturday-anchored weekly quota derivation, bounded read-only future preview, and atomic repository snapshot refresh via `scheduleProvider`.

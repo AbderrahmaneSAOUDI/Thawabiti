@@ -28,6 +28,18 @@ android {
         versionName = flutter.versionName
     }
 
+    flavorDimensions += "app"
+    productFlavors {
+        create("prod") {
+            dimension = "app"
+            isDefault = true
+        }
+        create("integration") {
+            dimension = "app"
+            applicationIdSuffix = ".integration"
+        }
+    }
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.

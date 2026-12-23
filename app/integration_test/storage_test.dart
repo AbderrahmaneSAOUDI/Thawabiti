@@ -1,5 +1,10 @@
 import 'dart:io';
 
+// IMP05-R01: Always run on physical Android via:
+//   python3 scripts/run_android_integration.py -d <DEVICE_ID>
+// This uses --flavor integration (com.saoudi.thawabiti.integration) so the
+// personal app (com.saoudi.thawabiti) and its local database are never removed.
+
 import 'package:app/core/database/local_database.dart';
 import 'package:app/core/database/local_outbox.dart';
 import 'package:app/features/daily_constants/models/domain_validation.dart';

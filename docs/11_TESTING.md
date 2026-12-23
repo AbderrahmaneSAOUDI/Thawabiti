@@ -250,3 +250,27 @@ After reinstalling the original APK, the first start command timed out despite M
 - **ملاحظة الهاتف الحقيقي (PENDING لإعادة التثبيت):** شُغّل `flutter test -d 79ofdilbz995kbir integration_test/storage_test.dart` واجتازت الاختبارات الثلاثة المعزولة على الهاتف، إلا أن مشغّل Flutter الافتراضي ألغى تثبيت الحزمة `com.saoudi.thawabiti` تلقائيًا بعد انتهاء الاختبار (مما أزال ملف القاعدة الفارغ الناتج عن شاشة الترحيب؛ لا توجد واجهات إدخال بيانات شخصية بعد). عند إعادة تثبيت الحزمة العادية `1.28.58+1` عبر `adb install -r` أعاد نظام MIUI: `INSTALL_FAILED_USER_RESTRICTED: Install canceled by user`. إعادة التثبيت والتحقق من التشغيل البارد وإعادة الفتح والترحيب العربي على الهاتف **PENDING** بانتظار فتح شاشة الهاتف والموافقة على التثبيت عبر USB.
 - **AC02 / AC06 / AC09:** تغطية **PARTIAL** ضمن حدود الجدولة والأهلية فقط. تبقى `AC01/03/10/13/14/17` جزئية. يبقى اختبار Offline الحقيقي **PENDING — DEFERRED TO IMP-10** وفق [IMP03-D01](../TODO/99_COMPLETED.md#imp03-d01).
 - الحالة: `IMP-05 — IMPLEMENTED — AWAITING VERIFICATION / OWNER ACCEPTANCE`. تبقى M2 مفتوحة وIMP-06 غير مأذون بها.
+
+### IMP05-R01
+
+2026-12-23 · `1.28.59+1` · عزل حزمة اختبارات التكامل على Android عن حزمة التطبيق الشخصي `com.saoudi.thawabiti` بصورة دائمة.
+
+- أُضيفت نكهتا Android داخل [build.gradle.kts](../app/android/app/build.gradle.kts):
+  - `prod` (الافتراضية): `com.saoudi.thawabiti` بالاسمين `Thawabiti` / `ثوابتي`.
+  - `integration`: `com.saoudi.thawabiti.integration` بالاسمين `Thawabiti Integration` / `ثوابتي اختبارات` ([English](../app/android/app/src/integration/res/values/strings.xml)، [Arabic](../app/android/app/src/integration/res/values-ar/strings.xml)).
+- أُضيفت الأداة الآمنة الدائمة [run_android_integration.py](../scripts/run_android_integration.py) واختباراتها [run_android_integration_test.py](../scripts/run_android_integration_test.py). تُجبر الأداة استخدام `--flavor integration` وترفض أي معرّف حزمة غير معزول أو هدف خارج `integration_test/*_test.dart`. كما تلتقط حالة `com.saoudi.thawabiti` (`userId`، `firstInstallTime`، `versionName`، `versionCode`، وبصمة الـDB في الذاكرة دون طباعة بيانات شخصية أو بصمات) قبل الاختبار وبعده، وترفض النجاح عند أي تغيير أو إلغاء تثبيت.
+- **الأمر الدائم المعتمد لاختبارات Android المعزولة (من جذر المستودع):**
+
+```bash
+python3 scripts/run_android_integration.py -d <DEVICE_ID> --target integration_test/storage_test.dart
+```
+
+- **نتائج التحقق المحلي:**
+  - `python3 -m unittest discover -s scripts -p '*_test.py' -v`: **18/18 PASSED** (5 لاختبار العزل، 9 لنظام الإصدار، 4 لفحص التزامات Git).
+  - `flutter build apk --debug --flavor prod --build-name=1.28.59 --build-number=1`: `com.saoudi.thawabiti`، `1.28.59+1`، `Thawabiti` / `ثوابتي`، توقيع v2 (`55787f49...`)، SHA-256: `3b270dc75c73d2a44875c6df9c231846e4bde1fa9d857ff1a18b0ca65ef87a9d`.
+  - `flutter build apk --debug --flavor integration --build-name=1.28.59 --build-number=1`: `com.saoudi.thawabiti.integration`، `1.28.59+1`، `Thawabiti Integration` / `ثوابتي اختبارات`، توقيع v2 (`55787f49...`)، SHA-256: `407d949d6c0b84aaea0031edd6efeca58269834fab80d31c8aa33530892c2bfa`.
+- **التحقق على الهاتف الحقيقي:** **PENDING** — لم يكن الهاتف متصلًا بـ`adb devices` وقت تنفيذ التصحيح. عند توصيل `Redmi Note 8 Pro` وفتح شاشته:
+  1. ثبّت الحزمة العادية: `adb -s <DEVICE_ID> install -r app/build/app/outputs/flutter-apk/app-prod-debug.apk`.
+  2. شغّل التطبيق مرة واحدة للتحقق من التحية العربية وRTL وإنشاء القاعدة المحلية.
+  3. شغّل `python3 scripts/run_android_integration.py -d <DEVICE_ID>` للتحقق من نجاح `3/3` وبقاء `com.saoudi.thawabiti` وبياناته وهوية تثبيته دون تغيير.
+  4. يبقى Offline الحقيقي **PENDING — DEFERRED TO IMP-10** وفق [IMP03-D01](../TODO/99_COMPLETED.md#imp03-d01).
