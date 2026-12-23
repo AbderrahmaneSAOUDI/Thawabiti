@@ -125,7 +125,9 @@ def _capture_prod_snapshot(device_id: str) -> PackageSnapshot:
             "-s",
             device_id,
             "shell",
-            f"run-as {PROD_PACKAGE} find files -name '*.sqlite' -exec sha256sum {{}} +",
+            f"run-as {PROD_PACKAGE} find files "
+            r"\( -name '*.sqlite' -o -name '*.sqlite-wal' -o -name '*.sqlite-shm' -o -name '*.sqlite-journal' \) "
+            "-exec sha256sum {} + | sort",
         ],
         capture_output=True,
         text=True,

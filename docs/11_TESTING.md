@@ -269,8 +269,23 @@ python3 scripts/run_android_integration.py -d <DEVICE_ID> --target integration_t
   - `python3 -m unittest discover -s scripts -p '*_test.py' -v`: **18/18 PASSED** (5 لاختبار العزل، 9 لنظام الإصدار، 4 لفحص التزامات Git).
   - `flutter build apk --debug --flavor prod --build-name=1.28.59 --build-number=1`: `com.saoudi.thawabiti`، `1.28.59+1`، `Thawabiti` / `ثوابتي`، توقيع v2 (`55787f49...`)، SHA-256: `3b270dc75c73d2a44875c6df9c231846e4bde1fa9d857ff1a18b0ca65ef87a9d`.
   - `flutter build apk --debug --flavor integration --build-name=1.28.59 --build-number=1`: `com.saoudi.thawabiti.integration`، `1.28.59+1`، `Thawabiti Integration` / `ثوابتي اختبارات`، توقيع v2 (`55787f49...`)، SHA-256: `407d949d6c0b84aaea0031edd6efeca58269834fab80d31c8aa33530892c2bfa`.
-- **التحقق على الهاتف الحقيقي:** **PENDING** — لم يكن الهاتف متصلًا بـ`adb devices` وقت تنفيذ التصحيح. عند توصيل `Redmi Note 8 Pro` وفتح شاشته:
-  1. ثبّت الحزمة العادية: `adb -s <DEVICE_ID> install -r app/build/app/outputs/flutter-apk/app-prod-debug.apk`.
-  2. شغّل التطبيق مرة واحدة للتحقق من التحية العربية وRTL وإنشاء القاعدة المحلية.
-  3. شغّل `python3 scripts/run_android_integration.py -d <DEVICE_ID>` للتحقق من نجاح `3/3` وبقاء `com.saoudi.thawabiti` وبياناته وهوية تثبيته دون تغيير.
-  4. يبقى Offline الحقيقي **PENDING — DEFERRED TO IMP-10** وفق [IMP03-D01](../TODO/99_COMPLETED.md#imp03-d01).
+- **التحقق على الهاتف الحقيقي (PASSED — 2026-12-23):**
+  - **الجهاز:** `Redmi Note 8 Pro` · Android 11 / API 30 / ARM64 (`79ofdilbz995kbir`).
+  - **فحوص Regression المحلية قبل التثبيت:**
+    - `python3 -m py_compile scripts/run_android_integration.py` و`python3 -m unittest discover -s scripts -p '*_test.py' -v`: **18/18 PASSED**.
+    - `flutter analyze --no-pub`: **0 مشكلات**.
+    - `flutter test -r compact` (VM): **148/148 PASSED**.
+    - `flutter test --platform chrome -r compact`: **88 PASSED** و**7 مجموعات SQLite أصلية متخطاة**.
+    - تأكيد بقاء `Schema 1` والجداول التسعة دون أي تغيير.
+  - **تثبيت النكهة `prod` الأولى (`1.28.59+1`):** نجح `adb install -r` وتطابقت البصمة (`INSTALLED_PROD_MATCH=true`)، ونجح التشغيل البارد (`LaunchState: COLD`, `Status: ok`) مع `userId=10826`، `firstInstallTime=2026-12-23 13:17:49`، وإنشاء ملف القاعدة المحلي (`DB_FILES_COUNT=1`).
+  - **تشغيل اختبارات التكامل المعزولة:** `python3 scripts/run_android_integration.py -d 79ofdilbz995kbir`:
+    - تم التثبيت والتنفيذ حصريًا داخل `com.saoudi.thawabiti.integration` (`--flavor integration`).
+    - النتائج: **3/3 PASSED** (`IMP-05 synthetic schedule and eligibility reopen`, `IMP-04 synthetic criteria and durable retries`, `reopen a separate synthetic file and its pending operation`).
+    - وُسّع فحص البصمة ليشمل `*.sqlite`, `*.sqlite-wal`, `*.sqlite-shm`, `*.sqlite-journal` مرتّبةً بـ`sort` في الذاكرة دون طباعة بيانات شخصية أو بصمات.
+    - النتيجة البعدية: `Post-check PASSED: com.saoudi.thawabiti preserved unchanged (same userId, install time, version, and local DB state).`
+    - بقي التطبيق الشخصي مثبّتًا وقابلًا للتشغيل بعد الاختبارات (`LaunchState: COLD`, `Status: ok`, `PROCESS_ALIVE=1`).
+  - **تحديث الإصدار النهائي الموضعي (`1.28.60+1`):**
+    - بُني `app-prod-debug.apk` بالإصدار `1.28.60+1` (SHA-256: `307ec5a0e22c13d460e11fcd0e19f3b409f6b16db9dd63eb093e2c2a4d2a8fdd`).
+    - نجح `adb install -r` مع تطابق البصمة (`INSTALLED_PROD_MATCH=true`) وبقاء ملفات القاعدة و`WAL` مطابقة تمامًا (`DB_UNCHANGED_ACROSS_UPDATE=true`) ونفس `userId=10826` و`firstInstallTime=2026-12-23 13:17:49`، ونجح التشغيل البارد (`LaunchState: COLD`, `Status: ok`, `PROCESS_ALIVE=1`).
+  - **الحالة:** `IMP05-R01 — VERIFIED` · `IMP-05 — AWAITING OWNER ACCEPTANCE` · `M2 — OPEN` · `IMP-06 — NOT STARTED`.
+  - يبقى Offline الحقيقي **PENDING — DEFERRED TO IMP-10** وفق [IMP03-D01](../TODO/99_COMPLETED.md#imp03-d01).

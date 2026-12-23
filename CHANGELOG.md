@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.28.60+1 - 2026-12-23
+
+- Verified [IMP05-R01](docs/11_TESTING.md#imp05-r01) on physical Redmi Note 8 Pro (Android 11 / API 30 / ARM64). Installed `app-prod-debug.apk` (`com.saoudi.thawabiti`) via `adb install -r`, confirmed cold launch and local DB creation, and ran `scripts/run_android_integration.py` (`--flavor integration`, `com.saoudi.thawabiti.integration`) passing **3/3** while preserving `com.saoudi.thawabiti` unchanged (`userId`, `firstInstallTime`, version, and SQLite/WAL digest).
+- Extended `scripts/run_android_integration.py` to include SQLite sidecar files (`*.sqlite-wal`, `*.sqlite-shm`, `*.sqlite-journal`) sorted deterministically in its in-memory digest check.
+- Local regression checks passed: Python `18/18`, `flutter analyze` `0` issues, Flutter VM `148/148`, Flutter Chrome `88` passed (`7` native groups skipped). Status: `IMP05-R01 — VERIFIED`, `IMP-05 — AWAITING OWNER ACCEPTANCE`, `M2 — OPEN`, `IMP-06 — NOT STARTED`.
+
 ## 1.28.59+1 - 2026-12-23
 
 - Implemented [IMP05-R01](docs/11_TESTING.md#imp05-r01) to permanently isolate Android integration tests under `com.saoudi.thawabiti.integration` (`--flavor integration`) with distinct labels (`Thawabiti Integration` / `ثوابتي اختبارات`), preserving the personal app under `com.saoudi.thawabiti` (`--flavor prod`).
