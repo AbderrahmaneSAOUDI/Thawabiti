@@ -83,7 +83,7 @@
 ## Phase 06 — Core Development
 
 - [x] [IMP-02 — COMPLETED](99_COMPLETED.md#imp-02-closure). Domain and logical time implemented. Owner confirmed 4/4 Android shell checks on 1.27.49+1.
-- [ ] IMP-03 — IMPLEMENTED — AWAITING VERIFICATION / OWNER ACCEPTANCE. [Local checks passed. Phone acceptance pending.](06_TESTING.md) M1 remains open.
+- [ ] IMP-03 — IMPLEMENTED — AWAITING VERIFICATION / OWNER ACCEPTANCE. [Android 6/7. Physical offline check and owner acceptance pending.](06_TESTING.md) M1 remains open.
 - [ ] [IMP-08A](01_SETUP.md#imp-08a) — Recheck ownership and no billing on Spark, create and verify Firestore Standard, register and configure Android, verify initialization and implement authentication and security.
 - [ ] Implement local persistence.
 - [ ] Implement the Daily Constants MVP through its [pending development stages](03_CORE_FEATURES.md).

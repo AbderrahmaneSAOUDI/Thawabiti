@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.28.53+1 - 2026-12-23
+
+- Administrative record of [IMP-03 phone verification](docs/11_TESTING.md#imp-03) on 1.28.52+1. Six checks passed, including isolated SQLite reopen. Restored the original APK. Physical offline verification and owner acceptance remain pending. No build or installation of 1.28.53+1.
+
 ## 1.28.52+1 - 2026-12-23
 
 - Implemented [IMP-03 local storage](docs/08_DATABASE.md#imp-03) with nine strict Drift/SQLite tables, private Android storage, safe startup and transactional schema creation. Added Arabic and English opening and failure messages. Web stays synthetic.

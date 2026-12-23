@@ -127,12 +127,12 @@ The first generation flagged reserved SQL tokens. Quoting the function name and 
 |---|---|---|
 | AC03 | PARTIAL | All six measurement types round-trip. False, zero and absence stay distinct. Integers through 9,007,199,254,740,991 survive Drift, SQLite and JSON. Invalid types, fractions, negatives and overflow fail. No recording workflow. |
 | AC13 | PARTIAL | One reading per observation. First checkpoint, exact equality, jump, reopen and boundary minus 1 ms. No generated facts. Failed checkpoint, outbox or outer commit cannot publish a new boundary. No shared time validation. |
-| AC14 | PARTIAL | File reopen, independent data after synthetic cascade, failed creation and safe retry passed. Upgrading from a previous production schema is NOT APPLICABLE TO IMP-03. Phone durability and physical offline acceptance remain PENDING. |
+| AC14 | PARTIAL | File reopen, independent data after synthetic cascade, failed creation and safe retry passed. Upgrading from a previous production schema is NOT APPLICABLE TO IMP-03. Isolated Android reopen passed. Physical offline acceptance remains PENDING. |
 | AC17 | PARTIAL | Parent plus history, totals, excuses, transitions and checkpoint are atomic with their pending operations. Injected failures in criteria, metadata, outbox and commit roll back. Concurrent writes serialize. Same-ID replay preserves later facts and rejects changed meaning. File reopen retains pending, sending, retry and conflict fixtures without network activity. Recording, correction and synchronization remain deferred. |
 
 AC01 and AC06 retain their partial IMP-02 coverage. No AC01–AC28 criterion is closed by these checks.
 
-### Device checks still pending
+### Initial device availability and procedure at implementation
 
 `adb devices -l` reported no handset. `flutter devices` reported Linux and Chrome only. No settings or connectivity changes were attempted. Local-only transactions and injected SQLite failures test storage independently of network access. Real offline behavior on Android is PENDING.
 
@@ -152,3 +152,19 @@ flutter build web --build-name=1.28.52 --build-number=1
 
 - Android Debug passed. Build Tools 36.0.0 `aapt dump badging` and `apksigner verify --verbose` verified `com.saoudi.thawabiti`, version 1.28.52, code 1, minSdk 24, MainActivity, launcher icons, Thawabiti and ثوابتي, one signer and signature scheme v2. The APK includes native SQLite for arm64-v8a, armeabi-v7a and x86_64 and both backup exclusion resources. `build/app/outputs/flutter-apk/app-debug.apk` SHA-256 is `75754c07e59e22abd21970eb2cab61a2b29267862ac8b5215882e87a1dc5664d`. Flutter warned about future support for Gradle 9.3.1, AGP 9.1.1, Kotlin 2.4.10 and the firebase_core Kotlin plugin.
 - Synthetic Web build and Wasm dry run passed. `build/web/version.json` matches 1.28.52+1. The build reported normal icon tree shaking. No Web SQLite persistence is claimed.
+
+### Physical Android verification — 2026-12-23
+
+**6/7 passed** on Redmi Note 8 Pro, Android 11 API 30, arm64. Target [698d31e](https://github.com/AbderrahmaneSAOUDI/Thawabiti/commit/698d31eb9996d6417cdb655be287484c61b78642), Debug `com.saoudi.thawabiti` 1.28.52+1. USBGuard initially blocked the ADB interface. Temporary per-device access and restarting the host ADB server made the phone visible in ADB and Flutter. The block was restored after testing without a permanent rule.
+
+| Check | Result | Evidence |
+|---|---|---|
+| In-place installation | PASSED | The installed 1.27.49, target and test APKs had matching signer certificates. All three `adb install -r` operations succeeded. The app UID and original installation time were unchanged. No uninstall or data clearing. |
+| Version | PASSED | Android reported 1.28.52, code 1. Installed base APK matched the exact SHA-256 above both initially and after restoration. |
+| Cold start | PASSED | `am start -W` reported ok, COLD, 5582 ms. MainActivity resumed and the process crash buffer was empty during observation. |
+| Arabic and RTL | PASSED | Screen captures showed «مرحبًا بك في ثوابتي» centered in correct Arabic reading order. Visual check only. |
+| Close and reopen | PASSED | Force-stop followed by COLD, ok, 4706 ms, new process, same database inode and size (98,304 bytes), greeting visible without a storage error. |
+| Isolated SQLite | PASSED | The temporary test APK ran the unchanged storage_test.dart through a result-reporting entry point. Logcat returned `THAWABITI_SQLITE_RESULT=true count=1`. The unique synthetic file reopened with the Arabic parent, exact 9,007,199,254,740,991, three Pending operations including save, and a TimeGuard contradiction at midnight minus 1 ms. The production database checksum was unchanged before and after the test and restoration. |
+| Real offline | PENDING | An active default network was present, Wi-Fi enabled and airplane mode off at both checks. No connectivity changes or reboot. Local SQLite success does not establish offline acceptance. |
+
+After reinstalling the original APK, the first start command timed out despite MainActivity subsequently resuming. A fresh force-stop and launch returned ok, COLD, 4366 ms, the Arabic greeting and no crash entries for that process. IMP-03 and M1 remain open pending offline verification and owner acceptance. AC13/14/17 remain partial.

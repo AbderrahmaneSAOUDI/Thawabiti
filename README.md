@@ -8,7 +8,7 @@
 
 **[IMP-02 — COMPLETED](docs/11_TESTING.md#imp-02)**. اكتمل أساس المجال والزمن المنطقي. أكّد المالك نجاح فحوص واجهة الترحيب الأربعة على الهاتف للإصدار `1.27.49+1`، بما فيها إعادة الفتح دون اتصال.
 
-**[IMP-03 — IMPLEMENTED — AWAITING VERIFICATION / OWNER ACCEPTANCE](docs/11_TESTING.md#imp-03)**. يفتح Android [قاعدة Drift/SQLite المحلية](docs/08_DATABASE.md#imp-03) قبل إظهار الترحيب. نجح التحقق بملفات اصطناعية على Fedora. ينتظر قبول الهاتف والمالك. تبقى M1 مفتوحة ولم تبدأ IMP-04.
+**[IMP-03 — IMPLEMENTED — AWAITING VERIFICATION / OWNER ACCEPTANCE](docs/11_TESTING.md#imp-03)**. يفتح Android [قاعدة Drift/SQLite المحلية](docs/08_DATABASE.md#imp-03) قبل إظهار الترحيب. نجح التحقق بملفات اصطناعية على Fedora. نجحت 6 من 7 فحوص على Redmi Note 8 Pro. بقي التحقق دون اتصال وقبول المالك. تبقى M1 مفتوحة ولم تبدأ IMP-04.
 
 يعمل التطبيق محليًا وتهيئة Firebase معطّلة افتراضيًا. نُقل إنشاء Firestore Standard وتسجيل Android وإعداد العميل إلى [IMP-08A](TODO/01_SETUP.md#imp-08a). يبقى Web للمعاينة الاصطناعية فقط.
 
