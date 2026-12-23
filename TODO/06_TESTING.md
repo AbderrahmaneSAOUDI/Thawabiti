@@ -49,6 +49,8 @@
 
 في التحقق الحالي نجح `flutter analyze` و199 اختبار Flutter VM، ونجحت اختبارات الإحصاء الأربعة على Chrome. نجح بناء Web وAndroid debug بالإصدار 1.28.73+1؛ لم يظهر جهاز في `adb devices -l`. هذه الأدلة لا تمثل اختبارًا على الهاتف ولا قبولًا للمالك.
 
+- [ ] استكمال فحص M3 الفعلي: بُني إصدار `1.28.74+1` وفُحصت حزمته وفق [دليل البناء](../docs/11_TESTING.md#aim-01-a--android-build-evidence)؛ لم يظهر الهاتف عبر ADB أو USB. يبقى فحص الإصدار المثبت والتوقيع والتكامل المعزول والتحديث الآمن والتشغيل البارد وحماية البيانات معلّقًا.
+
 | القاعدة | الدليل القابل للتشغيل | الحد المتبقي |
 |---|---|---|
 | AC05/07: تصحيح قديم وأولوية الإنجاز والعذر | `lifecycle_test.dart`: archived history uses original criteria after years and reevaluates excuses؛ closed day accepts a correction while preserving its closure | التحقق الفعلي على Android وقبول المالك |

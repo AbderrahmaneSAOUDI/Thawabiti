@@ -346,3 +346,9 @@ Physical verification limitations: the centered Arabic greeting appears after st
 - `cd app && flutter analyze --no-pub`: **0 issues**.
 - Pre-commit mixed history audit (`python3 scripts/check_commit_version.py --history HEAD` at `62afcf69860f16a20ef2dc17d920552f2405a424`): `Total Commits: 74`, `Pre-Manifest Commits: 5`, `Legacy Versioned Commits: 69`, `New Numbered Commits: 0`, `Invalid Commits: 0`, `Latest Commit Number: none`, `Next Expected Commit Number: C0075`, `Transition Anchor Verification: OK`.
 - Flutter domain/widget/Android suites were not re-run for this administrative/tooling change; `1.28.63+1` evidence remains historical and accepted as recorded above.
+
+## AIM-01-A — Android build evidence
+
+For published commit `caad8623004466e1baf44a2ef6cd5f3c76bb8f44`, `flutter build apk --debug --flavor prod` and the synthetic Web build succeeded for `1.28.74+1`. The production debug APK reports package `com.saoudi.thawabiti`, version name `1.28.74` and version code `1`; `apksigner` verifies v2 signing with debug certificate SHA-256 `55787f49f6c58e5dee8319e1cbee67f2f11b8a381cad1698fa7483f9d304a12e`. Its SHA-256 is `a83d11f12967412467d0d87fe4e730730262d4bda4c0eccb38d82c22fa51396d`; Web `version.json` reports `1.28.74` and build `1`.
+
+`adb devices -l` and USB enumeration showed no phone in the physical verification follow-up. The installed package version and signing identity, isolated Android integration, in-place update, cold launch, storage initialization and preservation of personal data are **PENDING** for this APK. No device changes or connectivity changes were made. The later documentation-only application version is not represented as a phone-tested build. M3 remains pending physical verification and owner acceptance.
