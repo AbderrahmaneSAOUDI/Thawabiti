@@ -16,6 +16,8 @@
 
 يعمل التطبيق محليًا وتهيئة Firebase معطّلة افتراضيًا. نُقل إنشاء Firestore Standard وتسجيل Android وإعداد العميل إلى [IMP-08A](TODO/01_SETUP.md#imp-08a). يبقى Web للمعاينة الاصطناعية فقط.
 
+لإعداد موارد Android محليًا في IMP-08A، نزّل ملف إعداد Firebase للتطبيق المسجل في مكان خاص، ثم شغّل `python3 scripts/configure_firebase_android.py PATH_TO_SDK_CONFIG`. يتحقق السكربت من المشروع والحزمة ويولّد ملف موارد متجاهلًا في Git داخل نكهة `prod` وحدها. تظل التهيئة اختيارية وتتطلب `--dart-define=THAWABITI_FIREBASE_CONFIGURED=true`؛ لا تستخدم هذا الإعداد مع نكهة التكامل أو بيانات الاختبار.
+
 يُحفظ `app/pubspec.lock` في Git. من داخل `app/` شغّل `flutter pub get --enforce-lockfile` ثم `flutter gen-l10n` و`dart run build_runner build` و`flutter test`. للتشغيل استخدم `flutter run -d DEVICE_ID` على الهاتف أو `flutter run -d chrome` للمعاينة. راجع [خريطة الشيفرة](docs/09_ARCHITECTURE.md) و[خريطة الاختبارات](docs/11_TESTING.md).
 
 - [المواصفة الرسمية للثوابت اليومية 4.0.0](docs/03_DAILY_CONSTANTS.md)

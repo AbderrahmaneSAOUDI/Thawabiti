@@ -13,6 +13,7 @@ Future<bool> initializeFirebase({
 
   try {
     await Firebase.initializeApp();
+    debugPrint('Firebase initialization succeeded.');
     return true;
   } on Exception {
     // Do not log configuration details or block local startup.
