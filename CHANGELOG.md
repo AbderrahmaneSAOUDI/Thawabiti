@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.28.54+1 - 2026-12-23
+
+- Closed IMP-03 and M1 by owner decision [IMP03-D01](TODO/99_COMPLETED.md#imp03-d01). Android acceptance remains 6/7 on `1.28.52+1`. Real offline verification is [pending and required in IMP-10](TODO/06_TESTING.md#imp-10).
+- Administrative update from `1.28.53+1` only. No build, installation or phone test. IMP-04 remains unauthorized.
+
 ## 1.28.53+1 - 2026-12-23
 
 - Administrative record of [IMP-03 phone verification](docs/11_TESTING.md#imp-03) on 1.28.52+1. Six checks passed, including isolated SQLite reopen. Restored the original APK. Physical offline verification and owner acceptance remain pending. No build or installation of 1.28.53+1.

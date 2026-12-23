@@ -14,8 +14,9 @@
 - **IMP-00 — COMPLETED** وفق [سجل التوحيد](../TODO/99_COMPLETED.md#imp-00).
 - **IMP-01 — COMPLETED** بعد [قبول المالك للإصدار 1.27.44+1](../TODO/99_COMPLETED.md#imp-01-closure) على الهاتف ونجاح الفحوص السبعة.
 - **IMP-02 — COMPLETED**. اكتمل [أساس المجال والزمن](09_ARCHITECTURE.md#imp-02) وأكّد المالك [نجاح فحوص الهاتف الأربعة](11_TESTING.md#imp-02) للإصدار `1.27.49+1`. تغطية AC01/03/06/13 جزئية. لم يُعتمد اجتياز أي معيار من AC01–AC28.
-- **IMP-03 — IMPLEMENTED — AWAITING VERIFICATION / OWNER ACCEPTANCE**. نُفّذ [التخزين المحلي](08_DATABASE.md#imp-03) وفُحصت الجداول التسعة والمعاملات وإعادة فتح الملف. نجحت 6/7 على الهاتف وبقي [التحقق دون اتصال وقبول المالك](11_TESTING.md#imp-03). تغطية AC03 وAC13 وAC14 وAC17 جزئية. تبقى M1 مفتوحة.
-- **IMP-04 — NOT STARTED**. لا تفويض ببدء إدارة الثوابت والمعايير.
+- **IMP-03 — COMPLETED — OWNER ACCEPTED**. اعتمد المالك [التخزين المحلي](08_DATABASE.md#imp-03) و[نتيجة الهاتف 6/7](11_TESTING.md#imp-03). تبقى تغطية AC01 وAC03 وAC06 وAC13 وAC14 وAC17 جزئية.
+- **Milestone M1 — COMPLETED**. اكتملت IMP-00 حتى IMP-03. سمح [IMP03-D01](../TODO/99_COMPLETED.md#imp03-d01) بالإغلاق مع بقاء [اختبار Android دون اتصال](../TODO/06_TESTING.md#imp-10) إلزاميًا في IMP-10.
+- **IMP-04 — NOT STARTED — NOT AUTHORIZED**.
 
 ## مراحل التنفيذ
 

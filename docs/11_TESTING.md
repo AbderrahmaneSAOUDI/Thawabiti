@@ -165,6 +165,10 @@ flutter build web --build-name=1.28.52 --build-number=1
 | Arabic and RTL | PASSED | Screen captures showed «مرحبًا بك في ثوابتي» centered in correct Arabic reading order. Visual check only. |
 | Close and reopen | PASSED | Force-stop followed by COLD, ok, 4706 ms, new process, same database inode and size (98,304 bytes), greeting visible without a storage error. |
 | Isolated SQLite | PASSED | The temporary test APK ran the unchanged storage_test.dart through a result-reporting entry point. Logcat returned `THAWABITI_SQLITE_RESULT=true count=1`. The unique synthetic file reopened with the Arabic parent, exact 9,007,199,254,740,991, three Pending operations including save, and a TimeGuard contradiction at midnight minus 1 ms. The production database checksum was unchanged before and after the test and restoration. |
-| Real offline | PENDING | An active default network was present, Wi-Fi enabled and airplane mode off at both checks. No connectivity changes or reboot. Local SQLite success does not establish offline acceptance. |
+| Real offline | PENDING — DEFERRED TO IMP-10 | An active default network was present, Wi-Fi enabled and airplane mode off at both checks. No connectivity changes or reboot. Local SQLite success does not establish offline acceptance. |
 
-After reinstalling the original APK, the first start command timed out despite MainActivity subsequently resuming. A fresh force-stop and launch returned ok, COLD, 4366 ms, the Arabic greeting and no crash entries for that process. IMP-03 and M1 remain open pending offline verification and owner acceptance. AC13/14/17 remain partial.
+After reinstalling the original APK, the first start command timed out despite MainActivity subsequently resuming. A fresh force-stop and launch returned ok, COLD, 4366 ms, the Arabic greeting and no crash entries for that process. At the time of the check, IMP-03 and M1 were awaiting owner acceptance.
+
+### Owner decision — 2026-12-23
+
+**IMP-03 — COMPLETED · Milestone M1 — COMPLETED**. Owner accepted the implementation and 6/7 physical checks on 1.28.52+1. [IMP03-D01](../TODO/99_COMPLETED.md#imp03-d01) defers only real Android offline verification to the [mandatory IMP-10 task](../TODO/06_TESTING.md#imp-10). This check remains pending. AC01, AC03, AC06, AC13, AC14 and AC17 remain PARTIAL. No acceptance criterion changed to PASSED.
