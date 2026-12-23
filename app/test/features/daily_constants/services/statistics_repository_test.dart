@@ -3,6 +3,7 @@ import 'package:app/core/database/local_outbox.dart';
 import 'package:app/core/time/mod_recurrence.dart';
 import 'package:app/features/daily_constants/models/mod_constant_change.dart';
 import 'package:app/features/daily_constants/models/mod_measurement.dart';
+import 'package:app/features/daily_constants/models/mod_lifecycle_transition.dart';
 import 'package:app/features/daily_constants/repositories/daily_constants_repository.dart';
 import 'package:app/features/daily_constants/services/daily_constants_service.dart';
 import 'package:app/features/daily_constants/services/statistics.dart';
@@ -12,6 +13,60 @@ import 'package:flutter_test/flutter_test.dart';
 import '../repositories/fixtures.dart';
 
 void main() {
+  test('AC11: excuse, pause and archive preserve streak; failure and correction recalculate', () async {
+    final db = await LocalDatabase.open(NativeDatabase.memory());
+    addTearDown(db.close);
+    final repo = DailyConstantsRepository(db);
+    final clock = TestClock(now);
+    final service = DailyConstantsService(repo, clock);
+    await repo.insertConstant(fixture(), LocalOperation('ac11-create'));
+    await service.setDailyValue(
+      operationId: 'ac11-day1',
+      id: id,
+      date: date,
+      value: 1,
+      unit: 'صفحة',
+    );
+    clock.instant += Duration.millisecondsPerDay;
+    await service.saveExcuse(
+      operationId: 'ac11-excuse',
+      id: id,
+      date: '2026-12-20',
+    );
+    await service.changeLifecycle(
+      operationId: 'ac11-pause',
+      id: id,
+      target: LifecycleState.paused,
+    );
+    clock.instant += Duration.millisecondsPerDay;
+    await service.changeLifecycle(
+      operationId: 'ac11-archive',
+      id: id,
+      target: LifecycleState.archived,
+    );
+    clock.instant += Duration.millisecondsPerDay;
+    expect((await service.statistics(id)).currentStreak, 1);
+    await service.changeLifecycle(
+      operationId: 'ac11-resume',
+      id: id,
+      target: LifecycleState.active,
+    );
+    clock.instant += 2 * Duration.millisecondsPerDay;
+    var stats = await service.statistics(id);
+    expect(stats.missed, 1);
+    expect(stats.currentStreak, 0);
+    await service.setDailyValue(
+      operationId: 'ac11-correction',
+      id: id,
+      date: '2026-12-23',
+      value: 1,
+      unit: 'صفحة',
+    );
+    stats = await service.statistics(id);
+    expect(stats.missed, 0);
+    expect(stats.completed, 2);
+    expect(stats.currentStreak, 2);
+  });
   test(
     'measurement report uses original dates and keeps excuses separate',
     () async {
