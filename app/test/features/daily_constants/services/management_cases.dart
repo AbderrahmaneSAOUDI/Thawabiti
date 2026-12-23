@@ -229,7 +229,12 @@ void memoryCases() {
             Recurrence.weeklyQuota(3),
           ),
         );
-        final moved = await service.updateActivation(initial);
+        final initialPreview = await service.preview(initial);
+        clock.instant++;
+        final moved = await service.updateActivation(
+          initial,
+          confirmed: initialPreview,
+        );
         final value = (await service.constant(key))!;
         expect(value.criteriaVersions.single.effectiveAt, value.activationAt);
         expect(value.criteriaVersions.single.recurrence.weeklyQuota, 3);
@@ -407,6 +412,85 @@ void memoryCases() {
     );
     expect(await operations(), containsAll(old));
   });
+  test(
+    'confirmed cancellation after 1ms cannot be redirected to a replacement',
+    () async {
+      await repo.insertConstant(fixture(), LocalOperation('legacy'));
+      await service.scheduleCriteriaChange(
+        const ScheduleCriteria('schedule', id, simple),
+      );
+      const cancel = CancelCriteria('cancel', id, 2);
+      final preview = await service.preview(cancel);
+      clock.instant++;
+      final receipt = await service.cancelCriteriaChange(
+        cancel,
+        confirmed: preview,
+      );
+      expect(receipt.savedAt, clock.instant);
+      expect(receipt.effectiveAt, isNull);
+      expect((await service.constant(id))!.lastVersionNo, 2);
+      final replacement = await service.scheduleCriteriaChange(
+        const ScheduleCriteria('replacement', id, simple),
+      );
+      expect(replacement.version, 3);
+      final snapshot = await operations();
+      await expectLater(
+        service.cancelCriteriaChange(
+          const CancelCriteria('other', id, 3),
+          confirmed: preview,
+        ),
+        throwsA(ChangeFailure.stalePreview),
+      );
+      await expectLater(
+        service.cancelCriteriaChange(
+          const CancelCriteria('other', id, 2),
+          confirmed: preview,
+        ),
+        throwsA(ChangeFailure.wrongVersion),
+      );
+      expect(
+        await service.cancelCriteriaChange(cancel, confirmed: preview),
+        receipt,
+      );
+      expect(
+        (await service.constant(id))!.futureAt(clock.instant)!.versionNo,
+        3,
+      );
+      expect(await operations(), snapshot);
+    },
+  );
+  test('changing only the future boundary invalidates cancellation', () async {
+    await repo.insertConstant(fixture(history: true), LocalOperation('legacy'));
+    const cancel = CancelCriteria('cancel', id, 3);
+    final preview = await service.preview(cancel);
+    // Simulate a changed snapshot with identical criteria and timestamps.
+    await db.customStatement(
+      'UPDATE criteria_versions SET effective_at = effective_at + 86400000 WHERE version_no = 3',
+    );
+    await expectLater(
+      service.cancelCriteriaChange(cancel, confirmed: preview),
+      throwsA(ChangeFailure.stalePreview),
+    );
+    expect(await operations(), hasLength(1));
+  });
+  test('same millisecond edit requires a new cancellation preview', () async {
+    await repo.insertConstant(fixture(), LocalOperation('legacy'));
+    await service.scheduleCriteriaChange(
+      const ScheduleCriteria('schedule', id, simple),
+    );
+    const cancel = CancelCriteria('cancel', id, 2);
+    final preview = await service.preview(cancel);
+    await service.editCriteriaChange(const EditFuture('edit', id, 2, changed));
+    final snapshot = await operations();
+    await expectLater(
+      service.cancelCriteriaChange(cancel, confirmed: preview),
+      throwsA(ChangeFailure.stalePreview),
+    );
+    expect(await operations(), snapshot);
+    final fresh = await service.preview(cancel);
+    expect(Criteria.from(fresh.pending!).sameAs(changed), isTrue);
+    await service.cancelCriteriaChange(cancel, confirmed: fresh);
+  });
   test('editing and cancelling close exactly at effect, checkpoint blocks rollback', () async {
     await repo.insertConstant(fixture(), LocalOperation('legacy'));
     final result = await service.scheduleCriteriaChange(
@@ -416,20 +500,26 @@ void memoryCases() {
     const edit = EditFuture('edit', id, 2, changed);
     const cancel = CancelCriteria('cancel', id, 2);
     final preview = await service.preview(edit);
-    await service.preview(cancel);
+    final cancellation = await service.preview(cancel);
     clock.instant++;
     await expectLater(
       service.editCriteriaChange(edit, confirmed: preview),
       throwsA(ChangeFailure.wrongVersion),
     );
     await expectLater(
-      service.cancelCriteriaChange(cancel),
+      service.cancelCriteriaChange(cancel, confirmed: cancellation),
       throwsA(ChangeFailure.wrongVersion),
     );
+    clock.instant++;
+    await expectLater(
+      service.cancelCriteriaChange(cancel, confirmed: cancellation),
+      throwsA(ChangeFailure.wrongVersion),
+    );
+    clock.instant--;
     await repo.observe(clock);
     clock.instant--;
     await expectLater(
-      service.cancelCriteriaChange(cancel),
+      service.cancelCriteriaChange(cancel, confirmed: cancellation),
       throwsA(ChangeFailure.untrustedTime),
     );
     await expectLater(
@@ -493,15 +583,20 @@ void memoryCases() {
       await db.customStatement('DROP TRIGGER interrupt');
       await service.scheduleCriteriaChange(schedule);
       final before = await operations();
-      await fail('sync_outbox');
+      final cancel = CancelCriteria('cancel', key, 2);
+      final preview = await service.preview(cancel);
+      final parents = await db.select(db.dailyConstants).get();
+      final versions = await db.select(db.criteriaVersions).get();
+      final checkpoint = (await repo.checkpoint())!.acceptedThrough;
+      clock.instant++;
+      await fail('sync_outbox', when: "WHEN NEW.operation_id='cancel'");
       await expectLater(
-        service.cancelCriteriaChange(CancelCriteria('cancel', key, 2)),
+        service.cancelCriteriaChange(cancel, confirmed: preview),
         throwsA(StorageFailure.write),
       );
-      expect(
-        (await service.constant(key))!.futureAt(clock.instant)!.versionNo,
-        2,
-      );
+      expect(await db.select(db.dailyConstants).get(), parents);
+      expect(await db.select(db.criteriaVersions).get(), versions);
+      expect((await repo.checkpoint())!.acceptedThrough, checkpoint);
       expect(await operations(), before);
     },
   );

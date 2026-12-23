@@ -273,6 +273,10 @@ final class ChangePreview {
     };
   }
 
+  // Cancellation takes effect at save, but targets a fixed future boundary.
+  int get _confirmationBoundary =>
+      request is CancelCriteria ? pending!.effectiveAt : effectiveAt;
+
   void checkConfirmation(ChangePreview? confirmed) {
     if (!startsToday && confirmed == null) return;
     if (confirmed == null) throw ChangeFailure.confirmationRequired;
@@ -292,8 +296,10 @@ final class ChangePreview {
         (current != null &&
             !Criteria.from(current!)
                 .sameAs(Criteria.from(confirmed.current!))) ||
-        confirmed.lacksTimeOpportunity != lacksTimeOpportunity ||
-        (!startsToday && confirmed.effectiveAt != effectiveAt)) {
+        (request is! CancelCriteria &&
+            confirmed.lacksTimeOpportunity != lacksTimeOpportunity) ||
+        (!startsToday &&
+            confirmed._confirmationBoundary != _confirmationBoundary)) {
       throw ChangeFailure.stalePreview;
     }
   }

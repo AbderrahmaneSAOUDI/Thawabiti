@@ -8,6 +8,66 @@ import '../repositories/fixtures.dart';
 
 void main() {
   const simple = Criteria(Measurement.boolean(), Recurrence.daily());
+  test('confirmation tolerates elapsed time before a fixed boundary', () {
+    final history = fixture(history: true);
+    final clock = TestClock(now);
+    for (final request in [
+      const CreateConstant('create', 'اسم', simple),
+      const ScheduleCriteria('schedule', id, simple),
+      const EditFuture('edit', id, 3, simple),
+      const CancelCriteria('cancel', id, 3),
+    ]) {
+      final before = switch (request) {
+        CreateConstant() => null,
+        EditFuture() || CancelCriteria() => history,
+        _ => fixture(),
+      };
+      clock.instant = now;
+      final preview = ChangePreview.plan(request, before, clock.nowUtcMs());
+      clock.instant++;
+      ChangePreview.plan(
+        request,
+        before,
+        clock.nowUtcMs(),
+      ).checkConfirmation(preview);
+    }
+  });
+  test('crossing an active time target does not change cancellation', () {
+    final history = fixture(
+      history: true,
+      measure: Measurement.time(TimeComparison.before, 1),
+    );
+    const cancel = CancelCriteria('cancel', id, 3);
+    final preview = ChangePreview.plan(cancel, history, now);
+    ChangePreview.plan(
+      cancel,
+      history,
+      midnight + 60000,
+    ).checkConfirmation(preview);
+  });
+  test('cancellation still checks date, constant and operation identity', () {
+    final history = fixture(history: true);
+    const cancel = CancelCriteria('cancel', id, 3);
+    final preview = ChangePreview.plan(cancel, history, now);
+    for (final plan in [
+      ChangePreview.plan(cancel, history, now + Duration.millisecondsPerDay),
+      ChangePreview.plan(
+        const CancelCriteria('different', id, 3),
+        history,
+        now,
+      ),
+      ChangePreview.plan(
+        const CancelCriteria('cancel', otherId, 3),
+        fixture(key: otherId, history: true),
+        now,
+      ),
+    ]) {
+      expect(
+        () => plan.checkConfirmation(preview),
+        throwsA(ChangeFailure.stalePreview),
+      );
+    }
+  });
   ChangePreview today(Measurement m, int at) => ChangePreview.plan(
     CreateConstant(
       'a',

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.28.56+1 - 2026-12-23
+
+- Fixed [IMP04-R01](docs/11_TESTING.md#imp04-r01). Confirming cancellation later on the same logical day succeeds while the previewed criteria version remains unchanged and future. Receipt and schema 1 stay compatible.
+
 ## 1.28.55+1 - 2026-12-23
 
 - Implemented [IMP-04 local constants and criteria management](docs/09_ARCHITECTURE.md#imp-04), including activation previews, protected version history, one future change and durable retries on schema 1.

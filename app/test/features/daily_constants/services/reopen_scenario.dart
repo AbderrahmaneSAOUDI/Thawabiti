@@ -57,7 +57,23 @@ Future<void> checkManagementReopen(Directory sandbox) async {
     expect(pending.createdAt, second.savedAt);
     expect(pending.updatedAt, edited.savedAt);
     expect(pending.measurement.type, MeasurementType.boolean);
-    await service.cancelCriteriaChange(CancelCriteria('cancel', key, 2));
+    final cancel = CancelCriteria('cancel', key, 2);
+    final preview = await service.preview(cancel);
+    clock.instant += 5000;
+    final receipt = await service.cancelCriteriaChange(
+      cancel,
+      confirmed: preview,
+    );
+    expect(receipt, (
+      id: key,
+      version: 2,
+      savedAt: clock.instant,
+      effectiveAt: null,
+    ));
+    expect(
+      await service.cancelCriteriaChange(cancel, confirmed: preview),
+      receipt,
+    );
     expect((await service.constant(key))!.lastVersionNo, 2);
     final third = await service.scheduleCriteriaChange(
       ScheduleCriteria('third', key, next),
