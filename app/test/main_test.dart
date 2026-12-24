@@ -23,7 +23,10 @@ void main() {
     final context = tester.element(arabic);
     expect(Theme.of(context).useMaterial3, isTrue);
     expect(Directionality.of(context), TextDirection.rtl);
-    expect(tester.getCenter(arabic), tester.getCenter(find.byType(Scaffold)));
+    expect(
+      tester.getCenter(arabic).dx,
+      tester.getCenter(find.byType(Scaffold)).dx,
+    );
 
     final container = ProviderScope.containerOf(context, listen: false);
     final controller = container.read(localeProvider.notifier);
@@ -38,6 +41,30 @@ void main() {
     controller.select(const Locale('ar'));
     await tester.pumpAndSettle();
     expect(arabic, findsOneWidget);
+  });
+
+  testWidgets('shows the installed version alongside the greeting', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          app.appVersionProvider.overrideWith((ref) async => '4.5.6'),
+        ],
+        child: const app.ThawabitiApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('مرحبًا بك في ثوابتي'), findsOneWidget);
+    expect(find.text('v4.5.6'), findsOneWidget);
+    final context = tester.element(find.text('مرحبًا بك في ثوابتي'));
+    ProviderScope.containerOf(
+      context,
+      listen: false,
+    ).read(localeProvider.notifier).select(const Locale('en'));
+    await tester.pumpAndSettle();
+    expect(find.text('Welcome to Thawabiti'), findsOneWidget);
+    expect(find.text('v4.5.6'), findsOneWidget);
   });
 
   testWidgets('Arabic wraps on a narrow display with large text', (
