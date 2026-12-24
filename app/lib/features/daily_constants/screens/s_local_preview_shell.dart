@@ -4,6 +4,7 @@ import '../../../core/localization/generated/app_localizations.dart';
 import '../services/schedule_resolver.dart';
 import '../services/completion_evaluator.dart';
 import '../services/weekly_quota_evaluator.dart';
+import '../models/mod_lifecycle_transition.dart';
 import 's_today_overview.dart';
 import 's_statistics_overview.dart';
 
@@ -34,9 +35,7 @@ final class _LocalPreviewShellState extends State<LocalPreviewShell> {
   Widget build(BuildContext context) {
     final labels = AppLocalizations.of(context);
     final scaler = MediaQuery.textScalerOf(context);
-    final names = widget.snapshot.schedules.values
-        .map((s) => s.constant.name)
-        .toList();
+    final schedules = widget.snapshot.schedules.values;
     final page = switch (selected) {
       0 => TodayOverview(
         snapshot: widget.snapshot,
@@ -50,8 +49,23 @@ final class _LocalPreviewShellState extends State<LocalPreviewShell> {
             labels.constantsTitle,
             style: Theme.of(context).textTheme.headlineMedium,
           ),
-          if (names.isEmpty) Text(labels.noConstants),
-          for (final name in names) Card(child: ListTile(title: Text(name))),
+          if (schedules.isEmpty) Text(labels.noConstants),
+          for (final schedule in schedules)
+            Card(
+              child: ListTile(
+                title: Text(schedule.constant.name),
+                subtitle: Text(switch (widget.snapshot.time.trustedNow == null
+                    ? null
+                    : schedule.resolveLifecycle(
+                        widget.snapshot.time.trustedNow!,
+                      )) {
+                  LifecycleState.active => labels.lifecycleActive,
+                  LifecycleState.paused => labels.lifecyclePaused,
+                  LifecycleState.archived => labels.lifecycleArchived,
+                  null => labels.lifecycleUnknown,
+                }),
+              ),
+            ),
         ],
       ),
       3 => StatisticsOverview(entries: widget.statistics),

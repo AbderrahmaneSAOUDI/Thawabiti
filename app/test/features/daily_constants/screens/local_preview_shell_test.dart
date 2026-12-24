@@ -2,6 +2,8 @@ import 'package:app/core/localization/generated/app_localizations.dart';
 import 'package:app/core/preferences/display_preferences.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:app/core/time/time_guard.dart';
+import 'package:app/core/time/mod_time_checkpoint.dart';
+import 'package:app/features/daily_constants/models/mod_lifecycle_transition.dart';
 import 'package:app/features/daily_constants/screens/s_local_preview_shell.dart';
 import 'package:app/features/daily_constants/services/schedule_resolver.dart';
 import 'package:app/local_ui_preview.dart';
@@ -11,6 +13,47 @@ import 'package:material_ui/material_ui.dart';
 import '../repositories/fixtures.dart';
 
 void main() {
+  testWidgets('constant lifecycle is resolved only with trusted time', (
+    tester,
+  ) async {
+    final sample = fixture();
+    Widget build(TimeGuard time) => MaterialApp(
+      locale: const Locale('en'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      home: LocalPreviewShell(
+        snapshot: ScheduleSnapshot(time, {
+          sample.id: ScheduleResolver(sample, [
+            LifecycleTransition(
+              constantId: sample.id,
+              transitionNo: 1,
+              targetState: LifecycleState.paused,
+              occurredAt: midnight,
+            ),
+          ], time),
+        }),
+      ),
+    );
+    await tester.pumpWidget(build(TimeGuard.check(now)));
+    await tester.tap(find.text('Constants').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Paused'), findsOneWidget);
+    await tester.pumpWidget(
+      build(
+        TimeGuard.check(
+          now,
+          previous: TimeCheckpoint(midnight + Duration.millisecondsPerDay),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Paused'), findsNothing);
+    expect(
+      find.text('Status unavailable while the clock is inconsistent.'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('synthetic preview navigates four sections without writing', (
     tester,
   ) async {
