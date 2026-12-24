@@ -42,6 +42,27 @@ final class GoogleFirebaseGateway implements AuthGateway {
   }
 
   @override
+  Future<String?> refreshSessionUid() async {
+    _checkPlatform();
+    final auth = FirebaseAuth.instance;
+    final user = auth.currentUser;
+    if (user == null) return null;
+    String? token;
+    try {
+      token = await user.getIdToken(true);
+    } on FirebaseAuthException catch (error) {
+      if (error.code == 'network-request-failed') {
+        throw OwnerAuthFailure.networkUnavailable;
+      }
+      rethrow;
+    }
+    if (token == null || token.isEmpty || auth.currentUser?.uid != user.uid) {
+      return null;
+    }
+    return user.uid;
+  }
+
+  @override
   Future<void> signOut() async {
     _checkPlatform();
     try {

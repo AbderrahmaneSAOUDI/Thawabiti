@@ -6,6 +6,9 @@ final class FakeGateway implements AuthGateway {
   int signedIn = 0;
   int signedOut = 0;
   bool fail = false;
+  bool refreshFailure = false;
+  bool networkUnavailable = false;
+  int refreshes = 0;
   @override
   Future<String> signIn() async {
     signedIn++;
@@ -16,6 +19,14 @@ final class FakeGateway implements AuthGateway {
   @override
   Future<void> signOut() async {
     signedOut++;
+  }
+
+  @override
+  Future<String?> refreshSessionUid() async {
+    refreshes++;
+    if (networkUnavailable) throw OwnerAuthFailure.networkUnavailable;
+    if (refreshFailure) throw StateError('synthetic refresh failure');
+    return uid.isEmpty ? null : uid;
   }
 }
 
@@ -61,5 +72,33 @@ void main() {
       throwsA(OwnerAuthFailure.invalidIdentity),
     );
     expect(gateway.signedOut, 2);
+  });
+  test('restored session requires a fresh matching identity', () async {
+    final gateway = FakeGateway();
+    final service = OwnerAuthService(gateway);
+    await service.verifySession('synthetic-owner');
+    expect(gateway.refreshes, 1);
+    gateway.networkUnavailable = true;
+    await expectLater(service.verifySession('synthetic-owner'), throwsA(OwnerAuthFailure.networkUnavailable));
+    expect(gateway.signedOut, 0);
+    gateway.networkUnavailable = false;
+    gateway.uid = 'different-account';
+    await expectLater(
+      service.verifySession('synthetic-owner'),
+      throwsA(OwnerAuthFailure.unauthorized),
+    );
+    expect(gateway.signedOut, 1);
+    gateway.uid = 'synthetic-owner';
+    gateway.refreshFailure = true;
+    await expectLater(
+      service.verifySession('synthetic-owner'),
+      throwsStateError,
+    );
+    expect(gateway.signedOut, 2);
+    await expectLater(
+      service.verifySession(null),
+      throwsA(OwnerAuthFailure.ownerNotApproved),
+    );
+    expect(gateway.signedOut, 3);
   });
 }
