@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "^(startup|resume)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 .agents/bin/session_snapshot.py",
+            "commandWindows": "py -3 .agents/bin/session_snapshot.py",
+            "timeout": 3
+          }
+        ]
+      }
+    ]
+  }
+}

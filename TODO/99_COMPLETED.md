@@ -1,5 +1,6 @@
 # Completed
 
+- [x] 2026-12-24 — Tested the portable agents kit on Fedora. Five packaging tests, seven skill validations, 38 project Python tests, analysis and 230 Flutter tests passed in the working tree. In an isolated trusted project Codex discovered the hook pending trust and Gemini loaded both startup paths. Verified 41 archived files against f4def15.
 - [x] 2026-12-24 — Gemini CLI 0.72.1 loaded the project settings, AGENTS import and seven shared skills. Its planner and runner executed startup and resume locally on Fedora. 38 Python tests, 230 Flutter tests and analysis passed in the working tree. Usage fixtures only, no live model request.
 - [x] 2026-12-24 — Verified local Codex counters and bounded map retrieval. IMP-08A search returned 1826 bytes vs 4238 with full matching lines. 35 Python tests, 228 Flutter tests and analysis passed on Fedora.
 - [x] 2026-12-24 — Codex project configuration read back at 3500 tokens per tool output. Verified startup and resume commands directly, bounded output and failure status. 32 Python tests and 228 Flutter tests passed on Fedora, analysis clean. Automatic SessionStart awaits trust.
