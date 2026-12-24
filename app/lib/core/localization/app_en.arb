@@ -114,5 +114,9 @@
   "pauseConstant": "Pause",
   "resumeConstant": "Resume",
   "archiveConstant": "Archive",
-  "reactivateConstant": "Reactivate"
+  "reactivateConstant": "Reactivate",
+  "recordBoolean": "Record result",
+  "booleanYes": "Yes",
+  "booleanNo": "No",
+  "recordAfterActivation": "This result concerns activity after activation."
 }

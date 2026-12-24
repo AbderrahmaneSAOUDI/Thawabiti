@@ -2,6 +2,7 @@ import 'package:app/core/database/local_database.dart';
 import 'package:app/core/database/local_outbox.dart';
 import 'package:app/core/localization/generated/app_localizations.dart';
 import 'package:app/features/daily_constants/repositories/daily_constants_repository.dart';
+import 'package:app/features/daily_constants/models/mod_measurement.dart';
 import 'package:app/features/daily_constants/screens/s_local_today.dart';
 import 'package:app/features/daily_constants/services/daily_constants_service.dart';
 import 'package:drift/native.dart';
@@ -41,6 +42,79 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('Completed provisionally'), findsOneWidget);
     expect(find.textContaining('Actual / target: 2 / 1'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await db.close();
+  });
+  testWidgets('records Boolean and refreshes after SQLite commits', (
+    tester,
+  ) async {
+    final db = await LocalDatabase.open(NativeDatabase.memory());
+    final repository = DailyConstantsRepository(db);
+    await repository.insertConstant(
+      fixture(measure: const Measurement.boolean()),
+      LocalOperation('create'),
+    );
+    final service = DailyConstantsService(repository, TestClock(now));
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: Scaffold(body: LocalToday(service: service)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('قراءة تجريبية'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Yes'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Completed provisionally'), findsNothing);
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Completed provisionally'), findsOneWidget);
+    expect((await db.select(db.dailyRecords).get()).single.actualValue, 1);
+    await tester.pumpWidget(const SizedBox());
+    await db.close();
+  });
+  testWidgets('failed Boolean save retains selection and retries safely', (
+    tester,
+  ) async {
+    final db = await LocalDatabase.open(NativeDatabase.memory());
+    final repository = DailyConstantsRepository(db);
+    await repository.insertConstant(
+      fixture(measure: const Measurement.boolean()),
+      LocalOperation('create'),
+    );
+    final service = DailyConstantsService(repository, TestClock(now));
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: Scaffold(body: LocalToday(service: service)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await db.customStatement(
+      "CREATE TEMP TRIGGER reject_record_outbox BEFORE INSERT ON sync_outbox WHEN NEW.entity_type = 'daily_records' BEGIN SELECT RAISE(ABORT, 'synthetic'); END",
+    );
+    await tester.tap(find.text('قراءة تجريبية'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Yes'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.text('Record result'), findsOneWidget);
+    expect(await db.select(db.dailyRecords).get(), isEmpty);
+    expect(
+      tester.widget<RadioGroup<bool>>(find.byType(RadioGroup<bool>)).groupValue,
+      isTrue,
+    );
+    await db.customStatement('DROP TRIGGER reject_record_outbox');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Completed provisionally'), findsOneWidget);
+    expect(await db.select(db.dailyRecords).get(), hasLength(1));
     await tester.pumpWidget(const SizedBox());
     await db.close();
   });

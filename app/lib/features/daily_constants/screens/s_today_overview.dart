@@ -15,10 +15,12 @@ final class TodayOverview extends StatelessWidget {
     required this.snapshot,
     this.dailyResults = const {},
     this.weeklyResults = const {},
+    this.onRecord,
   });
   final ScheduleSnapshot snapshot;
   final Map<String, DailyEvaluation> dailyResults;
   final Map<String, WeeklyQuotaEvaluation> weeklyResults;
+  final void Function(ScheduledDay day)? onRecord;
 
   @override
   Widget build(BuildContext context) {
@@ -32,6 +34,10 @@ final class TodayOverview extends StatelessWidget {
       if (!day.structurallyEligible || day.isProjection) continue;
       final item = _TodayItem(
         schedule.constant.name,
+        day,
+        day.criteria?.measurement.type == MeasurementType.boolean
+            ? onRecord
+            : null,
         day.criteria?.measurement.type,
         dailyResults[schedule.constant.id],
         weeklyResults[schedule.constant.id],
@@ -87,7 +93,16 @@ final class _Section extends StatelessWidget {
 }
 
 final class _TodayItem {
-  const _TodayItem(this.name, this.measurementType, this.daily, this.weekly);
+  const _TodayItem(
+    this.name,
+    this.day,
+    this.onRecord,
+    this.measurementType,
+    this.daily,
+    this.weekly,
+  );
+  final ScheduledDay day;
+  final void Function(ScheduledDay)? onRecord;
   final String name;
   final MeasurementType? measurementType;
   final DailyEvaluation? daily;
@@ -144,6 +159,7 @@ final class _ResultCard extends StatelessWidget {
     return Card(
       child: ListTile(
         title: Text(item.name),
+        onTap: item.onRecord == null ? null : () => item.onRecord!(item.day),
         subtitle: lines.isEmpty ? null : Text(lines.join('\n')),
       ),
     );

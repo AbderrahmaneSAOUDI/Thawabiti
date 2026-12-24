@@ -114,5 +114,9 @@
   "pauseConstant": "إيقاف",
   "resumeConstant": "استئناف",
   "archiveConstant": "أرشفة",
-  "reactivateConstant": "إعادة تفعيل"
+  "reactivateConstant": "إعادة تفعيل",
+  "recordBoolean": "تسجيل النتيجة",
+  "booleanYes": "نعم",
+  "booleanNo": "لا",
+  "recordAfterActivation": "تخص هذه النتيجة النشاط بعد التفعيل."
 }

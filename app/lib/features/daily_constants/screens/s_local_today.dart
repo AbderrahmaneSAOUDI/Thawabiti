@@ -1,4 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:uuid/uuid.dart';
+
+import '../models/mod_measurement.dart';
+import '../services/schedule_resolver.dart';
 
 import '../../../core/localization/generated/app_localizations.dart';
 import '../services/daily_constants_service.dart';
@@ -13,7 +17,21 @@ final class LocalToday extends StatefulWidget {
 }
 
 final class _LocalTodayState extends State<LocalToday> {
-  late final facts = widget.service.todayFacts();
+  late var facts = widget.service.todayFacts();
+  Future<void> record(ScheduledDay day) async {
+    if (day.criteria?.measurement.type != MeasurementType.boolean) return;
+    await showDialog<void>(
+      context: context,
+      builder: (context) =>
+          _BooleanRecording(service: widget.service, day: day),
+    );
+    if (mounted) {
+      setState(() {
+        facts = widget.service.todayFacts();
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) => FutureBuilder(
     future: facts,
@@ -31,7 +49,105 @@ final class _LocalTodayState extends State<LocalToday> {
         snapshot: result.snapshot,
         dailyResults: result.daily,
         weeklyResults: result.weekly,
+        onRecord: record,
       );
     },
   );
+}
+
+final class _BooleanRecording extends StatefulWidget {
+  const _BooleanRecording({required this.service, required this.day});
+  final DailyConstantsService service;
+  final ScheduledDay day;
+  @override
+  State<_BooleanRecording> createState() => _BooleanRecordingState();
+}
+
+final class _BooleanRecordingState extends State<_BooleanRecording> {
+  bool? value;
+  bool confirmed = false;
+  bool saving = false;
+  bool failed = false;
+  String operationId = const Uuid().v4();
+  @override
+  Widget build(BuildContext context) {
+    final labels = AppLocalizations.of(context);
+    final partial = widget.day.periodStart! > widget.day.dayStart;
+    return AlertDialog(
+      title: Text(labels.recordBoolean),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          RadioGroup<bool>(
+            groupValue: value,
+            onChanged: (v) {
+              if (saving) return;
+              setState(() {
+                value = v;
+                operationId = const Uuid().v4();
+              });
+            },
+            child: Column(
+              children: [
+                RadioListTile<bool>(
+                  value: true,
+                  title: Text(labels.booleanYes),
+                ),
+                RadioListTile<bool>(
+                  value: false,
+                  title: Text(labels.booleanNo),
+                ),
+              ],
+            ),
+          ),
+          if (partial)
+            CheckboxListTile(
+              value: confirmed,
+              onChanged: saving
+                  ? null
+                  : (v) => setState(() {
+                      confirmed = v ?? false;
+                      operationId = const Uuid().v4();
+                    }),
+              title: Text(labels.recordAfterActivation),
+            ),
+          if (failed) Text(labels.constantSaveFailed),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: saving ? null : () => Navigator.pop(context),
+          child: Text(labels.cancel),
+        ),
+        TextButton(
+          onPressed: saving || value == null || (partial && !confirmed)
+              ? null
+              : () async {
+                  setState(() {
+                    saving = true;
+                    failed = false;
+                  });
+                  try {
+                    await widget.service.setDailyValue(
+                      operationId: operationId,
+                      id: widget.day.constantId,
+                      date: widget.day.date,
+                      value: value!,
+                      confirmAfterActivation: confirmed,
+                    );
+                    if (context.mounted) Navigator.pop(context);
+                  } catch (_) {
+                    if (mounted) {
+                      setState(() {
+                        saving = false;
+                        failed = true;
+                      });
+                    }
+                  }
+                },
+          child: Text(labels.save),
+        ),
+      ],
+    );
+  }
 }
