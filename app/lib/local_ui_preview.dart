@@ -14,6 +14,7 @@ import 'features/daily_constants/models/mod_measurement.dart';
 import 'features/daily_constants/screens/s_local_preview_shell.dart';
 import 'features/daily_constants/screens/s_statistics_overview.dart';
 import 'features/daily_constants/services/statistics.dart';
+import 'features/daily_constants/services/completion_evaluator.dart';
 import 'features/daily_constants/services/schedule_resolver.dart';
 
 /// Synthetic Web-only preview. No SQLite, Firebase or user data is opened.
@@ -49,6 +50,14 @@ Future<void> main() async {
     criteriaVersions: [version],
   );
   final time = TimeGuard.check(now);
+  final schedule = ScheduleResolver(sample, [], time);
+  final dailyResults = time.logicalDate == null
+      ? <String, DailyEvaluation>{}
+      : {
+          id: const CompletionEvaluator().evaluate(
+            schedule.resolveDay(time.logicalDate!),
+          ),
+        };
   DisplayPreferencesStore? store;
   var storageFailed = false;
   try {
@@ -60,15 +69,14 @@ Future<void> main() async {
     SyntheticPreviewApp(
       store: store,
       storageFailed: storageFailed,
+      dailyResults: dailyResults,
       statistics: [
         StatisticsEntry(
           sample.name,
           deriveConstantStatistics([], currentUnit: StreakUnit.day),
         ),
       ],
-      snapshot: ScheduleSnapshot(time, {
-        id: ScheduleResolver(sample, [], time),
-      }),
+      snapshot: ScheduleSnapshot(time, {id: schedule}),
     ),
   );
 }
@@ -80,11 +88,13 @@ final class SyntheticPreviewApp extends StatefulWidget {
     this.store,
     this.storageFailed = false,
     this.statistics = const [],
+    this.dailyResults = const {},
   });
   final ScheduleSnapshot snapshot;
   final DisplayPreferencesStore? store;
   final bool storageFailed;
   final List<StatisticsEntry> statistics;
+  final Map<String, DailyEvaluation> dailyResults;
 
   @override
   State<SyntheticPreviewApp> createState() => _SyntheticPreviewAppState();
@@ -145,6 +155,7 @@ final class _SyntheticPreviewAppState extends State<SyntheticPreviewApp> {
         return LocalPreviewShell(
           snapshot: widget.snapshot,
           statistics: widget.statistics,
+          dailyResults: widget.dailyResults,
           action: Row(
             mainAxisSize: MainAxisSize.min,
             children: [

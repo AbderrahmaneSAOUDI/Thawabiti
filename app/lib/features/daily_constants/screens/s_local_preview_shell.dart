@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/localization/generated/app_localizations.dart';
 import '../services/schedule_resolver.dart';
+import '../services/completion_evaluator.dart';
+import '../services/weekly_quota_evaluator.dart';
 import 's_today_overview.dart';
 import 's_statistics_overview.dart';
 
@@ -12,10 +14,14 @@ final class LocalPreviewShell extends StatefulWidget {
     required this.snapshot,
     this.action,
     this.statistics = const [],
+    this.dailyResults = const {},
+    this.weeklyResults = const {},
   });
   final ScheduleSnapshot snapshot;
   final Widget? action;
   final List<StatisticsEntry> statistics;
+  final Map<String, DailyEvaluation> dailyResults;
+  final Map<String, WeeklyQuotaEvaluation> weeklyResults;
 
   @override
   State<LocalPreviewShell> createState() => _LocalPreviewShellState();
@@ -32,7 +38,11 @@ final class _LocalPreviewShellState extends State<LocalPreviewShell> {
         .map((s) => s.constant.name)
         .toList();
     final page = switch (selected) {
-      0 => TodayOverview(snapshot: widget.snapshot),
+      0 => TodayOverview(
+        snapshot: widget.snapshot,
+        dailyResults: widget.dailyResults,
+        weeklyResults: widget.weeklyResults,
+      ),
       1 => ListView(
         padding: const EdgeInsets.all(20),
         children: [

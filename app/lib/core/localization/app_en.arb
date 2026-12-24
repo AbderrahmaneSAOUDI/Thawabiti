@@ -33,5 +33,18 @@
   "longestWeeklyStreak": "Longest weekly streak",
   "daysUnit": "days",
   "weeksUnit": "weeks",
-  "includedConstants": "Constants included"
+  "includedConstants": "Constants included",
+  "statusPending": "Pending",
+  "statusCompleted": "Completed",
+  "statusCompletedProvisional": "Completed provisionally",
+  "statusMissed": "Missed",
+  "statusExcused": "Excused",
+  "actualAndTarget": "Actual / target",
+  "progress": "Progress",
+  "weeklyProgress": "Weekly progress / effective quota",
+  "abstinenceWarning": "A violation was recorded today.",
+  "millisecondsUnit": "ms",
+  "dailyResult": "Daily result",
+  "weeklyResult": "Weekly result",
+  "statusExcusedProvisional": "Excused provisionally"
 }

@@ -33,5 +33,18 @@
   "longestWeeklyStreak": "أطول سلسلة أسبوعية",
   "daysUnit": "أيام",
   "weeksUnit": "أسابيع",
-  "includedConstants": "الثوابت الداخلة في المعدل"
+  "includedConstants": "الثوابت الداخلة في المعدل",
+  "statusPending": "قيد الانتظار",
+  "statusCompleted": "مكتمل",
+  "statusCompletedProvisional": "مكتمل مبدئيًا",
+  "statusMissed": "فائت",
+  "statusExcused": "بعذر",
+  "actualAndTarget": "الفعلي / الهدف",
+  "progress": "التقدم",
+  "weeklyProgress": "تقدم الأسبوع / الحصة الفعلية",
+  "abstinenceWarning": "سُجلت مخالفة خلال اليوم.",
+  "millisecondsUnit": "مللي ثانية",
+  "dailyResult": "نتيجة اليوم",
+  "weeklyResult": "نتيجة الأسبوع",
+  "statusExcusedProvisional": "بعذر مبدئيًا"
 }
