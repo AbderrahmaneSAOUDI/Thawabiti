@@ -78,5 +78,10 @@
   "measurementDuration": "Duration",
   "measurementQuantity": "Quantity",
   "durationTarget": "Target (milliseconds)",
-  "storageUnit": "Quantity storage unit"
+  "storageUnit": "Quantity storage unit",
+  "measurementTime": "Time",
+  "timeBefore": "Before",
+  "timeAt": "At",
+  "timeAfter": "After",
+  "timeTarget": "Target time (HH:mm)"
 }

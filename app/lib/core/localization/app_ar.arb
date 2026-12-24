@@ -78,5 +78,10 @@
   "measurementDuration": "مدة",
   "measurementQuantity": "كمية",
   "durationTarget": "الهدف (مللي ثانية)",
-  "storageUnit": "وحدة تخزين الكمية"
+  "storageUnit": "وحدة تخزين الكمية",
+  "measurementTime": "وقت",
+  "timeBefore": "قبل",
+  "timeAt": "عند",
+  "timeAfter": "بعد",
+  "timeTarget": "الوقت المستهدف (ساعة:دقيقة)"
 }

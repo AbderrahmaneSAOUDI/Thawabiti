@@ -161,6 +161,52 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await db.close();
   });
+  testWidgets(
+    'time creation rejects impossible boundary and saves valid time',
+    (tester) async {
+      final db = await LocalDatabase.open(NativeDatabase.memory());
+      final repository = DailyConstantsRepository(db);
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('en'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: ConstantsManagement(
+            service: DailyConstantsService(repository, TestClock(now)),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Add constant'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).first, 'Wake');
+      await tester.tap(find.text('Yes / no'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Time').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('At'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Before').last);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).at(1), '00:00');
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(await repository.constants(), isEmpty);
+      await tester.enterText(find.byType(TextField).at(1), '٠٦:٣٠');
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      final time = (await repository.constants())
+          .single
+          .criteriaVersions
+          .single
+          .measurement
+          .timeTarget!;
+      expect(time.comparison, TimeComparison.before);
+      expect(time.minute, 390);
+      await tester.pumpWidget(const SizedBox());
+      await db.close();
+    },
+  );
   testWidgets('creates an abstinence constant', (tester) async {
     final db = await LocalDatabase.open(NativeDatabase.memory());
     final repository = DailyConstantsRepository(db);

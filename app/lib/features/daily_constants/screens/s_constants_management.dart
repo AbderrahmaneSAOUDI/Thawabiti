@@ -105,6 +105,7 @@ final class _CreateDialogState extends State<_CreateDialog> {
   final target = TextEditingController();
   final unit = TextEditingController();
   NumericComparison comparison = NumericComparison.atLeast;
+  TimeComparison timeComparison = TimeComparison.at;
   bool invalid = false;
   RecurrenceType recurrence = RecurrenceType.daily;
   MeasurementType measurement = MeasurementType.boolean;
@@ -154,6 +155,10 @@ final class _CreateDialogState extends State<_CreateDialog> {
                 child: Text(widget.labels.measurementQuantity),
               ),
               DropdownMenuItem(
+                value: MeasurementType.time,
+                child: Text(widget.labels.measurementTime),
+              ),
+              DropdownMenuItem(
                 value: MeasurementType.abstinence,
                 child: Text(widget.labels.measurementAbstinence),
               ),
@@ -200,6 +205,35 @@ final class _CreateDialogState extends State<_CreateDialog> {
                       : widget.labels.countUnit,
                 ),
               ),
+          ],
+          if (measurement == MeasurementType.time) ...[
+            DropdownButtonFormField<TimeComparison>(
+              initialValue: timeComparison,
+              decoration: InputDecoration(labelText: widget.labels.comparison),
+              items: [
+                DropdownMenuItem(
+                  value: TimeComparison.before,
+                  child: Text(widget.labels.timeBefore),
+                ),
+                DropdownMenuItem(
+                  value: TimeComparison.at,
+                  child: Text(widget.labels.timeAt),
+                ),
+                DropdownMenuItem(
+                  value: TimeComparison.after,
+                  child: Text(widget.labels.timeAfter),
+                ),
+              ],
+              onChanged: (value) => setState(() => timeComparison = value!),
+            ),
+            TextField(
+              controller: target,
+              keyboardType: TextInputType.datetime,
+              decoration: InputDecoration(
+                labelText: widget.labels.timeTarget,
+                hintText: 'HH:mm',
+              ),
+            ),
           ],
           if (invalid)
             Text(
@@ -296,6 +330,14 @@ final class _CreateDialogState extends State<_CreateDialog> {
                 ),
                 _ => throw StateError("Unexpected measurement"),
               };
+            } else if (measurement == MeasurementType.time) {
+              final match = RegExp(r'^([0-9]{2}):([0-9]{2})$')
+                  .firstMatch(_normalizeDigits(target.text.trim()));
+              if (match == null) throw const FormatException();
+              final hour = int.parse(match.group(1)!);
+              final minute = int.parse(match.group(2)!);
+              if (hour > 23 || minute > 59) throw const FormatException();
+              kind = Measurement.time(timeComparison, hour * 60 + minute);
             } else {
               kind = measurement == MeasurementType.boolean
                   ? const Measurement.boolean()
