@@ -47,26 +47,50 @@ def check_subject(subject, manifest):
         raise ValueError(f'Expected {prefix}short description, got {subject!r}')
 
 
+def manifests(sequence):
+    """Read one size-framed blob per revision, preserving missing entries."""
+    requests = ''.join(f'{sha}:{MANIFEST}\n' for sha in sequence).encode()
+    stream = io.BytesIO(subprocess.check_output(
+        ['git', 'cat-file', '--batch'], input=requests, stderr=subprocess.PIPE))
+    for sha in sequence:
+        header = stream.readline()
+        if header == f'{sha}:{MANIFEST} missing\n'.encode():
+            yield None
+            continue
+        fields = header.split()
+        if len(fields) != 3 or fields[1] != b'blob' or not fields[2].isdigit():
+            raise ValueError(f'{sha}: invalid manifest object')
+        blob = stream.read(int(fields[2]))
+        if stream.read(1) != b'\n':
+            raise ValueError(f'{sha}: truncated manifest')
+        yield blob
+
+
 def audit(revision, history):
     tip, sequence = commits(revision)
     previous = None
-    for i, commit in enumerate(sequence, 1):
-        present = bool(git('ls-tree', commit, '--', MANIFEST).strip())
+    log = git('log', '--no-show-signature', '-z', '--format=%H%x00%s', tip, '--')
+    fields = log.removesuffix(b'\0').split(b'\0')
+    subjects = dict(zip(fields[::2], fields[1::2]))
+    for i, (commit, manifest) in enumerate(zip(sequence, manifests(sequence)), 1):
+        present = manifest is not None
         if i <= PRE_MANIFEST:
             if present:
                 raise ValueError(f'{commit}: unexpected early manifest')
             continue
         if not present:
             raise ValueError(f'{commit}: application manifest missing')
-        _, _, version = parse_version(git('cat-file', 'blob', f'{commit}:{MANIFEST}'))
+        _, _, version = parse_version(manifest)
         current = tuple(map(int, version.split('+')[0].split('.')))
         if i > TRANSITION_POSITION and previous is not None and (current[0] != previous[0] or current[2] != previous[2] + 1):
             raise ValueError(f'{commit}: PATCH must increase by one from the preceding commit')
         previous = current
         if history or i == len(sequence):
-            subject = git('show', '-s', '--format=%s', commit).decode().strip()
+            if commit.encode() not in subjects:
+                raise ValueError(f'{commit}: missing subject')
+            subject = subjects[commit.encode()].decode().strip()
             try:
-                check_subject(subject, git('cat-file', 'blob', f'{commit}:{MANIFEST}'))
+                check_subject(subject, manifest)
             except ValueError as error:
                 raise ValueError(f'{commit}: {error}') from error
     if history:

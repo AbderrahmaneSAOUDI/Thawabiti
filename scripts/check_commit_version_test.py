@@ -48,6 +48,18 @@ class CommitVersionTest(unittest.TestCase):
             self.git('commit', '-m', f'v{version}: change')
         self.audit()
 
+    def test_history_process_count_is_independent_of_length(self):
+        def count():
+            with patch.object(subprocess, 'check_output', wraps=subprocess.check_output) as calls:
+                self.audit()
+                return calls.call_count
+
+        before = count()
+        for patch_number in range(4, 9):
+            self.stage(f'1.2.{patch_number}+1')
+            self.git('commit', '-m', f'v1.2.{patch_number}: تغيير')
+        self.assertEqual(count(), before)
+
     def test_duplicate_and_gap_rejected(self):
         for version in ('1.2.3', '1.2.5'):
             with self.subTest(version=version):

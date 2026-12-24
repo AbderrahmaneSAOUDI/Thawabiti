@@ -1,5 +1,6 @@
 # Completed
 
+- [x] 2026-12-24 — Verified batched Git history reads on 111 commits and 11 isolated tests, including constant subprocess count.
 - [x] 2026-11-26 — Drafted the proposed Arabic Daily Constants methodology and product specification (revision 0.1.0), added core feature tasks and backlog tracking. No original specialized reference was found in the searched workspace paths; business decisions and owner approval remain pending.
 
 - [x] 2026-11-26 — Added four project rules, six validated skills, and the code and test maps. Verified the version helper with nine isolated tests on Windows. [Hook activation](01_SETUP.md) remains open.
