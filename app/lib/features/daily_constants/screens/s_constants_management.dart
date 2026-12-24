@@ -85,6 +85,35 @@ final class _ConstantsManagementState extends State<ConstantsManagement> {
     }
   }
 
+  Future<void> editDetails(DailyConstant constant) async {
+    final labels = AppLocalizations.of(context);
+    final result = await showDialog<(String, String)>(
+      context: context,
+      builder: (context) => _DetailsDialog(constant: constant, labels: labels),
+    );
+    if (!mounted || result == null) return;
+    setState(() => saving = true);
+    String? optional(String text) => text.trim().isEmpty ? null : text.trim();
+    try {
+      await widget.service.updateDetails(
+        UpdateDetails(
+          const Uuid().v4(),
+          constant.id,
+          name: result.$1.trim(),
+          description: Field(optional(result.$2)),
+        ),
+      );
+      if (mounted) setState(() => constants = widget.service.constants());
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(labels.constantSaveFailed)));
+      }
+    } finally {
+      if (mounted) setState(() => saving = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final labels = AppLocalizations.of(context);
@@ -103,8 +132,10 @@ final class _ConstantsManagementState extends State<ConstantsManagement> {
           if (values.isEmpty) return Center(child: Text(labels.noConstants));
           return ListView.builder(
             itemCount: values.length,
-            itemBuilder: (context, index) =>
-                ListTile(title: Text(values[index].name)),
+            itemBuilder: (context, index) => ListTile(
+              title: Text(values[index].name),
+              onTap: saving ? null : () => editDetails(values[index]),
+            ),
           );
         },
       ),
@@ -115,6 +146,67 @@ final class _ConstantsManagementState extends State<ConstantsManagement> {
       ),
     );
   }
+}
+
+final class _DetailsDialog extends StatefulWidget {
+  const _DetailsDialog({required this.constant, required this.labels});
+  final DailyConstant constant;
+  final AppLocalizations labels;
+  @override
+  State<_DetailsDialog> createState() => _DetailsDialogState();
+}
+
+final class _DetailsDialogState extends State<_DetailsDialog> {
+  late final name = TextEditingController(text: widget.constant.name);
+  late final description = TextEditingController(
+    text: widget.constant.description ?? '',
+  );
+  bool invalid = false;
+  @override
+  void dispose() {
+    name.dispose();
+    description.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: Text(widget.labels.editDetails),
+    content: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            controller: name,
+            decoration: InputDecoration(labelText: widget.labels.constantName),
+          ),
+          TextField(
+            controller: description,
+            decoration: InputDecoration(
+              labelText: widget.labels.constantDescription,
+            ),
+          ),
+          if (invalid) Text(widget.labels.invalidConstantInput),
+        ],
+      ),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: Text(widget.labels.cancel),
+      ),
+      TextButton(
+        onPressed: () {
+          if (name.text.trim().isEmpty) {
+            setState(() => invalid = true);
+            return;
+          }
+          Navigator.pop(context, (name.text, description.text));
+        },
+        child: Text(widget.labels.save),
+      ),
+    ],
+  );
 }
 
 final class _CreateDialog extends StatefulWidget {

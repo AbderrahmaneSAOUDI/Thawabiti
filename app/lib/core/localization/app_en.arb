@@ -90,5 +90,7 @@
   "startFuture": "Future date",
   "startTodayImpact": "The full target applies from the moment of saving. Only activity after activation counts.",
   "startTodayNoTimeOpportunity": "The full target applies from saving, but the matching time opportunity has passed today; today will not be eligible.",
-  "confirmStart": "Confirm start"
+  "confirmStart": "Confirm start",
+  "editDetails": "Edit details",
+  "constantDescription": "Description"
 }

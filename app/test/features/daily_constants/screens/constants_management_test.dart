@@ -245,6 +245,40 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await db.close();
   });
+  testWidgets('edits name and description without replacing criteria', (
+    tester,
+  ) async {
+    final db = await LocalDatabase.open(NativeDatabase.memory());
+    final repository = DailyConstantsRepository(db);
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: ConstantsManagement(
+          service: DailyConstantsService(repository, TestClock(now)),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add constant'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'Original');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Original'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'Renamed');
+    await tester.enterText(find.byType(TextField).at(1), 'Details');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    final saved = (await repository.constants()).single;
+    expect(saved.name, 'Renamed');
+    expect(saved.description, 'Details');
+    expect(saved.criteriaVersions, hasLength(1));
+    await tester.pumpWidget(const SizedBox());
+    await db.close();
+  });
   testWidgets('creates an abstinence constant', (tester) async {
     final db = await LocalDatabase.open(NativeDatabase.memory());
     final repository = DailyConstantsRepository(db);
