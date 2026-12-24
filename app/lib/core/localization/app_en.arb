@@ -21,5 +21,17 @@
   "themeSystem": "System",
   "themeLight": "Light",
   "themeDark": "Dark",
-  "preferencesSaveError": "Could not save preferences on this device."
+  "preferencesSaveError": "Could not save preferences on this device.",
+  "overallRate": "Overall rate",
+  "completionRate": "Completion rate",
+  "statisticsNoRate": "No results calculated yet",
+  "statisticsNoData": "No constants to show statistics for.",
+  "completedCount": "Completed",
+  "missedCount": "Missed",
+  "currentStreak": "Current streak",
+  "longestDailyStreak": "Longest daily streak",
+  "longestWeeklyStreak": "Longest weekly streak",
+  "daysUnit": "days",
+  "weeksUnit": "weeks",
+  "includedConstants": "Constants included"
 }

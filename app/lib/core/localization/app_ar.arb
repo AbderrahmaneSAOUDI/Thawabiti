@@ -21,5 +21,17 @@
   "themeSystem": "حسب النظام",
   "themeLight": "فاتح",
   "themeDark": "داكن",
-  "preferencesSaveError": "تعذر حفظ التفضيلات على هذا الجهاز."
+  "preferencesSaveError": "تعذر حفظ التفضيلات على هذا الجهاز.",
+  "overallRate": "المعدل العام",
+  "completionRate": "نسبة الإنجاز",
+  "statisticsNoRate": "لا توجد نتائج محسوبة بعد",
+  "statisticsNoData": "لا توجد ثوابت لعرض إحصاءاتها.",
+  "completedCount": "مكتمل",
+  "missedCount": "فائت",
+  "currentStreak": "السلسلة الحالية",
+  "longestDailyStreak": "أطول سلسلة يومية",
+  "longestWeeklyStreak": "أطول سلسلة أسبوعية",
+  "daysUnit": "أيام",
+  "weeksUnit": "أسابيع",
+  "includedConstants": "الثوابت الداخلة في المعدل"
 }

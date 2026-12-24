@@ -3,12 +3,19 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../services/schedule_resolver.dart';
 import 's_today_overview.dart';
+import 's_statistics_overview.dart';
 
 /// Read-only shell for synthetic preview. It never opens a production database.
 final class LocalPreviewShell extends StatefulWidget {
-  const LocalPreviewShell({super.key, required this.snapshot, this.action});
+  const LocalPreviewShell({
+    super.key,
+    required this.snapshot,
+    this.action,
+    this.statistics = const [],
+  });
   final ScheduleSnapshot snapshot;
   final Widget? action;
+  final List<StatisticsEntry> statistics;
 
   @override
   State<LocalPreviewShell> createState() => _LocalPreviewShellState();
@@ -37,6 +44,7 @@ final class _LocalPreviewShellState extends State<LocalPreviewShell> {
           for (final name in names) Card(child: ListTile(title: Text(name))),
         ],
       ),
+      3 => StatisticsOverview(entries: widget.statistics),
       _ => Center(child: Text(labels.sectionInProgress)),
     };
     return Scaffold(

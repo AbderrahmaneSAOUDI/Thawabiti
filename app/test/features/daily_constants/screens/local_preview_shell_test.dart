@@ -37,7 +37,7 @@ void main() {
     expect(find.text('هذه الصفحة قيد التنفيذ.'), findsOneWidget);
     await tester.tap(find.text('الإحصائيات').last);
     await tester.pumpAndSettle();
-    expect(find.text('هذه الصفحة قيد التنفيذ.'), findsOneWidget);
+    expect(find.text('لا توجد ثوابت لعرض إحصاءاتها.'), findsOneWidget);
   });
 
   testWidgets(
