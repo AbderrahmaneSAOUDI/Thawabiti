@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:app/core/database/local_database.dart';
 import 'package:app/core/localization/generated/app_localizations.dart';
+import 'package:app/core/time/mod_recurrence.dart';
 import 'package:app/features/daily_constants/repositories/daily_constants_repository.dart';
 import 'package:app/features/daily_constants/screens/s_constants_management.dart';
 import 'package:app/features/daily_constants/services/daily_constants_service.dart';
@@ -12,6 +13,62 @@ import 'package:material_ui/material_ui.dart';
 import '../repositories/fixtures.dart';
 
 void main() {
+  testWidgets('persists selected weekdays and weekly quota', (tester) async {
+    final db = await LocalDatabase.open(NativeDatabase.memory());
+    final repository = DailyConstantsRepository(db);
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: ConstantsManagement(
+          service: DailyConstantsService(repository, TestClock(now)),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add constant'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Selected');
+    await tester.tap(find.text('Every day'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Selected days').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Saturday'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    final first = (await repository.constants()).single;
+    expect(
+      first.criteriaVersions.single.recurrence.weekdaysMask,
+      Recurrence.weekdayBit(DateTime.saturday),
+    );
+    await tester.tap(find.text('Add constant'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Quota');
+    await tester.tap(find.text('Every day'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Weekly quota').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('1').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('3').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    final values = await repository.constants();
+    expect(
+      values
+          .singleWhere((c) => c.name == 'Quota')
+          .criteriaVersions
+          .single
+          .recurrence
+          .weeklyQuota,
+      3,
+    );
+    await tester.pumpWidget(const SizedBox());
+    await db.close();
+  });
   testWidgets('creates a constant in SQLite with a durable outbox entry', (
     tester,
   ) async {

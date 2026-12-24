@@ -56,5 +56,11 @@
   "millisecondsUnit": "مللي ثانية",
   "dailyResult": "نتيجة اليوم",
   "weeklyResult": "نتيجة الأسبوع",
-  "statusExcusedProvisional": "بعذر مبدئيًا"
+  "statusExcusedProvisional": "بعذر مبدئيًا",
+  "booleanStartsTomorrow": "ثابت بنعم أو لا يبدأ غدًا.",
+  "recurrence": "التكرار",
+  "recurrenceDaily": "كل يوم",
+  "recurrenceDays": "أيام محددة",
+  "recurrenceQuota": "حصة أسبوعية",
+  "quotaDays": "عدد الأيام في الأسبوع"
 }

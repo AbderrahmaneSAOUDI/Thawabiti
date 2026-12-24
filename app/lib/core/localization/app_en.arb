@@ -56,5 +56,11 @@
   "millisecondsUnit": "ms",
   "dailyResult": "Daily result",
   "weeklyResult": "Weekly result",
-  "statusExcusedProvisional": "Excused provisionally"
+  "statusExcusedProvisional": "Excused provisionally",
+  "booleanStartsTomorrow": "A yes/no constant starting tomorrow.",
+  "recurrence": "Schedule",
+  "recurrenceDaily": "Every day",
+  "recurrenceDays": "Selected days",
+  "recurrenceQuota": "Weekly quota",
+  "quotaDays": "Days per week"
 }

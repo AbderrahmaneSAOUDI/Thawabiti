@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:intl/intl.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../core/localization/generated/app_localizations.dart';
@@ -30,18 +31,18 @@ final class _ConstantsManagementState extends State<ConstantsManagement> {
 
   Future<void> create() async {
     final labels = AppLocalizations.of(context);
-    final name = await showDialog<String>(
+    final input = await showDialog<(String, Recurrence)>(
       context: context,
       builder: (context) => _CreateDialog(labels: labels),
     );
-    if (!mounted || name == null) return;
+    if (!mounted || input == null) return;
     setState(() => saving = true);
     try {
       await widget.service.createConstant(
         CreateConstant(
           const Uuid().v4(),
-          name,
-          const Criteria(Measurement.boolean(), Recurrence.daily()),
+          input.$1,
+          Criteria(const Measurement.boolean(), input.$2),
         ),
       );
       if (mounted) setState(() => constants = widget.service.constants());
@@ -97,6 +98,9 @@ final class _CreateDialog extends StatefulWidget {
 
 final class _CreateDialogState extends State<_CreateDialog> {
   final name = TextEditingController();
+  RecurrenceType recurrence = RecurrenceType.daily;
+  int weekdays = 0;
+  int quota = 1;
 
   @override
   void dispose() {
@@ -112,12 +116,54 @@ final class _CreateDialogState extends State<_CreateDialog> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(widget.labels.booleanDailyTomorrow),
+          Text(widget.labels.booleanStartsTomorrow),
           TextField(
             controller: name,
             autofocus: true,
             decoration: InputDecoration(labelText: widget.labels.constantName),
           ),
+          DropdownButtonFormField<RecurrenceType>(
+            initialValue: recurrence,
+            decoration: InputDecoration(labelText: widget.labels.recurrence),
+            items: [
+              DropdownMenuItem(
+                value: RecurrenceType.daily,
+                child: Text(widget.labels.recurrenceDaily),
+              ),
+              DropdownMenuItem(
+                value: RecurrenceType.specificDays,
+                child: Text(widget.labels.recurrenceDays),
+              ),
+              DropdownMenuItem(
+                value: RecurrenceType.weeklyQuota,
+                child: Text(widget.labels.recurrenceQuota),
+              ),
+            ],
+            onChanged: (value) => setState(() => recurrence = value!),
+          ),
+          if (recurrence == RecurrenceType.specificDays)
+            for (final day in [6, 7, 1, 2, 3, 4, 5])
+              CheckboxListTile(
+                title: Text(
+                  DateFormat.EEEE(Localizations.localeOf(context).toString())
+                      .format(DateTime(2024, 1, day)),
+                ),
+                value: weekdays & Recurrence.weekdayBit(day) != 0,
+                onChanged: (selected) => setState(() {
+                  final bit = Recurrence.weekdayBit(day);
+                  weekdays = selected! ? weekdays | bit : weekdays & ~bit;
+                }),
+              ),
+          if (recurrence == RecurrenceType.weeklyQuota)
+            DropdownButtonFormField<int>(
+              initialValue: quota,
+              decoration: InputDecoration(labelText: widget.labels.quotaDays),
+              items: [
+                for (var n = 1; n <= 7; n++)
+                  DropdownMenuItem(value: n, child: Text('$n')),
+              ],
+              onChanged: (value) => setState(() => quota = value!),
+            ),
         ],
       ),
     ),
@@ -129,7 +175,16 @@ final class _CreateDialogState extends State<_CreateDialog> {
       TextButton(
         onPressed: () {
           final value = name.text.trim();
-          if (value.isNotEmpty) Navigator.pop(context, value);
+          if (value.isEmpty ||
+              (recurrence == RecurrenceType.specificDays && weekdays == 0)) {
+            return;
+          }
+          final schedule = switch (recurrence) {
+            RecurrenceType.daily => const Recurrence.daily(),
+            RecurrenceType.specificDays => Recurrence.specificDays(weekdays),
+            RecurrenceType.weeklyQuota => Recurrence.weeklyQuota(quota),
+          };
+          Navigator.pop(context, (value, schedule));
         },
         child: Text(widget.labels.save),
       ),
