@@ -83,5 +83,12 @@
   "timeBefore": "قبل",
   "timeAt": "عند",
   "timeAfter": "بعد",
-  "timeTarget": "الوقت المستهدف (ساعة:دقيقة)"
+  "timeTarget": "الوقت المستهدف (ساعة:دقيقة)",
+  "startDate": "تاريخ البداية",
+  "startTomorrow": "غدًا",
+  "startToday": "اليوم",
+  "startFuture": "تاريخ مستقبلي",
+  "startTodayImpact": "يطبق الهدف كاملًا من لحظة الحفظ، ويُحتسب النشاط بعد التفعيل فقط.",
+  "startTodayNoTimeOpportunity": "يطبق الهدف كاملًا من الحفظ، لكن فرصة الوقت المطابق فاتت اليوم؛ لذلك لن يكون اليوم مؤهلًا.",
+  "confirmStart": "تأكيد البداية"
 }

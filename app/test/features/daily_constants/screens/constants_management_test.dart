@@ -207,6 +207,44 @@ void main() {
       await db.close();
     },
   );
+  testWidgets('today start requires explicit confirmation before persistence', (
+    tester,
+  ) async {
+    final db = await LocalDatabase.open(NativeDatabase.memory());
+    final repository = DailyConstantsRepository(db);
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: ConstantsManagement(
+          service: DailyConstantsService(repository, TestClock(now)),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add constant'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'Today task');
+    await tester.tap(find.text('Tomorrow'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Today').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(await repository.constants(), isEmpty);
+    expect(
+      find.text(
+        'The full target applies from the moment of saving. Only activity after activation counts.',
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Confirm start'));
+    await tester.pumpAndSettle();
+    expect((await repository.constants()).single.activationAt, now);
+    await tester.pumpWidget(const SizedBox());
+    await db.close();
+  });
   testWidgets('creates an abstinence constant', (tester) async {
     final db = await LocalDatabase.open(NativeDatabase.memory());
     final repository = DailyConstantsRepository(db);

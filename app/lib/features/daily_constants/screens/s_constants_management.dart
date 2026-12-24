@@ -4,6 +4,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/time/mod_recurrence.dart';
+import '../../../core/time/logical_calendar.dart';
 import '../models/mod_constant_change.dart';
 import '../models/mod_daily_constant.dart';
 import '../models/mod_measurement.dart';
@@ -31,16 +32,48 @@ final class _ConstantsManagementState extends State<ConstantsManagement> {
 
   Future<void> create() async {
     final labels = AppLocalizations.of(context);
-    final input = await showDialog<(String, Criteria)>(
+    final input = await showDialog<(String, Criteria, Start)>(
       context: context,
       builder: (context) => _CreateDialog(labels: labels),
     );
     if (!mounted || input == null) return;
     setState(() => saving = true);
     try {
-      await widget.service.createConstant(
-        CreateConstant(const Uuid().v4(), input.$1, input.$2),
+      final request = CreateConstant(
+        const Uuid().v4(),
+        input.$1,
+        input.$2,
+        start: input.$3,
       );
+      ChangePreview? confirmed;
+      if (input.$3.mode == StartMode.today) {
+        final preview = await widget.service.preview(request);
+        if (!mounted) return;
+        final accepted = await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: Text(labels.startToday),
+            content: Text(
+              preview.lacksTimeOpportunity
+                  ? labels.startTodayNoTimeOpportunity
+                  : labels.startTodayImpact,
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: Text(labels.cancel),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(context, true),
+                child: Text(labels.confirmStart),
+              ),
+            ],
+          ),
+        );
+        if (accepted != true || !mounted) return;
+        confirmed = preview;
+      }
+      await widget.service.createConstant(request, confirmed: confirmed);
       if (mounted) setState(() => constants = widget.service.constants());
     } catch (_) {
       if (mounted) {
@@ -104,6 +137,8 @@ final class _CreateDialogState extends State<_CreateDialog> {
   final name = TextEditingController();
   final target = TextEditingController();
   final unit = TextEditingController();
+  final startDate = TextEditingController();
+  StartMode startMode = StartMode.tomorrow;
   NumericComparison comparison = NumericComparison.atLeast;
   TimeComparison timeComparison = TimeComparison.at;
   bool invalid = false;
@@ -117,6 +152,7 @@ final class _CreateDialogState extends State<_CreateDialog> {
     name.dispose();
     target.dispose();
     unit.dispose();
+    startDate.dispose();
     super.dispose();
   }
 
@@ -128,7 +164,34 @@ final class _CreateDialogState extends State<_CreateDialog> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(widget.labels.startsTomorrow),
+          DropdownButtonFormField<StartMode>(
+            initialValue: startMode,
+            decoration: InputDecoration(labelText: widget.labels.startDate),
+            items: [
+              DropdownMenuItem(
+                value: StartMode.tomorrow,
+                child: Text(widget.labels.startTomorrow),
+              ),
+              DropdownMenuItem(
+                value: StartMode.today,
+                child: Text(widget.labels.startToday),
+              ),
+              DropdownMenuItem(
+                value: StartMode.date,
+                child: Text(widget.labels.startFuture),
+              ),
+            ],
+            onChanged: (value) => setState(() => startMode = value!),
+          ),
+          if (startMode == StartMode.date)
+            TextField(
+              controller: startDate,
+              keyboardType: TextInputType.datetime,
+              decoration: InputDecoration(
+                labelText: widget.labels.startDate,
+                hintText: 'YYYY-MM-DD',
+              ),
+            ),
           TextField(
             controller: name,
             autofocus: true,
@@ -343,7 +406,15 @@ final class _CreateDialogState extends State<_CreateDialog> {
                   ? const Measurement.boolean()
                   : const Measurement.abstinence();
             }
-            Navigator.pop(context, (value, Criteria(kind, schedule)));
+            final start = switch (startMode) {
+              StartMode.tomorrow => const Start.tomorrow(),
+              StartMode.today => const Start.today(),
+              StartMode.date => Start.on(
+                _normalizeDigits(startDate.text.trim()),
+              ),
+            };
+            if (start.date != null) LogicalCalendar.dayStart(start.date!);
+            Navigator.pop(context, (value, Criteria(kind, schedule), start));
           } on ArgumentError {
             setState(() => invalid = true);
           } on FormatException {

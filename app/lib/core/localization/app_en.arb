@@ -83,5 +83,12 @@
   "timeBefore": "Before",
   "timeAt": "At",
   "timeAfter": "After",
-  "timeTarget": "Target time (HH:mm)"
+  "timeTarget": "Target time (HH:mm)",
+  "startDate": "Start date",
+  "startTomorrow": "Tomorrow",
+  "startToday": "Today",
+  "startFuture": "Future date",
+  "startTodayImpact": "The full target applies from the moment of saving. Only activity after activation counts.",
+  "startTodayNoTimeOpportunity": "The full target applies from saving, but the matching time opportunity has passed today; today will not be eligible.",
+  "confirmStart": "Confirm start"
 }
