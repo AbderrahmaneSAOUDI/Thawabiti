@@ -151,6 +151,14 @@ final class DailyConstantsService {
   Future<DailyConstant?> constant(String id) => _repository.constant(id);
   Future<List<DailyConstant>> constants() => _repository.constants();
   Future<ScheduleSnapshot> schedule() => _repository.refreshSchedule(_clock);
+  Future<
+    ({
+      ScheduleSnapshot snapshot,
+      Map<String, DailyEvaluation> daily,
+      Map<String, WeeklyQuotaEvaluation> weekly,
+    })
+  >
+  todayFacts() => _repository.todayFacts(_clock);
   Future<ChangePreview> preview(ConstantChange request) =>
       _repository.preview(request, _clock);
   Future<ChangeReceipt> createConstant(

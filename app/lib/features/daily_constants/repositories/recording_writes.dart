@@ -284,6 +284,37 @@ extension RecordingPersistence on DailyConstantsRepository {
     }),
   );
 
+  /// One transaction and clock reading keep displayed results and schedule aligned.
+  Future<
+    ({
+      ScheduleSnapshot snapshot,
+      Map<String, DailyEvaluation> daily,
+      Map<String, WeeklyQuotaEvaluation> weekly,
+    })
+  >
+  todayFacts(Clock clock) => _guard(
+    StorageFailure.read,
+    () => _db.transaction(() async {
+      final reference = _ReferenceClock(clock.nowUtcMs());
+      final snapshot = await refreshSchedule(reference);
+      final daily = <String, DailyEvaluation>{};
+      final weekly = <String, WeeklyQuotaEvaluation>{};
+      final date = snapshot.time.logicalDate;
+      if (date != null) {
+        for (final entry in snapshot.schedules.entries) {
+          final day = entry.value.resolveDay(date);
+          if (!day.structurallyEligible || day.isProjection) continue;
+          daily[entry.key] = await evaluateDay(entry.key, date, reference);
+          if (day.belongsToQuota) {
+            final result = await evaluateWeek(entry.key, date, reference);
+            if (result != null) weekly[entry.key] = result;
+          }
+        }
+      }
+      return (snapshot: snapshot, daily: daily, weekly: weekly);
+    }),
+  );
+
   Future<DailyEvaluation> evaluateDay(String id, String date, Clock clock) =>
       _guard(
         StorageFailure.read,
