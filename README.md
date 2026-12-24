@@ -20,7 +20,7 @@
 
 يُحفظ `app/pubspec.lock` في Git. من داخل `app/` شغّل `flutter pub get --enforce-lockfile` ثم `flutter gen-l10n` و`dart run build_runner build` و`flutter test`. للتشغيل استخدم `flutter run -d DEVICE_ID` على الهاتف أو `flutter run -d chrome` للمعاينة. راجع [خريطة الشيفرة](docs/09_ARCHITECTURE.md) و[خريطة الاختبارات](docs/11_TESTING.md).
 
-لمعاينة العمل الأولي ببيانات اصطناعية فقط استخدم `flutter run -d chrome -t lib/local_ui_preview.dart`. هذه ليست واجهة Android النهائية ولا تقرأ بيانات المستخدم أو Firebase.
+لمعاينة العمل الأولي ببيانات اصطناعية فقط استخدم `flutter run -d chrome -t lib/local_ui_preview.dart`. تحفظ المعاينة اختيار اللغة والمظهر محليًا في المتصفح، ولا تقرأ بيانات المستخدم أو Firebase؛ وهي ليست واجهة Android النهائية.
 
 - [المواصفة الرسمية للثوابت اليومية 4.0.0](docs/03_DAILY_CONSTANTS.md)
 - [التصميم التفصيلي الموحد 1.0.1](docs/17_DAILY_CONSTANTS_DETAILED_DESIGN.md)

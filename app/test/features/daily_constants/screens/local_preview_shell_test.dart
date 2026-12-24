@@ -1,4 +1,6 @@
 import 'package:app/core/localization/generated/app_localizations.dart';
+import 'package:app/core/preferences/display_preferences.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:app/core/time/time_guard.dart';
 import 'package:app/features/daily_constants/screens/s_local_preview_shell.dart';
 import 'package:app/features/daily_constants/services/schedule_resolver.dart';
@@ -89,5 +91,64 @@ void main() {
       Directionality.of(tester.element(find.text('Daily constants'))),
       TextDirection.ltr,
     );
+  });
+
+  testWidgets('language and theme restore in the preview', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final store = DisplayPreferencesStore(
+      await SharedPreferences.getInstance(),
+    );
+    final time = TimeGuard.check(now);
+    final sample = fixture();
+    final snapshot = ScheduleSnapshot(time, {
+      sample.id: ScheduleResolver(sample, [], time),
+    });
+    await tester.pumpWidget(
+      SyntheticPreviewApp(snapshot: snapshot, store: store),
+    );
+    await tester.tap(find.text('English'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Theme'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Dark').last);
+    await tester.pumpAndSettle();
+    expect(
+      Theme.of(tester.element(find.text('Daily constants'))).brightness,
+      Brightness.dark,
+    );
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(
+      SyntheticPreviewApp(snapshot: snapshot, store: store),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Daily constants'), findsOneWidget);
+    expect(
+      Theme.of(tester.element(find.text('Daily constants'))).brightness,
+      Brightness.dark,
+    );
+  });
+
+  testWidgets('preview controls fit narrow layout at large text size', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 640);
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final time = TimeGuard.check(now);
+    final sample = fixture();
+    await tester.pumpWidget(
+      SyntheticPreviewApp(
+        snapshot: ScheduleSnapshot(time, {
+          sample.id: ScheduleResolver(sample, [], time),
+        }),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.text('English'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
   });
 }

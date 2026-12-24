@@ -1,5 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'core/preferences/display_preferences.dart';
 
 import 'core/localization/generated/app_localizations.dart';
 import 'core/time/logical_calendar.dart';
@@ -12,7 +15,8 @@ import 'features/daily_constants/screens/s_local_preview_shell.dart';
 import 'features/daily_constants/services/schedule_resolver.dart';
 
 /// Synthetic Web-only preview. No SQLite, Firebase or user data is opened.
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
   if (!kIsWeb) {
     runApp(
       const MaterialApp(
@@ -43,8 +47,17 @@ void main() {
     criteriaVersions: [version],
   );
   final time = TimeGuard.check(now);
+  DisplayPreferencesStore? store;
+  var storageFailed = false;
+  try {
+    store = DisplayPreferencesStore(await SharedPreferences.getInstance());
+  } catch (_) {
+    storageFailed = true;
+  }
   runApp(
     SyntheticPreviewApp(
+      store: store,
+      storageFailed: storageFailed,
       snapshot: ScheduleSnapshot(time, {
         id: ScheduleResolver(sample, [], time),
       }),
@@ -53,34 +66,111 @@ void main() {
 }
 
 final class SyntheticPreviewApp extends StatefulWidget {
-  const SyntheticPreviewApp({super.key, required this.snapshot});
+  const SyntheticPreviewApp({
+    super.key,
+    required this.snapshot,
+    this.store,
+    this.storageFailed = false,
+  });
   final ScheduleSnapshot snapshot;
+  final DisplayPreferencesStore? store;
+  final bool storageFailed;
 
   @override
   State<SyntheticPreviewApp> createState() => _SyntheticPreviewAppState();
 }
 
 final class _SyntheticPreviewAppState extends State<SyntheticPreviewApp> {
-  Locale locale = const Locale('ar');
+  late DisplayPreferences preferences;
+  final messenger = GlobalKey<ScaffoldMessengerState>();
+
+  @override
+  void initState() {
+    super.initState();
+    preferences = widget.store?.load() ?? const DisplayPreferences();
+    if (widget.storageFailed) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => showSaveError());
+    }
+  }
+
+  void showSaveError() {
+    final context = messenger.currentContext;
+    if (!mounted || context == null) return;
+    final labels = AppLocalizations.of(context);
+    messenger.currentState?.showSnackBar(
+      SnackBar(content: Text(labels.preferencesSaveError)),
+    );
+  }
+
+  void update(DisplayPreferences value) {
+    setState(() => preferences = value);
+    final store = widget.store;
+    if (store != null) {
+      store.save(value).catchError((Object _) {
+        showSaveError();
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) => MaterialApp(
     debugShowCheckedModeBanner: false,
-    locale: locale,
+    scaffoldMessengerKey: messenger,
+    locale: Locale(preferences.language),
     supportedLocales: AppLocalizations.supportedLocales,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
+    themeMode: preferences.theme,
     theme: ThemeData(
       useMaterial3: true,
       colorSchemeSeed: const Color(0xFF047857),
     ),
-    home: LocalPreviewShell(
-      snapshot: widget.snapshot,
-      action: TextButton(
-        onPressed: () => setState(
-          () => locale = Locale(locale.languageCode == 'ar' ? 'en' : 'ar'),
-        ),
-        child: Text(locale.languageCode == 'ar' ? 'English' : 'العربية'),
-      ),
+    darkTheme: ThemeData(
+      useMaterial3: true,
+      colorSchemeSeed: const Color(0xFF047857),
+      brightness: Brightness.dark,
+    ),
+    home: Builder(
+      builder: (context) {
+        final labels = AppLocalizations.of(context);
+        return LocalPreviewShell(
+          snapshot: widget.snapshot,
+          action: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextButton(
+                onPressed: () => update(
+                  preferences.copyWith(
+                    language: preferences.language == 'ar' ? 'en' : 'ar',
+                  ),
+                ),
+                child: Text(
+                  preferences.language == 'ar' ? 'English' : 'العربية',
+                ),
+              ),
+              PopupMenuButton<ThemeMode>(
+                tooltip: labels.theme,
+                onSelected: (theme) =>
+                    update(preferences.copyWith(theme: theme)),
+                itemBuilder: (context) => [
+                  PopupMenuItem(
+                    value: ThemeMode.system,
+                    child: Text(labels.themeSystem),
+                  ),
+                  PopupMenuItem(
+                    value: ThemeMode.light,
+                    child: Text(labels.themeLight),
+                  ),
+                  PopupMenuItem(
+                    value: ThemeMode.dark,
+                    child: Text(labels.themeDark),
+                  ),
+                ],
+                icon: const Icon(Icons.palette_outlined),
+              ),
+            ],
+          ),
+        );
+      },
     ),
   );
 }

@@ -15,5 +15,11 @@
   "statisticsTitle": "Statistics",
   "previewNotice": "Synthetic-data preview only",
   "sectionInProgress": "This page is being implemented.",
-  "noConstants": "No constants."
+  "noConstants": "No constants.",
+  "settings": "Settings",
+  "theme": "Theme",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "preferencesSaveError": "Could not save preferences on this device."
 }

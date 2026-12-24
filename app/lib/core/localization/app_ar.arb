@@ -15,5 +15,11 @@
   "statisticsTitle": "الإحصائيات",
   "previewNotice": "معاينة ببيانات تجريبية فقط",
   "sectionInProgress": "هذه الصفحة قيد التنفيذ.",
-  "noConstants": "لا توجد ثوابت."
+  "noConstants": "لا توجد ثوابت.",
+  "settings": "الإعدادات",
+  "theme": "المظهر",
+  "themeSystem": "حسب النظام",
+  "themeLight": "فاتح",
+  "themeDark": "داكن",
+  "preferencesSaveError": "تعذر حفظ التفضيلات على هذا الجهاز."
 }
