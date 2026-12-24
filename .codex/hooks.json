@@ -1,0 +1,13 @@
+{
+  "hooks": {
+    "SessionStart": [{
+      "matcher": "^(startup|resume)$",
+      "hooks": [{
+        "type": "command",
+        "command": "python3 \"$(git rev-parse --show-toplevel)/scripts/session_snapshot.py\"",
+        "commandWindows": "py -3 \"$(git rev-parse --show-toplevel)/scripts/session_snapshot.py\"",
+        "timeout": 3
+      }]
+    }]
+  }
+}

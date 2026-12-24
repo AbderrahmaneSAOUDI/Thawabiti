@@ -7,6 +7,7 @@ Android is the production target. Web is for synthetic preview only. In IMP-01, 
 | Repository path | Purpose |
 | --- | --- |
 | [AGENTS.md](../AGENTS.md) | Project constraints and starting point |
+| [.codex/](../.codex/) | Project tool output limit and optional startup snapshot via [session_snapshot.py](../scripts/session_snapshot.py). Review in `/hooks`. No background service. |
 | [.agents/rules/](../.agents/rules/) | On-demand conventions for versions, names, Flutter, and local data |
 | [.agents/skills/](../.agents/skills/) | Task procedures, one per directory |
 | [scripts/prompt_version.py](../scripts/prompt_version.py) | Local version helper used by release preparation and a future Stop handler |

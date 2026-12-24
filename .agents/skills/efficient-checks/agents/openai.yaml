@@ -1,0 +1,4 @@
+interface:
+  display_name: "Efficient Checks"
+  short_description: "Limit noisy local checks and inspect failures"
+  default_prompt: "Use $efficient-checks to run a noisy verification command and diagnose failures."
