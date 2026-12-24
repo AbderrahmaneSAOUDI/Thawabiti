@@ -64,6 +64,103 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await db.close();
   });
+  testWidgets('creates duration and quantity with exact integer targets', (
+    tester,
+  ) async {
+    final db = await LocalDatabase.open(NativeDatabase.memory());
+    final repository = DailyConstantsRepository(db);
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: ConstantsManagement(
+          service: DailyConstantsService(repository, TestClock(now)),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    for (final kind in ['Duration', 'Quantity']) {
+      await tester.tap(find.text('Add constant'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).first, kind);
+      await tester.tap(find.text('Yes / no'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(kind).last);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).at(1), '1500');
+      if (kind == 'Quantity') {
+        await tester.enterText(find.byType(TextField).at(2), 'mL');
+      }
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+    }
+    final values = await repository.constants();
+    final duration = values
+        .singleWhere((c) => c.name == 'Duration')
+        .criteriaVersions
+        .single
+        .measurement;
+    final quantity = values
+        .singleWhere((c) => c.name == 'Quantity')
+        .criteriaVersions
+        .single
+        .measurement;
+    expect(duration.type, MeasurementType.duration);
+    expect(duration.targetValue, 1500);
+    expect(quantity.type, MeasurementType.quantity);
+    expect(quantity.targetValue, 1500);
+    expect(quantity.unit, 'mL');
+    await tester.pumpWidget(const SizedBox());
+    await db.close();
+  });
+  testWidgets('accepts Arabic digits and rejects overflow before saving', (
+    tester,
+  ) async {
+    final db = await LocalDatabase.open(NativeDatabase.memory());
+    final repository = DailyConstantsRepository(db);
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('ar'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: ConstantsManagement(
+          service: DailyConstantsService(repository, TestClock(now)),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('إضافة ثابت'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'ماء');
+    await tester.tap(find.text('نعم / لا'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('كمية').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).at(1), '٩٠٠٧١٩٩٢٥٤٧٤٠٩٩٢');
+    await tester.enterText(find.byType(TextField).at(2), 'mL');
+    await tester.tap(find.text('حفظ'));
+    await tester.pumpAndSettle();
+    expect(await repository.constants(), isEmpty);
+    expect(
+      find.text('أدخل اسمًا وتكرارًا وهدفًا ووحدة صالحة.'),
+      findsOneWidget,
+    );
+    await tester.enterText(find.byType(TextField).at(1), '١٢٣');
+    await tester.tap(find.text('حفظ'));
+    await tester.pumpAndSettle();
+    expect(
+      (await repository.constants())
+          .single
+          .criteriaVersions
+          .single
+          .measurement
+          .targetValue,
+      123,
+    );
+    await tester.pumpWidget(const SizedBox());
+    await db.close();
+  });
   testWidgets('creates an abstinence constant', (tester) async {
     final db = await LocalDatabase.open(NativeDatabase.memory());
     final repository = DailyConstantsRepository(db);

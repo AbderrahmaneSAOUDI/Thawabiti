@@ -74,5 +74,9 @@
   "exactly": "Exactly",
   "target": "Target",
   "countUnit": "Count unit",
-  "invalidConstantInput": "Enter a valid name, schedule, target and unit."
+  "invalidConstantInput": "Enter a valid name, schedule, target and unit.",
+  "measurementDuration": "Duration",
+  "measurementQuantity": "Quantity",
+  "durationTarget": "Target (milliseconds)",
+  "storageUnit": "Quantity storage unit"
 }

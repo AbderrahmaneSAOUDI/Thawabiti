@@ -92,6 +92,14 @@ final class _CreateDialog extends StatefulWidget {
   State<_CreateDialog> createState() => _CreateDialogState();
 }
 
+String _normalizeDigits(String input) => String.fromCharCodes(
+  input.runes.map((c) {
+    if (c >= 0x0660 && c <= 0x0669) return c - 0x0660 + 0x30;
+    if (c >= 0x06f0 && c <= 0x06f9) return c - 0x06f0 + 0x30;
+    return c;
+  }),
+);
+
 final class _CreateDialogState extends State<_CreateDialog> {
   final name = TextEditingController();
   final target = TextEditingController();
@@ -138,13 +146,23 @@ final class _CreateDialogState extends State<_CreateDialog> {
                 child: Text(widget.labels.measurementCount),
               ),
               DropdownMenuItem(
+                value: MeasurementType.duration,
+                child: Text(widget.labels.measurementDuration),
+              ),
+              DropdownMenuItem(
+                value: MeasurementType.quantity,
+                child: Text(widget.labels.measurementQuantity),
+              ),
+              DropdownMenuItem(
                 value: MeasurementType.abstinence,
                 child: Text(widget.labels.measurementAbstinence),
               ),
             ],
             onChanged: (value) => setState(() => measurement = value!),
           ),
-          if (measurement == MeasurementType.count) ...[
+          if (measurement == MeasurementType.count ||
+              measurement == MeasurementType.duration ||
+              measurement == MeasurementType.quantity) ...[
             DropdownButtonFormField<NumericComparison>(
               initialValue: comparison,
               decoration: InputDecoration(labelText: widget.labels.comparison),
@@ -167,12 +185,21 @@ final class _CreateDialogState extends State<_CreateDialog> {
             TextField(
               controller: target,
               keyboardType: TextInputType.number,
-              decoration: InputDecoration(labelText: widget.labels.target),
+              decoration: InputDecoration(
+                labelText: measurement == MeasurementType.duration
+                    ? widget.labels.durationTarget
+                    : widget.labels.target,
+              ),
             ),
-            TextField(
-              controller: unit,
-              decoration: InputDecoration(labelText: widget.labels.countUnit),
-            ),
+            if (measurement != MeasurementType.duration)
+              TextField(
+                controller: unit,
+                decoration: InputDecoration(
+                  labelText: measurement == MeasurementType.quantity
+                      ? widget.labels.storageUnit
+                      : widget.labels.countUnit,
+                ),
+              ),
           ],
           if (invalid)
             Text(
@@ -244,16 +271,31 @@ final class _CreateDialogState extends State<_CreateDialog> {
           };
           try {
             final Measurement kind;
-            if (measurement == MeasurementType.count) {
-              final text = target.text.trim();
+            if (measurement == MeasurementType.count ||
+                measurement == MeasurementType.duration ||
+                measurement == MeasurementType.quantity) {
+              final text = _normalizeDigits(target.text.trim());
               if (!RegExp(r'^[0-9]+$').hasMatch(text)) {
                 throw const FormatException();
               }
-              kind = Measurement.count(
-                comparison,
-                int.parse(text),
-                unit: unit.text.trim(),
-              );
+              final value = int.parse(text);
+              kind = switch (measurement) {
+                MeasurementType.count => Measurement.count(
+                  comparison,
+                  value,
+                  unit: unit.text.trim(),
+                ),
+                MeasurementType.duration => Measurement.duration(
+                  comparison,
+                  value,
+                ),
+                MeasurementType.quantity => Measurement.quantity(
+                  comparison,
+                  value,
+                  unit: unit.text.trim(),
+                ),
+                _ => throw StateError("Unexpected measurement"),
+              };
             } else {
               kind = measurement == MeasurementType.boolean
                   ? const Measurement.boolean()

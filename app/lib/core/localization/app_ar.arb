@@ -74,5 +74,9 @@
   "exactly": "يساوي",
   "target": "الهدف",
   "countUnit": "وحدة العد",
-  "invalidConstantInput": "أدخل اسمًا وتكرارًا وهدفًا ووحدة صالحة."
+  "invalidConstantInput": "أدخل اسمًا وتكرارًا وهدفًا ووحدة صالحة.",
+  "measurementDuration": "مدة",
+  "measurementQuantity": "كمية",
+  "durationTarget": "الهدف (مللي ثانية)",
+  "storageUnit": "وحدة تخزين الكمية"
 }
