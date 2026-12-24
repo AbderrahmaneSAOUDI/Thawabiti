@@ -118,5 +118,7 @@
   "recordBoolean": "Record result",
   "booleanYes": "Yes",
   "booleanNo": "No",
-  "recordAfterActivation": "This result concerns activity after activation."
+  "recordAfterActivation": "This result concerns activity after activation.",
+  "recordTotal": "Total",
+  "invalidRecording": "Enter a valid non-negative total or try saving again."
 }

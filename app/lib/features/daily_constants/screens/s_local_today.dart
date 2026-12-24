@@ -19,11 +19,12 @@ final class LocalToday extends StatefulWidget {
 final class _LocalTodayState extends State<LocalToday> {
   late var facts = widget.service.todayFacts();
   Future<void> record(ScheduledDay day) async {
-    if (day.criteria?.measurement.type != MeasurementType.boolean) return;
     await showDialog<void>(
       context: context,
       builder: (context) =>
-          _BooleanRecording(service: widget.service, day: day),
+          day.criteria!.measurement.type == MeasurementType.boolean
+          ? _BooleanRecording(service: widget.service, day: day)
+          : _NumericRecording(service: widget.service, day: day),
     );
     if (mounted) {
       setState(() {
@@ -133,6 +134,122 @@ final class _BooleanRecordingState extends State<_BooleanRecording> {
                       id: widget.day.constantId,
                       date: widget.day.date,
                       value: value!,
+                      confirmAfterActivation: confirmed,
+                    );
+                    if (context.mounted) Navigator.pop(context);
+                  } catch (_) {
+                    if (mounted) {
+                      setState(() {
+                        saving = false;
+                        failed = true;
+                      });
+                    }
+                  }
+                },
+          child: Text(labels.save),
+        ),
+      ],
+    );
+  }
+}
+
+final class _NumericRecording extends StatefulWidget {
+  const _NumericRecording({required this.service, required this.day});
+  final DailyConstantsService service;
+  final ScheduledDay day;
+  @override
+  State<_NumericRecording> createState() => _NumericRecordingState();
+}
+
+final class _NumericRecordingState extends State<_NumericRecording> {
+  final input = TextEditingController();
+  bool confirmed = false;
+  bool saving = false;
+  bool failed = false;
+  String operationId = const Uuid().v4();
+  @override
+  void dispose() {
+    input.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final labels = AppLocalizations.of(context);
+    final partial = widget.day.periodStart! > widget.day.dayStart;
+    final measurement = widget.day.criteria!.measurement;
+    final unit = measurement.type == MeasurementType.duration
+        ? 'ms'
+        : measurement.unit!;
+    return AlertDialog(
+      title: Text(labels.recordTotal),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            controller: input,
+            enabled: !saving,
+            keyboardType: TextInputType.number,
+            decoration: InputDecoration(
+              labelText: '${labels.recordTotal} ($unit)',
+            ),
+            onChanged: (_) => setState(() {
+              operationId = const Uuid().v4();
+              failed = false;
+            }),
+          ),
+          if (partial)
+            CheckboxListTile(
+              value: confirmed,
+              onChanged: saving
+                  ? null
+                  : (v) => setState(() {
+                      confirmed = v ?? false;
+                      operationId = const Uuid().v4();
+                    }),
+              title: Text(labels.recordAfterActivation),
+            ),
+          if (failed) Text(labels.invalidRecording),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: saving ? null : () => Navigator.pop(context),
+          child: Text(labels.cancel),
+        ),
+        TextButton(
+          onPressed: saving || (partial && !confirmed)
+              ? null
+              : () async {
+                  final text = String.fromCharCodes(
+                    input.text.trim().runes.map((c) {
+                      if (c >= 0x0660 && c <= 0x0669) return c - 0x0660 + 0x30;
+                      if (c >= 0x06f0 && c <= 0x06f9) return c - 0x06f0 + 0x30;
+                      return c;
+                    }),
+                  );
+                  final number = RegExp(r'^[0-9]+$').hasMatch(text)
+                      ? int.tryParse(text)
+                      : null;
+                  if (number == null) {
+                    setState(() => failed = true);
+                    return;
+                  }
+                  setState(() {
+                    saving = true;
+                    failed = false;
+                  });
+                  try {
+                    await widget.service.setDailyValue(
+                      operationId: operationId,
+                      id: widget.day.constantId,
+                      date: widget.day.date,
+                      value:
+                          measurement.type == MeasurementType.quantity ||
+                              measurement.type == MeasurementType.duration
+                          ? text
+                          : number,
+                      unit: unit,
                       confirmAfterActivation: confirmed,
                     );
                     if (context.mounted) Navigator.pop(context);

@@ -118,5 +118,7 @@
   "recordBoolean": "تسجيل النتيجة",
   "booleanYes": "نعم",
   "booleanNo": "لا",
-  "recordAfterActivation": "تخص هذه النتيجة النشاط بعد التفعيل."
+  "recordAfterActivation": "تخص هذه النتيجة النشاط بعد التفعيل.",
+  "recordTotal": "الإجمالي",
+  "invalidRecording": "أدخل إجماليًا صحيحًا غير سالب أو أعد محاولة الحفظ."
 }

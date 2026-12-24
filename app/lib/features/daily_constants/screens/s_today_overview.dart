@@ -35,7 +35,12 @@ final class TodayOverview extends StatelessWidget {
       final item = _TodayItem(
         schedule.constant.name,
         day,
-        day.criteria?.measurement.type == MeasurementType.boolean
+        [
+              MeasurementType.boolean,
+              MeasurementType.count,
+              MeasurementType.duration,
+              MeasurementType.quantity,
+            ].contains(day.criteria?.measurement.type)
             ? onRecord
             : null,
         day.criteria?.measurement.type,

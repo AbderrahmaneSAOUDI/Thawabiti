@@ -118,4 +118,43 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await db.close();
   });
+  testWidgets('records exact totals for count duration and quantity', (
+    tester,
+  ) async {
+    for (final measurement in [
+      Measurement.count(NumericComparison.atLeast, 1, unit: 'pages'),
+      Measurement.duration(NumericComparison.atLeast, 1),
+      Measurement.quantity(NumericComparison.atLeast, 1, unit: 'mL'),
+    ]) {
+      final db = await LocalDatabase.open(NativeDatabase.memory());
+      final repository = DailyConstantsRepository(db);
+      await repository.insertConstant(
+        fixture(measure: measurement),
+        LocalOperation('create'),
+      );
+      final service = DailyConstantsService(repository, TestClock(now));
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('en'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: Scaffold(body: LocalToday(service: service)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('قراءة تجريبية'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), '-1');
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(await db.select(db.dailyRecords).get(), isEmpty);
+      await tester.enterText(find.byType(TextField), '١٢٣');
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect((await db.select(db.dailyRecords).get()).single.actualValue, 123);
+      expect(find.textContaining('Actual / target: 123 / 1'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+      await db.close();
+    }
+  });
 }
