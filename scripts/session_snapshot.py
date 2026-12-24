@@ -1,4 +1,4 @@
-"""Read-only Codex startup context. Never inject arbitrary Git text or filenames."""
+"""Read-only Codex and Gemini CLI startup context. Never inject arbitrary Git text or filenames."""
 import json
 from pathlib import Path
 import subprocess

@@ -8,6 +8,7 @@ Android is the production target. Web is for synthetic preview only. In IMP-01, 
 | --- | --- |
 | [AGENTS.md](../AGENTS.md) | Project constraints and starting point |
 | [lookup.py](../scripts/lookup.py) and [codex_usage.py](../scripts/codex_usage.py) | On-demand map search and aggregate local Codex measurements for completed turns rooted at this checkout. No stored index or background polling. |
+| [Gemini CLI](../.gemini/settings.json) | [GEMINI.md](../GEMINI.md) imports shared instructions. Startup and resume use the same snapshot as Codex. Output threshold is 10,000 characters. [Usage](../scripts/gemini_usage.py) reads recent local project JSONL counters on demand. |
 | [.codex/](../.codex/) | Project tool output limit and optional startup snapshot via [session_snapshot.py](../scripts/session_snapshot.py). Review in `/hooks`. No background service. |
 | [.agents/rules/](../.agents/rules/) | On-demand conventions for versions, names, Flutter, and local data |
 | [.agents/skills/](../.agents/skills/) | Task procedures, one per directory |

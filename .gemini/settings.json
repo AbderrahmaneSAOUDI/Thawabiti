@@ -1,0 +1,19 @@
+{
+  "tools": {
+    "truncateToolOutputThreshold": 10000
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "name": "thawabiti-snapshot",
+            "type": "command",
+            "command": "python \"$(git rev-parse --show-toplevel)/scripts/session_snapshot.py\"",
+            "timeout": 3000
+          }
+        ]
+      }
+    ]
+  }
+}

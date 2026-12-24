@@ -3,6 +3,7 @@
 - [x] Batch Git manifest and subject reads while retaining all per-commit checks.
 - [x] Reduce Codex context and verify bounded check output and startup snapshot.
 - [x] Bound map searches and measure per-turn Codex usage from local project records.
+- [x] Share bounded retrieval and verification with Gemini CLI, test startup and project-only usage metrics.
 - [ ] Owner review of project SessionStart in Codex `/hooks` and live verification at next startup. Independent of the Antigravity Stop handler.
 - [x] Verify Flutter SDK (`3.47.9`), Dart (`3.13.7`), and Android SDK (`36.0.0`) on Fedora Linux.
 - [x] Initialize the Flutter project inside `app/` (`--platforms=web,android`) with a minimal centered `Hello World` screen and remove the default counter sample code and test.

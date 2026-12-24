@@ -1,13 +1,14 @@
 ---
 name: efficient-checks
-description: Bound noisy checks, locate project evidence or diagnose Codex latency and token use.
+description: Bound noisy checks, locate project evidence or diagnose Codex or Gemini CLI token use.
 ---
 
 For project evidence, search a distinctive symbol or stage ID with
 `python3 scripts/lookup.py TERM`. Results are excerpts, up to three per file.
 Check actual code and approved sections before deciding scope.
 
-Only for performance inquiries, run `python3 scripts/codex_usage.py` locally.
+For performance inquiries only, use `python3 scripts/gemini_usage.py` for Gemini CLI
+(session totals, no first-token timing) or `python3 scripts/codex_usage.py` for Codex.
 Compare similar completed turns across recent session files. Separate first
 token latency from elapsed time, uncached from cached inputs and tool text
 characters from tokens. No estimates of cost or savings from unrelated tasks.
