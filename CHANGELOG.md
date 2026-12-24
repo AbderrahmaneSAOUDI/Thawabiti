@@ -350,6 +350,8 @@
 
 ## Unreleased
 
+- 2026-12-24: أضيف مكوّن إدارة ثوابت متصل بالخدمة المحلية لإنشاء ثابت يومي بنعم/لا يبدأ غدًا وعرض الثوابت. لم يُربط بمدخل Android قبل توافر بوابة التهيئة وربط المالك؛ بقية أنواع الثوابت والعمليات لم تكتمل.
+
 - Recorded the project owner's official approval of the project overview and vision at document revision 1.0.0, resolving the earlier pending foundation approval recorded below.
 - Established project decision priorities and documented the unique project value proposition.
 - Defined criteria, outcomes, and approval rules for evaluating new features.

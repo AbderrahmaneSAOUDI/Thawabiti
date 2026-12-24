@@ -1,0 +1,61 @@
+import 'dart:io';
+
+import 'package:app/core/database/local_database.dart';
+import 'package:app/core/localization/generated/app_localizations.dart';
+import 'package:app/features/daily_constants/repositories/daily_constants_repository.dart';
+import 'package:app/features/daily_constants/screens/s_constants_management.dart';
+import 'package:app/features/daily_constants/services/daily_constants_service.dart';
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../repositories/fixtures.dart';
+
+void main() {
+  testWidgets('creates a constant in SQLite with a durable outbox entry', (
+    tester,
+  ) async {
+    final directory = Directory.systemTemp.createTempSync('constants_ui_');
+    final file = File('${directory.path}/data.sqlite');
+    var db = (await tester.runAsync(
+      () => LocalDatabase.open(NativeDatabase(file)),
+    ))!;
+    final service = DailyConstantsService(
+      DailyConstantsRepository(db),
+      TestClock(now),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('ar'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: ConstantsManagement(service: service),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('إضافة ثابت'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'قراءة');
+    await tester.tap(find.text('حفظ'));
+    await tester.pumpAndSettle();
+    expect(find.text('قراءة'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await tester.runAsync(() async {
+      await db.close();
+      db = await LocalDatabase.open(NativeDatabase(file));
+      final constants = await DailyConstantsRepository(db).constants();
+      expect(constants.single.name, 'قراءة');
+      final operations = await db.select(db.syncOutbox).get();
+      expect(
+        operations.where(
+          (op) =>
+              op.entityType == 'daily_constants' &&
+              op.operationType == 'create',
+        ),
+        hasLength(1),
+      );
+      await db.close();
+      await directory.delete(recursive: true);
+    });
+  });
+}

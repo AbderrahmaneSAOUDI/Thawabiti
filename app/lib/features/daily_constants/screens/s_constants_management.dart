@@ -1,0 +1,138 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:uuid/uuid.dart';
+
+import '../../../core/localization/generated/app_localizations.dart';
+import '../../../core/time/mod_recurrence.dart';
+import '../models/mod_constant_change.dart';
+import '../models/mod_daily_constant.dart';
+import '../models/mod_measurement.dart';
+import '../services/daily_constants_service.dart';
+
+/// Local management screen. Its caller must enforce device initialization.
+final class ConstantsManagement extends StatefulWidget {
+  const ConstantsManagement({super.key, required this.service});
+
+  final DailyConstantsService service;
+
+  @override
+  State<ConstantsManagement> createState() => _ConstantsManagementState();
+}
+
+final class _ConstantsManagementState extends State<ConstantsManagement> {
+  late Future<List<DailyConstant>> constants;
+  bool saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    constants = widget.service.constants();
+  }
+
+  Future<void> create() async {
+    final labels = AppLocalizations.of(context);
+    final name = await showDialog<String>(
+      context: context,
+      builder: (context) => _CreateDialog(labels: labels),
+    );
+    if (!mounted || name == null) return;
+    setState(() => saving = true);
+    try {
+      await widget.service.createConstant(
+        CreateConstant(
+          const Uuid().v4(),
+          name,
+          const Criteria(Measurement.boolean(), Recurrence.daily()),
+        ),
+      );
+      if (mounted) setState(() => constants = widget.service.constants());
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(labels.constantSaveFailed)));
+      }
+    } finally {
+      if (mounted) setState(() => saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final labels = AppLocalizations.of(context);
+    return Scaffold(
+      appBar: AppBar(title: Text(labels.constantsTitle)),
+      body: FutureBuilder<List<DailyConstant>>(
+        future: constants,
+        builder: (context, snapshot) {
+          if (snapshot.hasError) {
+            return Center(child: Text(labels.storageUnavailable));
+          }
+          if (!snapshot.hasData) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          final values = snapshot.requireData;
+          if (values.isEmpty) return Center(child: Text(labels.noConstants));
+          return ListView.builder(
+            itemCount: values.length,
+            itemBuilder: (context, index) =>
+                ListTile(title: Text(values[index].name)),
+          );
+        },
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: saving ? null : create,
+        icon: const Icon(Icons.add),
+        label: Text(labels.createConstant),
+      ),
+    );
+  }
+}
+
+final class _CreateDialog extends StatefulWidget {
+  const _CreateDialog({required this.labels});
+  final AppLocalizations labels;
+
+  @override
+  State<_CreateDialog> createState() => _CreateDialogState();
+}
+
+final class _CreateDialogState extends State<_CreateDialog> {
+  final name = TextEditingController();
+
+  @override
+  void dispose() {
+    name.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: Text(widget.labels.createConstant),
+    content: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(widget.labels.booleanDailyTomorrow),
+          TextField(
+            controller: name,
+            autofocus: true,
+            decoration: InputDecoration(labelText: widget.labels.constantName),
+          ),
+        ],
+      ),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: Text(widget.labels.cancel),
+      ),
+      TextButton(
+        onPressed: () {
+          final value = name.text.trim();
+          if (value.isNotEmpty) Navigator.pop(context, value);
+        },
+        child: Text(widget.labels.save),
+      ),
+    ],
+  );
+}
