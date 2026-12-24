@@ -1,0 +1,78 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/localization/generated/app_localizations.dart';
+import '../services/schedule_resolver.dart';
+import 's_today_overview.dart';
+
+/// Read-only shell for synthetic preview. It never opens a production database.
+final class LocalPreviewShell extends StatefulWidget {
+  const LocalPreviewShell({super.key, required this.snapshot, this.action});
+  final ScheduleSnapshot snapshot;
+  final Widget? action;
+
+  @override
+  State<LocalPreviewShell> createState() => _LocalPreviewShellState();
+}
+
+final class _LocalPreviewShellState extends State<LocalPreviewShell> {
+  int selected = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final labels = AppLocalizations.of(context);
+    final scaler = MediaQuery.textScalerOf(context);
+    final names = widget.snapshot.schedules.values
+        .map((s) => s.constant.name)
+        .toList();
+    final page = switch (selected) {
+      0 => TodayOverview(snapshot: widget.snapshot),
+      1 => ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          Text(
+            labels.constantsTitle,
+            style: Theme.of(context).textTheme.headlineMedium,
+          ),
+          if (names.isEmpty) Text(labels.noConstants),
+          for (final name in names) Card(child: ListTile(title: Text(name))),
+        ],
+      ),
+      _ => Center(child: Text(labels.sectionInProgress)),
+    };
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(labels.appTitle),
+        actions: [if (widget.action != null) widget.action!],
+        toolbarHeight: scaler.scale(kToolbarHeight),
+        bottom: PreferredSize(
+          preferredSize: Size.fromHeight(scaler.scale(24)),
+          child: Text(labels.previewNotice),
+        ),
+      ),
+      body: page,
+      bottomNavigationBar: NavigationBar(
+        height: scaler.scale(80),
+        selectedIndex: selected,
+        onDestinationSelected: (index) => setState(() => selected = index),
+        destinations: [
+          NavigationDestination(
+            icon: const Icon(Icons.today),
+            label: labels.todayTitle,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.list_alt),
+            label: labels.constantsTitle,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.history),
+            label: labels.historyTitle,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.bar_chart),
+            label: labels.statisticsTitle,
+          ),
+        ],
+      ),
+    );
+  }
+}

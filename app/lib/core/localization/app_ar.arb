@@ -4,5 +4,16 @@
   "clockWarning": "تحقّق من ساعة الجهاز. توقّف تحديث اليوم مؤقتًا.",
   "welcome": "مرحبًا بك في ثوابتي",
   "openingStorage": "جارٍ فتح التخزين المحلي…",
-  "storageUnavailable": "تعذّر فتح التخزين المحلي. أعد فتح التطبيق للمحاولة مجددًا."
+  "storageUnavailable": "تعذّر فتح التخزين المحلي. أعد فتح التطبيق للمحاولة مجددًا.",
+  "todayTitle": "اليوم",
+  "dailySection": "الثوابت اليومية",
+  "weeklySection": "الحصص الأسبوعية",
+  "noDailyToday": "لا توجد ثوابت يومية مستحقة اليوم.",
+  "noWeeklyToday": "لا توجد حصص أسبوعية مستحقة اليوم.",
+  "constantsTitle": "الثوابت",
+  "historyTitle": "السجل",
+  "statisticsTitle": "الإحصائيات",
+  "previewNotice": "معاينة ببيانات تجريبية فقط",
+  "sectionInProgress": "هذه الصفحة قيد التنفيذ.",
+  "noConstants": "لا توجد ثوابت."
 }
