@@ -5,6 +5,7 @@ import '../models/mod_daily_constant.dart';
 import '../models/mod_lifecycle_transition.dart';
 import '../models/recording_request.dart';
 import 'completion_evaluator.dart';
+import 'schedule_resolver.dart';
 import 'weekly_quota_evaluator.dart';
 import 'statistics.dart';
 import 'measurement_report.dart';
@@ -149,6 +150,7 @@ final class DailyConstantsService {
 
   Future<DailyConstant?> constant(String id) => _repository.constant(id);
   Future<List<DailyConstant>> constants() => _repository.constants();
+  Future<ScheduleSnapshot> schedule() => _repository.refreshSchedule(_clock);
   Future<ChangePreview> preview(ConstantChange request) =>
       _repository.preview(request, _clock);
   Future<ChangeReceipt> createConstant(

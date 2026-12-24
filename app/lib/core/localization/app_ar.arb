@@ -106,5 +106,13 @@
   "pendingCriteria": "تغيير مستقبلي",
   "pendingCriteriaChoice": "يمكن تعديل تغيير المعايير المستقبلي أو إلغاؤه.",
   "cancelPendingCriteria": "إلغاء التغيير المستقبلي",
-  "cancelPendingImpact": "سيُلغى التغيير المستقبلي وتبقى المعايير والنتائج السابقة محفوظة."
+  "cancelPendingImpact": "سيُلغى التغيير المستقبلي وتبقى المعايير والنتائج السابقة محفوظة.",
+  "showCurrent": "الحالية",
+  "showArchived": "المؤرشفة",
+  "lifecycleChange": "تغيير حالة الثابت",
+  "lifecycleProtection": "تبقى أهلية اليوم محمية، ويؤثر التغيير في الأهلية المستقبلية.",
+  "pauseConstant": "إيقاف",
+  "resumeConstant": "استئناف",
+  "archiveConstant": "أرشفة",
+  "reactivateConstant": "إعادة تفعيل"
 }

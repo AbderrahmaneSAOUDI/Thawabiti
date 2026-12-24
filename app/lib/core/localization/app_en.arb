@@ -106,5 +106,13 @@
   "pendingCriteria": "Future change",
   "pendingCriteriaChoice": "Edit or cancel the pending criteria change.",
   "cancelPendingCriteria": "Cancel future change",
-  "cancelPendingImpact": "The future change will be removed. Existing criteria and results remain unchanged."
+  "cancelPendingImpact": "The future change will be removed. Existing criteria and results remain unchanged.",
+  "showCurrent": "Current",
+  "showArchived": "Archived",
+  "lifecycleChange": "Change lifecycle",
+  "lifecycleProtection": "Today’s eligibility stays protected. The change affects future eligibility.",
+  "pauseConstant": "Pause",
+  "resumeConstant": "Resume",
+  "archiveConstant": "Archive",
+  "reactivateConstant": "Reactivate"
 }

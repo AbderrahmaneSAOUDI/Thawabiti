@@ -8,6 +8,8 @@ import '../../../core/time/logical_calendar.dart';
 import '../models/mod_constant_change.dart';
 import '../models/mod_daily_constant.dart';
 import '../models/mod_measurement.dart';
+import '../models/mod_lifecycle_transition.dart';
+import '../services/schedule_resolver.dart';
 import '../services/daily_constants_service.dart';
 
 /// Local management screen. Its caller must enforce device initialization.
@@ -21,13 +23,14 @@ final class ConstantsManagement extends StatefulWidget {
 }
 
 final class _ConstantsManagementState extends State<ConstantsManagement> {
-  late Future<List<DailyConstant>> constants;
+  late Future<ScheduleSnapshot> constants;
+  bool archived = false;
   bool saving = false;
 
   @override
   void initState() {
     super.initState();
-    constants = widget.service.constants();
+    constants = widget.service.schedule();
   }
 
   Future<void> create() async {
@@ -74,7 +77,7 @@ final class _ConstantsManagementState extends State<ConstantsManagement> {
         confirmed = preview;
       }
       await widget.service.createConstant(request, confirmed: confirmed);
-      if (mounted) setState(() => constants = widget.service.constants());
+      if (mounted) setState(() => constants = widget.service.schedule());
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context)
@@ -103,7 +106,7 @@ final class _ConstantsManagementState extends State<ConstantsManagement> {
           description: Field(optional(result.$2)),
         ),
       );
-      if (mounted) setState(() => constants = widget.service.constants());
+      if (mounted) setState(() => constants = widget.service.schedule());
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context)
@@ -180,7 +183,7 @@ final class _ConstantsManagementState extends State<ConstantsManagement> {
             request,
             confirmed: preview,
           );
-          if (mounted) setState(() => constants = widget.service.constants());
+          if (mounted) setState(() => constants = widget.service.schedule());
           return;
         }
       }
@@ -250,7 +253,48 @@ final class _ConstantsManagementState extends State<ConstantsManagement> {
         default:
           throw StateError('Unexpected criteria change');
       }
-      if (mounted) setState(() => constants = widget.service.constants());
+      if (mounted) setState(() => constants = widget.service.schedule());
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(labels.constantSaveFailed)));
+      }
+    } finally {
+      if (mounted) setState(() => saving = false);
+    }
+  }
+
+  Future<void> changeLifecycle(
+    DailyConstant constant,
+    LifecycleState target,
+  ) async {
+    final labels = AppLocalizations.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(labels.lifecycleChange),
+        content: Text(labels.lifecycleProtection),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(labels.cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(labels.confirmChange),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    setState(() => saving = true);
+    try {
+      await widget.service.changeLifecycle(
+        operationId: const Uuid().v4(),
+        id: constant.id,
+        target: target,
+      );
+      if (mounted) setState(() => constants = widget.service.schedule());
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context)
@@ -265,8 +309,16 @@ final class _ConstantsManagementState extends State<ConstantsManagement> {
   Widget build(BuildContext context) {
     final labels = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(labels.constantsTitle)),
-      body: FutureBuilder<List<DailyConstant>>(
+      appBar: AppBar(
+        title: Text(labels.constantsTitle),
+        actions: [
+          TextButton(
+            onPressed: () => setState(() => archived = !archived),
+            child: Text(archived ? labels.showCurrent : labels.showArchived),
+          ),
+        ],
+      ),
+      body: FutureBuilder<ScheduleSnapshot>(
         future: constants,
         builder: (context, snapshot) {
           if (snapshot.hasError) {
@@ -275,19 +327,70 @@ final class _ConstantsManagementState extends State<ConstantsManagement> {
           if (!snapshot.hasData) {
             return const Center(child: CircularProgressIndicator());
           }
-          final values = snapshot.requireData;
+          final data = snapshot.requireData;
+          final instant = data.time.trustedNow;
+          final values = data.schedules.values.where((schedule) {
+            if (instant == null) return !archived;
+            return (schedule.resolveLifecycle(instant) ==
+                    LifecycleState.archived) ==
+                archived;
+          }).toList();
           if (values.isEmpty) return Center(child: Text(labels.noConstants));
           return ListView.builder(
             itemCount: values.length,
-            itemBuilder: (context, index) => ListTile(
-              title: Text(values[index].name),
-              onTap: saving ? null : () => editDetails(values[index]),
-              trailing: IconButton(
-                onPressed: saving ? null : () => editCriteria(values[index]),
-                tooltip: labels.editCriteria,
-                icon: const Icon(Icons.tune),
-              ),
-            ),
+            itemBuilder: (context, index) {
+              final schedule = values[index];
+              final constant = schedule.constant;
+              final state = instant == null
+                  ? null
+                  : schedule.resolveLifecycle(instant);
+              return ListTile(
+                title: Text(constant.name),
+                subtitle: Text(switch (state) {
+                  LifecycleState.active => labels.lifecycleActive,
+                  LifecycleState.paused => labels.lifecyclePaused,
+                  LifecycleState.archived => labels.lifecycleArchived,
+                  null => labels.lifecycleUnknown,
+                }),
+                onTap: saving ? null : () => editDetails(constant),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      onPressed: saving ? null : () => editCriteria(constant),
+                      tooltip: labels.editCriteria,
+                      icon: const Icon(Icons.tune),
+                    ),
+                    PopupMenuButton<LifecycleState>(
+                      enabled: !saving && state != null,
+                      onSelected: (target) => changeLifecycle(constant, target),
+                      itemBuilder: (context) => [
+                        if (state == LifecycleState.active)
+                          PopupMenuItem(
+                            value: LifecycleState.paused,
+                            child: Text(labels.pauseConstant),
+                          ),
+                        if (state == LifecycleState.paused)
+                          PopupMenuItem(
+                            value: LifecycleState.active,
+                            child: Text(labels.resumeConstant),
+                          ),
+                        if (state == LifecycleState.archived)
+                          PopupMenuItem(
+                            value: LifecycleState.active,
+                            child: Text(labels.reactivateConstant),
+                          ),
+                        if (state != LifecycleState.archived)
+                          PopupMenuItem(
+                            value: LifecycleState.archived,
+                            child: Text(labels.archiveConstant),
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+              );
+            },
           );
         },
       ),

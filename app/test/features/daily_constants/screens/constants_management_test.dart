@@ -5,6 +5,7 @@ import 'package:app/core/localization/generated/app_localizations.dart';
 import 'package:app/core/time/mod_recurrence.dart';
 import 'package:app/features/daily_constants/repositories/daily_constants_repository.dart';
 import 'package:app/features/daily_constants/models/mod_measurement.dart';
+import 'package:app/features/daily_constants/models/mod_lifecycle_transition.dart';
 import 'package:app/features/daily_constants/screens/s_constants_management.dart';
 import 'package:app/features/daily_constants/services/daily_constants_service.dart';
 import 'package:drift/native.dart';
@@ -394,6 +395,67 @@ void main() {
       saved.criteriaVersions.first.measurement.type,
       MeasurementType.boolean,
     );
+    await tester.pumpWidget(const SizedBox());
+    await db.close();
+  });
+  testWidgets('archives and reactivates a constant through lifecycle history', (
+    tester,
+  ) async {
+    final db = await LocalDatabase.open(NativeDatabase.memory());
+    final repository = DailyConstantsRepository(db);
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: ConstantsManagement(
+          service: DailyConstantsService(repository, TestClock(now)),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add constant'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'Read');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(PopupMenuButton<LifecycleState>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pause').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Confirm change'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(PopupMenuButton<LifecycleState>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Resume').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Confirm change'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(PopupMenuButton<LifecycleState>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Archive').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Confirm change'));
+    await tester.pumpAndSettle();
+    expect(find.text('Read'), findsNothing);
+    await tester.tap(find.text('Archived'));
+    await tester.pumpAndSettle();
+    expect(find.text('Read'), findsOneWidget);
+    await tester.tap(find.byType(PopupMenuButton<LifecycleState>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Reactivate').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Confirm change'));
+    await tester.pumpAndSettle();
+    final constant = (await repository.constants()).single;
+    final events = await repository.transitions(constant.id);
+    expect(events.map((e) => e.targetState), [
+      LifecycleState.paused,
+      LifecycleState.active,
+      LifecycleState.archived,
+      LifecycleState.active,
+    ]);
+    expect(constant.criteriaVersions, hasLength(1));
     await tester.pumpWidget(const SizedBox());
     await db.close();
   });
