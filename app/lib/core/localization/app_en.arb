@@ -66,5 +66,13 @@
   "startsTomorrow": "The constant starts tomorrow.",
   "measurement": "Measurement",
   "measurementBoolean": "Yes / no",
-  "measurementAbstinence": "Abstinence"
+  "measurementAbstinence": "Abstinence",
+  "measurementCount": "Count",
+  "comparison": "Comparison",
+  "atLeast": "At least",
+  "atMost": "At most",
+  "exactly": "Exactly",
+  "target": "Target",
+  "countUnit": "Count unit",
+  "invalidConstantInput": "Enter a valid name, schedule, target and unit."
 }

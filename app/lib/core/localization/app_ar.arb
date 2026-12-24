@@ -66,5 +66,13 @@
   "startsTomorrow": "يبدأ الثابت غدًا.",
   "measurement": "نوع القياس",
   "measurementBoolean": "نعم / لا",
-  "measurementAbstinence": "امتناع"
+  "measurementAbstinence": "امتناع",
+  "measurementCount": "عدد",
+  "comparison": "المقارنة",
+  "atLeast": "على الأقل",
+  "atMost": "على الأكثر",
+  "exactly": "يساوي",
+  "target": "الهدف",
+  "countUnit": "وحدة العد",
+  "invalidConstantInput": "أدخل اسمًا وتكرارًا وهدفًا ووحدة صالحة."
 }

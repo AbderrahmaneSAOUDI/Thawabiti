@@ -14,6 +14,56 @@ import 'package:material_ui/material_ui.dart';
 import '../repositories/fixtures.dart';
 
 void main() {
+  testWidgets('validates and persists count target and comparison', (
+    tester,
+  ) async {
+    final db = await LocalDatabase.open(NativeDatabase.memory());
+    final repository = DailyConstantsRepository(db);
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: ConstantsManagement(
+          service: DailyConstantsService(repository, TestClock(now)),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add constant'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'Reading');
+    await tester.tap(find.text('Yes / no'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Count').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Enter a valid name, schedule, target and unit.'),
+      findsOneWidget,
+    );
+    expect(await repository.constants(), isEmpty);
+    await tester.enterText(find.byType(TextField).at(1), '12');
+    await tester.enterText(find.byType(TextField).at(2), 'pages');
+    await tester.tap(find.text('At least'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('At most').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    final measurement = (await repository.constants())
+        .single
+        .criteriaVersions
+        .single
+        .measurement;
+    expect(measurement.type, MeasurementType.count);
+    expect(measurement.comparison, NumericComparison.atMost);
+    expect(measurement.targetValue, 12);
+    expect(measurement.unit, 'pages');
+    await tester.pumpWidget(const SizedBox());
+    await db.close();
+  });
   testWidgets('creates an abstinence constant', (tester) async {
     final db = await LocalDatabase.open(NativeDatabase.memory());
     final repository = DailyConstantsRepository(db);

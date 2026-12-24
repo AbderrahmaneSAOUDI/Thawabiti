@@ -94,6 +94,10 @@ final class _CreateDialog extends StatefulWidget {
 
 final class _CreateDialogState extends State<_CreateDialog> {
   final name = TextEditingController();
+  final target = TextEditingController();
+  final unit = TextEditingController();
+  NumericComparison comparison = NumericComparison.atLeast;
+  bool invalid = false;
   RecurrenceType recurrence = RecurrenceType.daily;
   MeasurementType measurement = MeasurementType.boolean;
   int weekdays = 0;
@@ -102,6 +106,8 @@ final class _CreateDialogState extends State<_CreateDialog> {
   @override
   void dispose() {
     name.dispose();
+    target.dispose();
+    unit.dispose();
     super.dispose();
   }
 
@@ -128,12 +134,51 @@ final class _CreateDialogState extends State<_CreateDialog> {
                 child: Text(widget.labels.measurementBoolean),
               ),
               DropdownMenuItem(
+                value: MeasurementType.count,
+                child: Text(widget.labels.measurementCount),
+              ),
+              DropdownMenuItem(
                 value: MeasurementType.abstinence,
                 child: Text(widget.labels.measurementAbstinence),
               ),
             ],
             onChanged: (value) => setState(() => measurement = value!),
           ),
+          if (measurement == MeasurementType.count) ...[
+            DropdownButtonFormField<NumericComparison>(
+              initialValue: comparison,
+              decoration: InputDecoration(labelText: widget.labels.comparison),
+              items: [
+                DropdownMenuItem(
+                  value: NumericComparison.atLeast,
+                  child: Text(widget.labels.atLeast),
+                ),
+                DropdownMenuItem(
+                  value: NumericComparison.atMost,
+                  child: Text(widget.labels.atMost),
+                ),
+                DropdownMenuItem(
+                  value: NumericComparison.exactly,
+                  child: Text(widget.labels.exactly),
+                ),
+              ],
+              onChanged: (value) => setState(() => comparison = value!),
+            ),
+            TextField(
+              controller: target,
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(labelText: widget.labels.target),
+            ),
+            TextField(
+              controller: unit,
+              decoration: InputDecoration(labelText: widget.labels.countUnit),
+            ),
+          ],
+          if (invalid)
+            Text(
+              widget.labels.invalidConstantInput,
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
           DropdownButtonFormField<RecurrenceType>(
             initialValue: recurrence,
             decoration: InputDecoration(labelText: widget.labels.recurrence),
@@ -189,6 +234,7 @@ final class _CreateDialogState extends State<_CreateDialog> {
           final value = name.text.trim();
           if (value.isEmpty ||
               (recurrence == RecurrenceType.specificDays && weekdays == 0)) {
+            setState(() => invalid = true);
             return;
           }
           final schedule = switch (recurrence) {
@@ -196,10 +242,29 @@ final class _CreateDialogState extends State<_CreateDialog> {
             RecurrenceType.specificDays => Recurrence.specificDays(weekdays),
             RecurrenceType.weeklyQuota => Recurrence.weeklyQuota(quota),
           };
-          final kind = measurement == MeasurementType.boolean
-              ? const Measurement.boolean()
-              : const Measurement.abstinence();
-          Navigator.pop(context, (value, Criteria(kind, schedule)));
+          try {
+            final Measurement kind;
+            if (measurement == MeasurementType.count) {
+              final text = target.text.trim();
+              if (!RegExp(r'^[0-9]+$').hasMatch(text)) {
+                throw const FormatException();
+              }
+              kind = Measurement.count(
+                comparison,
+                int.parse(text),
+                unit: unit.text.trim(),
+              );
+            } else {
+              kind = measurement == MeasurementType.boolean
+                  ? const Measurement.boolean()
+                  : const Measurement.abstinence();
+            }
+            Navigator.pop(context, (value, Criteria(kind, schedule)));
+          } on ArgumentError {
+            setState(() => invalid = true);
+          } on FormatException {
+            setState(() => invalid = true);
+          }
         },
         child: Text(widget.labels.save),
       ),
