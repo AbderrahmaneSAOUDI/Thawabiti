@@ -1,0 +1,38 @@
+// Emulator-only template. Never deploy until the real owner UID is explicitly
+// approved and the complete protocol, restoration and write rules are tested.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner(owner) {
+      return request.auth != null
+        && request.auth.uid == __APPROVED_OWNER_UID__
+        && owner == __APPROVED_OWNER_UID__;
+    }
+    function isActive(owner, generation) {
+      return exists(/databases/$(database)/documents/owners/$(owner)/sync_state/current)
+        && get(/databases/$(database)/documents/owners/$(owner)/sync_state/current).data.active_generation == generation;
+    }
+    match /owners/{owner}/sync_state/current {
+      allow read: if isOwner(owner);
+      allow write: if false;
+    }
+    match /owners/{owner}/generations/{generation}/{collection}/{document} {
+      allow read: if isOwner(owner) && isActive(owner, generation)
+        && collection in ['constants', 'criteria_versions', 'daily_records',
+          'daily_excuses', 'lifecycle_transitions', 'time_checkpoint',
+          'sync_operations', 'tombstones'];
+      allow write: if false;
+    }
+    match /owners/{owner}/backups/{backup} {
+      allow read: if isOwner(owner);
+      allow write: if false;
+      match /chunks/{chunk} {
+        allow read: if isOwner(owner);
+        allow write: if false;
+      }
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
