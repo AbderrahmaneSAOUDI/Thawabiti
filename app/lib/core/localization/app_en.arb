@@ -92,5 +92,15 @@
   "startTodayNoTimeOpportunity": "The full target applies from saving, but the matching time opportunity has passed today; today will not be eligible.",
   "confirmStart": "Confirm start",
   "editDetails": "Edit details",
-  "constantDescription": "Description"
+  "constantDescription": "Description",
+  "editCriteria": "Edit criteria",
+  "criteriaImpact": "Review criteria change",
+  "criteriaEffective": "Effective date",
+  "criteriaHistoryPreserved": "Previous results and criteria remain unchanged.",
+  "criteriaNewStreak": "A new streak segment will start.",
+  "criteriaSameStreak": "The streak unit remains unchanged.",
+  "criteriaPrevious": "Previous",
+  "criteriaProposed": "Proposed",
+  "criteriaExcludedDays": "Days before the change in this week are excluded from the new quota.",
+  "confirmChange": "Confirm change"
 }

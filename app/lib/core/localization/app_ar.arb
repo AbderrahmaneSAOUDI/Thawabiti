@@ -92,5 +92,15 @@
   "startTodayNoTimeOpportunity": "يطبق الهدف كاملًا من الحفظ، لكن فرصة الوقت المطابق فاتت اليوم؛ لذلك لن يكون اليوم مؤهلًا.",
   "confirmStart": "تأكيد البداية",
   "editDetails": "تعديل التفاصيل",
-  "constantDescription": "الوصف"
+  "constantDescription": "الوصف",
+  "editCriteria": "تعديل المعايير",
+  "criteriaImpact": "مراجعة أثر تغيير المعايير",
+  "criteriaEffective": "تاريخ السريان",
+  "criteriaHistoryPreserved": "تبقى النتائج والمعايير السابقة محفوظة.",
+  "criteriaNewStreak": "سيبدأ مقطع سلسلة جديد.",
+  "criteriaSameStreak": "تبقى وحدة السلسلة كما هي.",
+  "criteriaPrevious": "السابق",
+  "criteriaProposed": "المقترح",
+  "criteriaExcludedDays": "لا تدخل الأيام السابقة للسريان في حصة هذا الأسبوع الجديدة.",
+  "confirmChange": "تأكيد التغيير"
 }

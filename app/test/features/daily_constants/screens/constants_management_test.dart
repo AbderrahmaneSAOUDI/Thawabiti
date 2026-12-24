@@ -279,6 +279,110 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await db.close();
   });
+  testWidgets('previews and confirms criteria change before activation', (
+    tester,
+  ) async {
+    final db = await LocalDatabase.open(NativeDatabase.memory());
+    final repository = DailyConstantsRepository(db);
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: ConstantsManagement(
+          service: DailyConstantsService(repository, TestClock(now)),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add constant'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'Read');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Edit criteria'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Yes / no'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Count').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, '8');
+    await tester.enterText(find.byType(TextField).at(1), 'pages');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.text('Review criteria change'), findsOneWidget);
+    expect(
+      (await repository.constants())
+          .single
+          .criteriaVersions
+          .single
+          .measurement
+          .type,
+      MeasurementType.boolean,
+    );
+    await tester.tap(find.text('Confirm change'));
+    await tester.pumpAndSettle();
+    final saved = (await repository.constants()).single;
+    expect(saved.criteriaVersions, hasLength(1));
+    expect(saved.criteriaVersions.single.measurement.targetValue, 8);
+    await tester.pumpWidget(const SizedBox());
+    await db.close();
+  });
+  testWidgets('schedules and edits one future criteria version', (
+    tester,
+  ) async {
+    final db = await LocalDatabase.open(NativeDatabase.memory());
+    final repository = DailyConstantsRepository(db);
+    final clock = TestClock(now);
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: ConstantsManagement(
+          service: DailyConstantsService(repository, clock),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add constant'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'Read');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    clock.instant += const Duration(days: 1).inMilliseconds;
+    await tester.tap(find.byTooltip('Edit criteria'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Yes / no'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Count').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, '8');
+    await tester.enterText(find.byType(TextField).at(1), 'pages');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Confirm change'));
+    await tester.pumpAndSettle();
+    var saved = (await repository.constants()).single;
+    expect(saved.criteriaVersions, hasLength(2));
+    expect(
+      saved.criteriaVersions.first.measurement.type,
+      MeasurementType.boolean,
+    );
+    expect(saved.criteriaVersions.last.measurement.targetValue, 8);
+    await tester.tap(find.byTooltip('Edit criteria'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, '9');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Confirm change'));
+    await tester.pumpAndSettle();
+    saved = (await repository.constants()).single;
+    expect(saved.criteriaVersions, hasLength(2));
+    expect(saved.criteriaVersions.last.measurement.targetValue, 9);
+    await tester.pumpWidget(const SizedBox());
+    await db.close();
+  });
   testWidgets('creates an abstinence constant', (tester) async {
     final db = await LocalDatabase.open(NativeDatabase.memory());
     final repository = DailyConstantsRepository(db);

@@ -114,6 +114,96 @@ final class _ConstantsManagementState extends State<ConstantsManagement> {
     }
   }
 
+  Future<void> editCriteria(DailyConstant constant) async {
+    final labels = AppLocalizations.of(context);
+    setState(() => saving = true);
+    try {
+      final probe = await widget.service.preview(
+        UpdateDetails(
+          const Uuid().v4(),
+          constant.id,
+          name: '${constant.name} ',
+        ),
+      );
+      if (!mounted) return;
+      final pending = constant.futureAt(probe.now);
+      final initial = constant.effectiveAt(probe.now) == null;
+      final baseline = pending ?? constant.criteriaVersions.last;
+      final result = await showDialog<(String, Criteria, Start)>(
+        context: context,
+        builder: (context) => _CreateDialog(
+          labels: labels,
+          initial: Criteria.from(baseline),
+          existingName: constant.name,
+        ),
+      );
+      if (result == null || !mounted) return;
+      final id = const Uuid().v4();
+      final ConstantChange request = initial
+          ? UpdateInitial(id, constant.id, criteria: result.$2)
+          : pending != null
+          ? EditFuture(id, constant.id, pending.versionNo, result.$2)
+          : ScheduleCriteria(id, constant.id, result.$2);
+      final preview = await widget.service.preview(request);
+      if (!mounted) return;
+      final effective = LogicalCalendar.logicalDate(preview.effectiveAt);
+      final previousText = _criteriaText(
+        Criteria.from(baseline),
+        labels,
+        Localizations.localeOf(context),
+      );
+      final proposedText = _criteriaText(
+        preview.proposed,
+        labels,
+        Localizations.localeOf(context),
+      );
+      final accepted = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(labels.criteriaImpact),
+          content: Text(
+            '${labels.criteriaEffective}: $effective\n${labels.criteriaPrevious}: $previousText\n${labels.criteriaProposed}: $proposedText\n${labels.criteriaHistoryPreserved}\n${preview.newStreakSegment ? labels.criteriaNewStreak : labels.criteriaSameStreak}\n${preview.excludesEarlierWeekDays ? labels.criteriaExcludedDays : ''}',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(labels.cancel),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(labels.confirmChange),
+            ),
+          ],
+        ),
+      );
+      if (accepted != true || !mounted) return;
+      switch (request) {
+        case UpdateInitial():
+          await widget.service.updateInitialCriteria(
+            request,
+            confirmed: preview,
+          );
+        case EditFuture():
+          await widget.service.editCriteriaChange(request, confirmed: preview);
+        case ScheduleCriteria():
+          await widget.service.scheduleCriteriaChange(
+            request,
+            confirmed: preview,
+          );
+        default:
+          throw StateError('Unexpected criteria change');
+      }
+      if (mounted) setState(() => constants = widget.service.constants());
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(labels.constantSaveFailed)));
+      }
+    } finally {
+      if (mounted) setState(() => saving = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final labels = AppLocalizations.of(context);
@@ -135,6 +225,11 @@ final class _ConstantsManagementState extends State<ConstantsManagement> {
             itemBuilder: (context, index) => ListTile(
               title: Text(values[index].name),
               onTap: saving ? null : () => editDetails(values[index]),
+              trailing: IconButton(
+                onPressed: saving ? null : () => editCriteria(values[index]),
+                tooltip: labels.editCriteria,
+                icon: const Icon(Icons.tune),
+              ),
             ),
           );
         },
@@ -146,6 +241,51 @@ final class _ConstantsManagementState extends State<ConstantsManagement> {
       ),
     );
   }
+}
+
+String _criteriaText(
+  Criteria criteria,
+  AppLocalizations labels,
+  Locale locale,
+) {
+  final m = criteria.measurement;
+  final type = switch (m.type) {
+    MeasurementType.boolean => labels.measurementBoolean,
+    MeasurementType.abstinence => labels.measurementAbstinence,
+    MeasurementType.count => labels.measurementCount,
+    MeasurementType.duration => labels.measurementDuration,
+    MeasurementType.quantity => labels.measurementQuantity,
+    MeasurementType.time => labels.measurementTime,
+  };
+  final comparator = switch (m.comparison) {
+    NumericComparison.atLeast => labels.atLeast,
+    NumericComparison.atMost => labels.atMost,
+    NumericComparison.exactly => labels.exactly,
+    null => switch (m.timeTarget?.comparison) {
+      TimeComparison.before => labels.timeBefore,
+      TimeComparison.at => labels.timeAt,
+      TimeComparison.after => labels.timeAfter,
+      null => '',
+    },
+  };
+  final t = m.timeTarget;
+  final value = t == null
+      ? (m.targetValue?.toString() ?? '')
+      : '${(t.minute ~/ 60).toString().padLeft(2, '0')}:${(t.minute % 60).toString().padLeft(2, '0')}';
+  final unit = m.type == MeasurementType.duration
+      ? labels.millisecondsUnit
+      : (m.unit ?? '');
+  final schedule = switch (criteria.recurrence.type) {
+    RecurrenceType.daily => labels.recurrenceDaily,
+    RecurrenceType.weeklyQuota =>
+      '${labels.recurrenceQuota}: ${criteria.recurrence.weeklyQuota}',
+    RecurrenceType.specificDays => [
+      for (final d in [6, 7, 1, 2, 3, 4, 5])
+        if (criteria.recurrence.weekdaysMask! & Recurrence.weekdayBit(d) != 0)
+          DateFormat.EEEE(locale.toString()).format(DateTime(2024, 1, d)),
+    ].join(', '),
+  };
+  return '$type $comparator $value $unit — $schedule';
 }
 
 final class _DetailsDialog extends StatefulWidget {
@@ -210,8 +350,10 @@ final class _DetailsDialogState extends State<_DetailsDialog> {
 }
 
 final class _CreateDialog extends StatefulWidget {
-  const _CreateDialog({required this.labels});
+  const _CreateDialog({required this.labels, this.initial, this.existingName});
   final AppLocalizations labels;
+  final Criteria? initial;
+  final String? existingName;
 
   @override
   State<_CreateDialog> createState() => _CreateDialogState();
@@ -240,6 +382,26 @@ final class _CreateDialogState extends State<_CreateDialog> {
   int quota = 1;
 
   @override
+  void initState() {
+    super.initState();
+    final criteria = widget.initial;
+    if (criteria == null) return;
+    name.text = widget.existingName ?? '';
+    measurement = criteria.measurement.type;
+    comparison = criteria.measurement.comparison ?? NumericComparison.atLeast;
+    timeComparison =
+        criteria.measurement.timeTarget?.comparison ?? TimeComparison.at;
+    final time = criteria.measurement.timeTarget;
+    target.text = time == null
+        ? (criteria.measurement.targetValue?.toString() ?? '')
+        : '${(time.minute ~/ 60).toString().padLeft(2, '0')}:${(time.minute % 60).toString().padLeft(2, '0')}';
+    unit.text = criteria.measurement.unit ?? '';
+    recurrence = criteria.recurrence.type;
+    weekdays = criteria.recurrence.weekdaysMask ?? 0;
+    quota = criteria.recurrence.weeklyQuota ?? 1;
+  }
+
+  @override
   void dispose() {
     name.dispose();
     target.dispose();
@@ -250,32 +412,37 @@ final class _CreateDialogState extends State<_CreateDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: Text(widget.labels.createConstant),
+    title: Text(
+      widget.initial == null
+          ? widget.labels.createConstant
+          : widget.labels.editCriteria,
+    ),
     content: SingleChildScrollView(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          DropdownButtonFormField<StartMode>(
-            initialValue: startMode,
-            decoration: InputDecoration(labelText: widget.labels.startDate),
-            items: [
-              DropdownMenuItem(
-                value: StartMode.tomorrow,
-                child: Text(widget.labels.startTomorrow),
-              ),
-              DropdownMenuItem(
-                value: StartMode.today,
-                child: Text(widget.labels.startToday),
-              ),
-              DropdownMenuItem(
-                value: StartMode.date,
-                child: Text(widget.labels.startFuture),
-              ),
-            ],
-            onChanged: (value) => setState(() => startMode = value!),
-          ),
-          if (startMode == StartMode.date)
+          if (widget.initial == null)
+            DropdownButtonFormField<StartMode>(
+              initialValue: startMode,
+              decoration: InputDecoration(labelText: widget.labels.startDate),
+              items: [
+                DropdownMenuItem(
+                  value: StartMode.tomorrow,
+                  child: Text(widget.labels.startTomorrow),
+                ),
+                DropdownMenuItem(
+                  value: StartMode.today,
+                  child: Text(widget.labels.startToday),
+                ),
+                DropdownMenuItem(
+                  value: StartMode.date,
+                  child: Text(widget.labels.startFuture),
+                ),
+              ],
+              onChanged: (value) => setState(() => startMode = value!),
+            ),
+          if (widget.initial == null && startMode == StartMode.date)
             TextField(
               controller: startDate,
               keyboardType: TextInputType.datetime,
@@ -284,11 +451,14 @@ final class _CreateDialogState extends State<_CreateDialog> {
                 hintText: 'YYYY-MM-DD',
               ),
             ),
-          TextField(
-            controller: name,
-            autofocus: true,
-            decoration: InputDecoration(labelText: widget.labels.constantName),
-          ),
+          if (widget.initial == null)
+            TextField(
+              controller: name,
+              autofocus: true,
+              decoration: InputDecoration(
+                labelText: widget.labels.constantName,
+              ),
+            ),
           DropdownButtonFormField<MeasurementType>(
             initialValue: measurement,
             decoration: InputDecoration(labelText: widget.labels.measurement),
