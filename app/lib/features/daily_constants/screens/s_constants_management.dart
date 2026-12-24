@@ -127,6 +127,63 @@ final class _ConstantsManagementState extends State<ConstantsManagement> {
       );
       if (!mounted) return;
       final pending = constant.futureAt(probe.now);
+      if (pending != null) {
+        final cancelPending = await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: Text(labels.pendingCriteria),
+            content: Text(labels.pendingCriteriaChoice),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: Text(labels.cancel),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(context, true),
+                child: Text(labels.cancelPendingCriteria),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: Text(labels.editCriteria),
+              ),
+            ],
+          ),
+        );
+        if (cancelPending == null || !mounted) return;
+        if (cancelPending) {
+          final request = CancelCriteria(
+            const Uuid().v4(),
+            constant.id,
+            pending.versionNo,
+          );
+          final preview = await widget.service.preview(request);
+          if (!mounted) return;
+          final accepted = await showDialog<bool>(
+            context: context,
+            builder: (context) => AlertDialog(
+              title: Text(labels.cancelPendingCriteria),
+              content: Text(labels.cancelPendingImpact),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context, false),
+                  child: Text(labels.cancel),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.pop(context, true),
+                  child: Text(labels.confirmChange),
+                ),
+              ],
+            ),
+          );
+          if (accepted != true || !mounted) return;
+          await widget.service.cancelCriteriaChange(
+            request,
+            confirmed: preview,
+          );
+          if (mounted) setState(() => constants = widget.service.constants());
+          return;
+        }
+      }
       final initial = constant.effectiveAt(probe.now) == null;
       final baseline = pending ?? constant.criteriaVersions.last;
       final result = await showDialog<(String, Criteria, Start)>(

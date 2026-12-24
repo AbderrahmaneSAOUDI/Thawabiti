@@ -102,5 +102,9 @@
   "criteriaPrevious": "السابق",
   "criteriaProposed": "المقترح",
   "criteriaExcludedDays": "لا تدخل الأيام السابقة للسريان في حصة هذا الأسبوع الجديدة.",
-  "confirmChange": "تأكيد التغيير"
+  "confirmChange": "تأكيد التغيير",
+  "pendingCriteria": "تغيير مستقبلي",
+  "pendingCriteriaChoice": "يمكن تعديل تغيير المعايير المستقبلي أو إلغاؤه.",
+  "cancelPendingCriteria": "إلغاء التغيير المستقبلي",
+  "cancelPendingImpact": "سيُلغى التغيير المستقبلي وتبقى المعايير والنتائج السابقة محفوظة."
 }

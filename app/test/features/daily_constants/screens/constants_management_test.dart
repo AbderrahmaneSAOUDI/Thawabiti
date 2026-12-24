@@ -372,6 +372,8 @@ void main() {
     expect(saved.criteriaVersions.last.measurement.targetValue, 8);
     await tester.tap(find.byTooltip('Edit criteria'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Edit criteria').last);
+    await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).first, '9');
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
@@ -380,6 +382,18 @@ void main() {
     saved = (await repository.constants()).single;
     expect(saved.criteriaVersions, hasLength(2));
     expect(saved.criteriaVersions.last.measurement.targetValue, 9);
+    await tester.tap(find.byTooltip('Edit criteria'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cancel future change'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Confirm change'));
+    await tester.pumpAndSettle();
+    saved = (await repository.constants()).single;
+    expect(saved.criteriaVersions, hasLength(1));
+    expect(
+      saved.criteriaVersions.first.measurement.type,
+      MeasurementType.boolean,
+    );
     await tester.pumpWidget(const SizedBox());
     await db.close();
   });

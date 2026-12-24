@@ -102,5 +102,9 @@
   "criteriaPrevious": "Previous",
   "criteriaProposed": "Proposed",
   "criteriaExcludedDays": "Days before the change in this week are excluded from the new quota.",
-  "confirmChange": "Confirm change"
+  "confirmChange": "Confirm change",
+  "pendingCriteria": "Future change",
+  "pendingCriteriaChoice": "Edit or cancel the pending criteria change.",
+  "cancelPendingCriteria": "Cancel future change",
+  "cancelPendingImpact": "The future change will be removed. Existing criteria and results remain unchanged."
 }
