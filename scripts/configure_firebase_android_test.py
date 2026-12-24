@@ -26,6 +26,15 @@ class AndroidConfigTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 render(config)
 
+    def test_web_oauth_client_is_optional_but_must_be_unambiguous(self):
+        config = fixture()
+        config['client'][0]['oauth_client'] = [{'client_type': 3, 'client_id': 'synthetic-oauth'}]
+        root = ET.fromstring(render(config))
+        self.assertEqual({item.attrib['name']: item.text for item in root}['default_web_client_id'], 'synthetic-oauth')
+        config['client'][0]['oauth_client'].append({'client_type': 3, 'client_id': 'other'})
+        with self.assertRaises(ValueError):
+            render(config)
+
 
 if __name__ == '__main__':
     unittest.main()

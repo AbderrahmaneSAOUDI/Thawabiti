@@ -26,6 +26,11 @@ def render(config):
         'gcm_defaultSenderId': project.get('project_number'),
         'project_id': project.get('project_id'),
     }
+    web_clients = [c.get('client_id') for c in client.get('oauth_client', []) if c.get('client_type') == 3]
+    if len(web_clients) > 1:
+        raise ValueError('Ambiguous Web OAuth client')
+    if web_clients:
+        values['default_web_client_id'] = web_clients[0]
     if any(not isinstance(v, str) or not v.strip() for v in values.values()):
         raise ValueError('Incomplete Android Firebase configuration')
     root = ET.Element('resources')
