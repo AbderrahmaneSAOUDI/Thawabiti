@@ -62,5 +62,9 @@
   "recurrenceDaily": "كل يوم",
   "recurrenceDays": "أيام محددة",
   "recurrenceQuota": "حصة أسبوعية",
-  "quotaDays": "عدد الأيام في الأسبوع"
+  "quotaDays": "عدد الأيام في الأسبوع",
+  "startsTomorrow": "يبدأ الثابت غدًا.",
+  "measurement": "نوع القياس",
+  "measurementBoolean": "نعم / لا",
+  "measurementAbstinence": "امتناع"
 }

@@ -62,5 +62,9 @@
   "recurrenceDaily": "Every day",
   "recurrenceDays": "Selected days",
   "recurrenceQuota": "Weekly quota",
-  "quotaDays": "Days per week"
+  "quotaDays": "Days per week",
+  "startsTomorrow": "The constant starts tomorrow.",
+  "measurement": "Measurement",
+  "measurementBoolean": "Yes / no",
+  "measurementAbstinence": "Abstinence"
 }

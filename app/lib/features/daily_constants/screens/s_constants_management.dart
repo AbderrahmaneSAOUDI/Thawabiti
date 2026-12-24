@@ -31,7 +31,7 @@ final class _ConstantsManagementState extends State<ConstantsManagement> {
 
   Future<void> create() async {
     final labels = AppLocalizations.of(context);
-    final input = await showDialog<(String, Recurrence)>(
+    final input = await showDialog<(String, Criteria)>(
       context: context,
       builder: (context) => _CreateDialog(labels: labels),
     );
@@ -39,11 +39,7 @@ final class _ConstantsManagementState extends State<ConstantsManagement> {
     setState(() => saving = true);
     try {
       await widget.service.createConstant(
-        CreateConstant(
-          const Uuid().v4(),
-          input.$1,
-          Criteria(const Measurement.boolean(), input.$2),
-        ),
+        CreateConstant(const Uuid().v4(), input.$1, input.$2),
       );
       if (mounted) setState(() => constants = widget.service.constants());
     } catch (_) {
@@ -99,6 +95,7 @@ final class _CreateDialog extends StatefulWidget {
 final class _CreateDialogState extends State<_CreateDialog> {
   final name = TextEditingController();
   RecurrenceType recurrence = RecurrenceType.daily;
+  MeasurementType measurement = MeasurementType.boolean;
   int weekdays = 0;
   int quota = 1;
 
@@ -116,11 +113,26 @@ final class _CreateDialogState extends State<_CreateDialog> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(widget.labels.booleanStartsTomorrow),
+          Text(widget.labels.startsTomorrow),
           TextField(
             controller: name,
             autofocus: true,
             decoration: InputDecoration(labelText: widget.labels.constantName),
+          ),
+          DropdownButtonFormField<MeasurementType>(
+            initialValue: measurement,
+            decoration: InputDecoration(labelText: widget.labels.measurement),
+            items: [
+              DropdownMenuItem(
+                value: MeasurementType.boolean,
+                child: Text(widget.labels.measurementBoolean),
+              ),
+              DropdownMenuItem(
+                value: MeasurementType.abstinence,
+                child: Text(widget.labels.measurementAbstinence),
+              ),
+            ],
+            onChanged: (value) => setState(() => measurement = value!),
           ),
           DropdownButtonFormField<RecurrenceType>(
             initialValue: recurrence,
@@ -184,7 +196,10 @@ final class _CreateDialogState extends State<_CreateDialog> {
             RecurrenceType.specificDays => Recurrence.specificDays(weekdays),
             RecurrenceType.weeklyQuota => Recurrence.weeklyQuota(quota),
           };
-          Navigator.pop(context, (value, schedule));
+          final kind = measurement == MeasurementType.boolean
+              ? const Measurement.boolean()
+              : const Measurement.abstinence();
+          Navigator.pop(context, (value, Criteria(kind, schedule)));
         },
         child: Text(widget.labels.save),
       ),

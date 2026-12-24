@@ -4,6 +4,7 @@ import 'package:app/core/database/local_database.dart';
 import 'package:app/core/localization/generated/app_localizations.dart';
 import 'package:app/core/time/mod_recurrence.dart';
 import 'package:app/features/daily_constants/repositories/daily_constants_repository.dart';
+import 'package:app/features/daily_constants/models/mod_measurement.dart';
 import 'package:app/features/daily_constants/screens/s_constants_management.dart';
 import 'package:app/features/daily_constants/services/daily_constants_service.dart';
 import 'package:drift/native.dart';
@@ -13,6 +14,41 @@ import 'package:material_ui/material_ui.dart';
 import '../repositories/fixtures.dart';
 
 void main() {
+  testWidgets('creates an abstinence constant', (tester) async {
+    final db = await LocalDatabase.open(NativeDatabase.memory());
+    final repository = DailyConstantsRepository(db);
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: ConstantsManagement(
+          service: DailyConstantsService(repository, TestClock(now)),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add constant'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Abstain');
+    await tester.tap(find.text('Yes / no'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Abstinence').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(
+      (await repository.constants())
+          .single
+          .criteriaVersions
+          .single
+          .measurement
+          .type,
+      MeasurementType.abstinence,
+    );
+    await tester.pumpWidget(const SizedBox());
+    await db.close();
+  });
   testWidgets('persists selected weekdays and weekly quota', (tester) async {
     final db = await LocalDatabase.open(NativeDatabase.memory());
     final repository = DailyConstantsRepository(db);
