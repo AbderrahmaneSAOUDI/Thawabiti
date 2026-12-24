@@ -7,6 +7,8 @@ executed checks, assumptions, blockers and pending work concisely.
 ## Work efficiently
 
 - Start with a path listing and targeted search. Reuse a fresh session snapshot.
+  For cross-file tasks run `python3 scripts/lookup.py TERM` once for matching
+  map and TODO lines. Follow the source links and read surrounding requirements.
   Use matching rows of [code](docs/09_ARCHITECTURE.md) and [test](docs/11_TESTING.md)
   maps, relevant TODOs and approved sections. Inspect files before editing.
 - Search headings or symbols first. Read small ranges, expand for dependencies

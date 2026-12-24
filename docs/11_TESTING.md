@@ -4,6 +4,7 @@
 | --- | --- |
 | Prompt versioning | Run [scripts/prompt_version_test.py](../scripts/prompt_version_test.py) from the repository root with `py -3 scripts/prompt_version_test.py -v` on Windows or `python3 scripts/prompt_version_test.py -v` on Fedora. Each test owns a temporary workspace. |
 | Git commit versions | Run `python3 scripts/check_commit_version_test.py -v` and `python3 scripts/check_commit_version.py --history HEAD` in a complete checkout (Windows uses `py -3`). See [Git workflow](../.agents/rules/git-workflow.md#commit-message-format) for staged and published checks. |
+| Codex retrieval and metrics | `python3 -m unittest discover -s scripts -p context_test.py` verifies clipping, priority, project filtering and cumulative counters on synthetic records. |
 | Codex helpers | `python3 scripts/agent_tools_test.py` checks the [brief runner](../scripts/brief.py) and startup snapshot. For verbose checks see [efficient-checks](../.agents/skills/efficient-checks/SKILL.md). |
 | Setup in `app/` | Verify the tracked lockfile with `flutter pub get --enforce-lockfile`, then run `flutter gen-l10n` and `dart run build_runner build`. Generated localization and Drift files are ignored. |
 | Static analysis | `flutter analyze` and `dart format --output=none --set-exit-if-changed lib/main.dart lib/core/localization/locale_controller.dart lib/core/services/firebase_bootstrap.dart lib/core/time lib/features/daily_constants/models test/main_test.dart test/core/time test/features/daily_constants/models` |

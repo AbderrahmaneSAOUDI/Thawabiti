@@ -1,5 +1,6 @@
 # Completed
 
+- [x] 2026-12-24 — Verified local Codex counters and bounded map retrieval. IMP-08A search returned 1826 bytes vs 4238 with full matching lines. 35 Python tests, 228 Flutter tests and analysis passed on Fedora.
 - [x] 2026-12-24 — Codex project configuration read back at 3500 tokens per tool output. Verified startup and resume commands directly, bounded output and failure status. 32 Python tests and 228 Flutter tests passed on Fedora, analysis clean. Automatic SessionStart awaits trust.
 - [x] 2026-12-24 — Verified batched Git history reads on 111 commits and 11 isolated tests, including constant subprocess count.
 - [x] 2026-11-26 — Drafted the proposed Arabic Daily Constants methodology and product specification (revision 0.1.0), added core feature tasks and backlog tracking. No original specialized reference was found in the searched workspace paths; business decisions and owner approval remain pending.

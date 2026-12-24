@@ -1,9 +1,18 @@
 ---
 name: efficient-checks
-description: Run verbose local tests, builds or audits with bounded output. Skip for interactive commands, secrets and short reads.
+description: Bound noisy checks, locate project evidence or diagnose Codex latency and token use.
 ---
 
-Run `python3 scripts/brief.py COMMAND ARGS...` from root or
+For project evidence, search a distinctive symbol or stage ID with
+`python3 scripts/lookup.py TERM`. Results are excerpts, up to three per file.
+Check actual code and approved sections before deciding scope.
+
+Only for performance inquiries, run `python3 scripts/codex_usage.py` locally.
+Compare similar completed turns across recent session files. Separate first
+token latency from elapsed time, uncached from cached inputs and tool text
+characters from tokens. No estimates of cost or savings from unrelated tasks.
+
+For noninteractive checks without secrets, run `python3 scripts/brief.py COMMAND ARGS...` from root or
 `python3 ../scripts/brief.py flutter test --no-pub` from app/ (Windows uses
 `py -3`). Use --no-pub only with current dependencies. Run gates separately.
 The helper merges stdout and stderr, returns the command status and shows
