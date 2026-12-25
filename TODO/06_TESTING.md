@@ -31,7 +31,8 @@
 
 ## IMP-10
 
-- [ ] **PENDING — DEFERRED TO IMP-10**. اختبار العمل الفعلي دون اتصال على Android، من [IMP-03](../docs/11_TESTING.md#imp-03) عند الإصدار `1.28.52+1` بموجب [IMP03-D01](99_COMPLETED.md#imp03-d01). سبب التأجيل حماية اتصال الإنترنت المشترك. بدأت `IMP-10` بتفويض المالك واكتملت الفحوص الآلية وWeb وAndroid المعزول ([الأدلة](../docs/11_TESTING.md#imp-10-final-mvp-acceptance--automated-web--isolated-android-checkpoint-2026-12-25))؛ يبقى هذا الاختبار الفيزيائي معلقًا بانتظار بيئة انقطاع مستقلة وآمنة.
+- [x] **VERIFIED — AWAITING FINAL OWNER ACCEPTANCE** (`IMP03-D01`, 2026-12-25). اكتمل الاختبار الفعلي دون اتصال على `Redmi Note 8 Pro` (`com.saoudi.thawabiti` `1.30.142+1`، `Active default network: none`، فشل `ping 8.8.8.8` و`firestore.googleapis.com`): إعادة تفعيل `MVP - اختبار ثوابتي` وتسجيل `+1` وتصحيح إلى `1` (`Excused provisionally`) وتحديث العذر (`offline-excuse-test`) وبقاء `sync_outbox` (`17..20`) بعد إعادة تشغيل التطبيق (`4690 ms`) وبعد إعادة إقلاع الهاتف الكاملة (`UPTIME: 213.19s`، `4095 ms`) ثم المزامنة عند عودة الاتصال (`Sync completed.`، `Pending: 0`، `Conflicts: 0`، `rev=21`) وإعادة الأرشفة بتطابق كامل `SQLite ↔ Firestore` (`tombstones: 0`). راجع [الأدلة](../docs/11_TESTING.md#imp-10-final-offline-acceptance--imp03-d01-ac14-reboot--schema-1-decision-ac17--ac18-2026-12-25).
+- [ ] قبول المالك النهائي الصريح لإغلاق `IMP-10` و`M6` و`MVP` (مع قرار المالك الرسمي بأن شرط ترحيل المخطط في `AC14` هو `N/A` ضمن `Schema 1` دون إلغاء اختبارات الترحيل عند اعتماد مخطط جديد مستقبلًا).
 
 عند تنفيذ IMP-10، استخدم الإصدار النهائي الفعلي بعد التهيئة على هاتف Android في بيئة مستقلة وآمنة تسمح بإثبات غياب الاتصال الحقيقي دون تعطيل Wi-Fi أو Hotspot أو بيانات الهاتف أو المساس بالاتصال المشترك أو بيانات المستخدم. لا يكفي اختبار SQLite المعزول أو محاكاة الانقطاع.
 
