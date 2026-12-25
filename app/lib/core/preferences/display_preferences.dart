@@ -42,8 +42,11 @@ final class DisplayPreferences {
 
 /// Serialize writes so rapid changes cannot restore an older selection.
 final class DisplayPreferencesStore {
-  DisplayPreferencesStore(this._preferences);
-  static const _key = 'display_preferences_v1';
+  DisplayPreferencesStore(
+    this._preferences, [
+    this._key = 'display_preferences_v1',
+  ]);
+  final String _key;
   final SharedPreferences _preferences;
   Future<void> _pending = Future.value();
 

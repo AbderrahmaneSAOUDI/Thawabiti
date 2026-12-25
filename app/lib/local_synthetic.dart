@@ -1,9 +1,11 @@
 import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/database/local_database.dart';
 import 'core/localization/generated/app_localizations.dart';
+import 'core/preferences/display_preferences.dart';
 import 'core/time/clock.dart';
 import 'features/daily_constants/repositories/daily_constants_repository.dart';
 import 'features/daily_constants/screens/s_local_workspace.dart';
@@ -19,8 +21,18 @@ Future<void> main() async {
     return;
   }
   final db = await LocalDatabase.open(NativeDatabase.memory());
+  DisplayPreferencesStore? store;
+  try {
+    store = DisplayPreferencesStore(
+      await SharedPreferences.getInstance(),
+      'synthetic_display_preferences_v1',
+    );
+  } catch (_) {
+    // The temporary preview still works if preferences are unavailable.
+  }
   runApp(
     SyntheticWorkspaceApp(
+      store: store,
       service: DailyConstantsService(
         DailyConstantsRepository(db),
         const SystemClock(),
@@ -30,44 +42,89 @@ Future<void> main() async {
 }
 
 final class SyntheticWorkspaceApp extends StatefulWidget {
-  const SyntheticWorkspaceApp({super.key, required this.service});
+  const SyntheticWorkspaceApp({super.key, required this.service, this.store});
   final DailyConstantsService service;
+  final DisplayPreferencesStore? store;
   @override
   State<SyntheticWorkspaceApp> createState() => _SyntheticWorkspaceAppState();
 }
 
 final class _SyntheticWorkspaceAppState extends State<SyntheticWorkspaceApp> {
-  bool arabic = true;
-  ThemeMode theme = ThemeMode.system;
+  late DisplayPreferences preferences =
+      widget.store?.load() ?? const DisplayPreferences();
+  final messenger = GlobalKey<ScaffoldMessengerState>();
+
+  void update(DisplayPreferences next) {
+    setState(() => preferences = next);
+    widget.store?.save(next).catchError((Object _) {
+      final context = messenger.currentContext;
+      if (mounted && context != null && context.mounted) {
+        messenger.currentState?.showSnackBar(
+          SnackBar(
+            content: Text(AppLocalizations.of(context).preferencesSaveError),
+          ),
+        );
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) => MaterialApp(
     debugShowCheckedModeBanner: false,
-    locale: Locale(arabic ? 'ar' : 'en'),
+    scaffoldMessengerKey: messenger,
+    locale: Locale(preferences.language),
     supportedLocales: AppLocalizations.supportedLocales,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
-    theme: ThemeData(useMaterial3: true),
-    darkTheme: ThemeData(useMaterial3: true, brightness: Brightness.dark),
-    themeMode: theme,
-    home: Banner(
-      message: arabic ? 'تجريبي' : 'Synthetic',
-      location: BannerLocation.topStart,
-      child: LocalWorkspace(
-        service: widget.service,
-        actions: [
-          TextButton(
-            onPressed: () => setState(() => arabic = !arabic),
-            child: Text(arabic ? 'English' : 'العربية'),
+    theme: ThemeData(
+      useMaterial3: true,
+      colorSchemeSeed: const Color(0xff008b68),
+    ),
+    darkTheme: ThemeData(
+      useMaterial3: true,
+      brightness: Brightness.dark,
+      colorSchemeSeed: const Color(0xff008b68),
+    ),
+    themeMode: preferences.theme,
+    home: Builder(
+      builder: (context) {
+        final labels = AppLocalizations.of(context);
+        final arabic = preferences.language == 'ar';
+        return Banner(
+          message: arabic ? 'تجريبي' : 'Synthetic',
+          location: BannerLocation.topStart,
+          child: LocalWorkspace(
+            service: widget.service,
+            actions: [
+              TextButton(
+                onPressed: () => update(
+                  preferences.copyWith(language: arabic ? 'en' : 'ar'),
+                ),
+                child: Text(arabic ? 'English' : 'العربية'),
+              ),
+              PopupMenuButton<ThemeMode>(
+                tooltip: labels.theme,
+                onSelected: (value) =>
+                    update(preferences.copyWith(theme: value)),
+                itemBuilder: (context) => [
+                  PopupMenuItem(
+                    value: ThemeMode.system,
+                    child: Text(labels.themeSystem),
+                  ),
+                  PopupMenuItem(
+                    value: ThemeMode.light,
+                    child: Text(labels.themeLight),
+                  ),
+                  PopupMenuItem(
+                    value: ThemeMode.dark,
+                    child: Text(labels.themeDark),
+                  ),
+                ],
+                icon: const Icon(Icons.palette_outlined),
+              ),
+            ],
           ),
-          IconButton(
-            onPressed: () => setState(
-              () => theme = theme == ThemeMode.dark
-                  ? ThemeMode.light
-                  : ThemeMode.dark,
-            ),
-            icon: const Icon(Icons.brightness_6),
-          ),
-        ],
-      ),
+        );
+      },
     ),
   );
 }
