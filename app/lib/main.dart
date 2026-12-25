@@ -13,6 +13,8 @@ import 'features/auth/models/mod_owner_binding.dart';
 import 'features/auth/services/owner_auth_providers.dart';
 import 'features/daily_constants/repositories/repository_provider.dart';
 import 'features/daily_constants/screens/s_local_workspace.dart';
+import 'features/settings/screens/s_cloud_backup_settings.dart';
+import 'features/sync/services/cloud_providers.dart';
 
 void main() {
   runApp(const ProviderScope(child: ThawabitiApp()));
@@ -30,6 +32,8 @@ class ThawabitiApp extends ConsumerWidget {
     final storage = ref.watch(scheduleProvider);
     final gate = ref.watch(deviceInitGateProvider);
     final service = ref.watch(dailyConstantsServiceProvider).value;
+    final db = ref.watch(databaseProvider).value;
+    final syncStore = ref.watch(syncStoreProvider).value;
     final workspaceReady =
         gate.value == DeviceInitStatus.ready && service != null;
     return MaterialApp(
@@ -49,7 +53,43 @@ class ThawabitiApp extends ConsumerWidget {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       home: workspaceReady
-          ? LocalWorkspace(service: service)
+          ? Builder(
+              builder: (context) => LocalWorkspace(
+                service: service,
+                actions: [
+                  if (db != null && syncStore != null)
+                    IconButton(
+                      tooltip: AppLocalizations.of(context).cloudBackupTitle,
+                      icon: const Icon(Icons.cloud_outlined),
+                      onPressed: () {
+                        final backupCloud = ref.read(
+                          backupCloudRepositoryProvider,
+                        );
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => CloudBackupSettings(
+                              db: db,
+                              store: syncStore,
+                              clock: ref.read(clockProvider),
+                              appVersion:
+                                  ref.read(appVersionProvider).value ?? '',
+                              filePicker: ref.read(backupFilePickerProvider),
+                              codec: ref.read(backupCodecProvider),
+                              approvedOwnerUid: ref.read(
+                                approvedOwnerUidProvider,
+                              ),
+                              syncEngine: ref.read(syncEngineProvider).value,
+                              backupService: ref.read(backupServiceProvider),
+                              restoreService: ref.read(restoreServiceProvider),
+                              onListCloudBackups: backupCloud?.listBackups,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                ],
+              ),
+            )
           : Scaffold(
               body: Center(
                 child: Builder(

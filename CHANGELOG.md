@@ -1,5 +1,9 @@
 # Changelog
 
+- 2026-12-25: أُضيف محوّلا `FirestoreCloudRepository` و`FirestoreBackupCloudRepository` الفعليان (`cloud_firestore: 7.3.0` مع تعطيل الكاش المحلي ليبقى SQLite المرجع الوحيد)، ومنتقي الملفات `DeviceBackupFilePicker` (`file_picker: 13.6.3`)، وشاشة الإعدادات الثانوية `CloudBackupSettings` وربطها بالبوابة الإنتاجية في `main.dart`.
+
+- 2026-12-25: أُغلقت فجوتا TRSP v1 في قواعد Firestore (`security/firestore_trsp_v1.rules.template`) و`SyncStore` واختبارات المحاكي الدائمة: استخدام معرّفات tombstone مقيدة بـ `deletion_revision` لدعم إعادة حذف نفس اليوم خلال 90 يومًا، ودعم الحذف المستقل لإصدار المعيار المستقبلي الملغى (`version_no > 1`) مع بقاء `v1` محميًا.
+
 - 2026-12-25: أُضيف جوهر `IMP-08C` للنسخ الاحتياطي السحابي المجزأ (<= 256 KiB) والنسخة الخارجية المشفرة `AES-256-GCM + Argon2id` عبر حزمة `cryptography: ^2.9.0` (Apache-2.0) وخدمات الاستعادة الخارجية والتاريخية والاحتفاظ دون إعادة فتح الفترات المغلقة.
 
 - 2026-12-25: أُضيف جوهر بروتوكول المزامنة TRSP v1 (`SyncEngine` و`ConflictResolver` و`SyncStore` و`CloudRepository`) مع استرداد عمليات `Sending` وحماية التوليد والميزانية التقديرية والحذف الموزع المتسلسل واختباراته.

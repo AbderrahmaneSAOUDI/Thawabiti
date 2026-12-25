@@ -213,6 +213,18 @@ final class SyncStore {
         ),
       );
 
+  static (String, String) _splitPairKey(String raw) {
+    if (raw.startsWith('[')) {
+      final decoded = jsonDecode(raw) as List<dynamic>;
+      return (decoded[0] as String, decoded[1].toString());
+    }
+    final index = raw.indexOf('__');
+    if (index <= 0 || index + 2 >= raw.length) {
+      throw const FormatException('Invalid composite entity key');
+    }
+    return (raw.substring(0, index), raw.substring(index + 2));
+  }
+
   Future<bool> hasConstantTombstone(
     String generation,
     String constantId,
@@ -243,19 +255,25 @@ final class SyncStore {
           await _constants.applyCommittedConstantDeletion(change.entityKey);
         }
       } else if (change.entityType == 'daily_records') {
-        final pair = jsonDecode(change.entityKey) as List<dynamic>;
+        final pair = _splitPairKey(change.entityKey);
         await (_db.delete(_db.dailyRecords)..where(
               (r) =>
-                  r.constantId.equals(pair[0] as String) &
-                  r.logicalDate.equals(pair[1] as String),
+                  r.constantId.equals(pair.$1) & r.logicalDate.equals(pair.$2),
             ))
             .go();
       } else if (change.entityType == 'daily_excuses') {
-        final pair = jsonDecode(change.entityKey) as List<dynamic>;
+        final pair = _splitPairKey(change.entityKey);
         await (_db.delete(_db.dailyExcuses)..where(
               (e) =>
-                  e.constantId.equals(pair[0] as String) &
-                  e.logicalDate.equals(pair[1] as String),
+                  e.constantId.equals(pair.$1) & e.logicalDate.equals(pair.$2),
+            ))
+            .go();
+      } else if (change.entityType == 'criteria_versions') {
+        final pair = _splitPairKey(change.entityKey);
+        final versionNo = int.parse(pair.$2);
+        await (_db.delete(_db.criteriaVersions)..where(
+              (v) =>
+                  v.constantId.equals(pair.$1) & v.versionNo.equals(versionNo),
             ))
             .go();
       }

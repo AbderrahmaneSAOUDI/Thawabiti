@@ -1,0 +1,521 @@
+import 'dart:convert';
+
+import 'package:app/core/database/local_database.dart';
+import 'package:app/core/localization/generated/app_localizations.dart';
+import 'package:app/core/time/clock.dart';
+import 'package:app/features/backup/models/mod_backup.dart';
+import 'package:app/features/backup/services/backup_codec.dart';
+import 'package:app/features/backup/services/backup_file_picker.dart';
+import 'package:app/features/backup/services/backup_service.dart';
+import 'package:app/features/backup/services/restore_service.dart';
+import 'package:app/features/sync/models/mod_sync.dart';
+import 'package:app/features/sync/repositories/sync_store.dart';
+import 'package:app/features/sync/services/sync_engine.dart';
+import 'package:app/shared/widgets/c_glass_surface.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:uuid/uuid.dart';
+
+/// Secondary settings screen exposing honest sync, conflict resolution,
+/// Spark cloud backups, and encrypted `.thawabiti` export/import controls.
+final class CloudBackupSettings extends StatefulWidget {
+  const CloudBackupSettings({
+    super.key,
+    required this.db,
+    required this.store,
+    required this.clock,
+    required this.appVersion,
+    required this.filePicker,
+    required this.codec,
+    this.approvedOwnerUid,
+    this.syncEngine,
+    this.backupService,
+    this.restoreService,
+    this.onListCloudBackups,
+    this.kdfParams = const Argon2Params.production(),
+  });
+
+  final LocalDatabase db;
+  final SyncStore store;
+  final Clock clock;
+  final String appVersion;
+  final BackupFilePicker filePicker;
+  final BackupCodec codec;
+  final String? approvedOwnerUid;
+  final SyncEngine? syncEngine;
+  final BackupService? backupService;
+  final RestoreService? restoreService;
+  final Future<List<BackupManifest>> Function()? onListCloudBackups;
+  final Argon2Params kdfParams;
+
+  @override
+  State<CloudBackupSettings> createState() => _CloudBackupSettingsState();
+}
+
+final class _CloudBackupSettingsState extends State<CloudBackupSettings> {
+  bool busy = false;
+  SyncCycleResult? lastResult;
+  int pendingCount = 0;
+  int lastRevision = 0;
+  List<OperationRow> conflicts = const [];
+  List<BackupManifest> backups = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    _refresh();
+  }
+
+  Future<void> _refresh() async {
+    final outbox = await widget.store.outboxOrdered();
+    final rev = await widget.store.lastPulledRevision();
+    List<BackupManifest> cloudList = const [];
+    final loader = widget.onListCloudBackups;
+    if (loader != null) {
+      try {
+        cloudList = (await loader()).where((b) => b.isRestorable).toList();
+      } catch (_) {
+        cloudList = const [];
+      }
+    }
+    if (!mounted) return;
+    setState(() {
+      pendingCount = outbox.length;
+      lastRevision = rev;
+      conflicts = outbox
+          .where((o) => o.status == SyncStatus.conflict.dbValue)
+          .toList();
+      backups = cloudList;
+    });
+  }
+
+  void _snack(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  String _syncStatusText(AppLocalizations labels) {
+    final result = lastResult;
+    if (result == null) {
+      return widget.syncEngine == null
+          ? labels.syncUnavailable
+          : labels.statusPending;
+    }
+    return switch (result.status) {
+      SyncCycleStatus.completed => labels.syncCompleted,
+      SyncCycleStatus.pausedOffline => labels.syncOffline,
+      SyncCycleStatus.pausedQuota => labels.syncQuotaPaused,
+      SyncCycleStatus.pausedMaintenance => labels.syncMaintenance,
+      SyncCycleStatus.requiresReinit => labels.syncRequiresReinit,
+      SyncCycleStatus.hasConflicts => labels.syncHasConflicts,
+      SyncCycleStatus.unauthenticated => labels.syncUnauthenticated,
+      SyncCycleStatus.blockedClock => labels.clockWarning,
+      SyncCycleStatus.alreadyRunning => labels.statusPending,
+      SyncCycleStatus.failed => labels.syncFailed,
+    };
+  }
+
+  Future<void> _syncNow() async {
+    final engine = widget.syncEngine;
+    if (engine == null || busy) return;
+    setState(() => busy = true);
+    try {
+      final result = await engine.synchronize(
+        approvedOwnerUid: widget.approvedOwnerUid,
+      );
+      if (!mounted) return;
+      setState(() => lastResult = result);
+      await _refresh();
+      if (!mounted) return;
+      _snack(_syncStatusText(AppLocalizations.of(context)));
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  Future<void> _resolveConflict(OperationRow row, bool keepLocal) async {
+    if (busy) return;
+    final conflictData = row.conflictData == null
+        ? null
+        : jsonDecode(row.conflictData!) as Map<String, dynamic>;
+    final cloudPayload = conflictData?['cloudPayload'] as Map<String, Object?>?;
+    final chosen = keepLocal
+        ? jsonDecode(row.payload) as Map<String, Object?>
+        : cloudPayload;
+    if (chosen == null) return;
+    setState(() => busy = true);
+    try {
+      final rev =
+          (conflictData?['cloudRevision'] as num?)?.toInt() ?? lastRevision;
+      await widget.store.replaceWithConflictResolution(
+        resolvedOperationId: row.operationId,
+        newOperationId: const Uuid().v4(),
+        latestKnownRevision: rev,
+        newPayload: chosen,
+        now: widget.clock.nowUtcMs(),
+      );
+      await _refresh();
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  Future<String?> _askPassphrase(AppLocalizations labels) async {
+    final value = await showDialog<String>(
+      context: context,
+      builder: (context) => _PassphraseDialog(labels: labels),
+    );
+    return value == null || value.isEmpty ? null : value;
+  }
+
+  Future<void> _createManualBackup() async {
+    final service = widget.backupService;
+    if (service == null || busy) return;
+    final labels = AppLocalizations.of(context);
+    setState(() => busy = true);
+    try {
+      final gen = await widget.store.currentGeneration();
+      if (gen == null) {
+        _snack(labels.backupFailed);
+        return;
+      }
+      final snapshot = await BackupService.captureLocalSnapshot(
+        widget.db,
+        sourceGeneration: gen,
+        sourceRevision: lastRevision,
+        createdAt: widget.clock.nowUtcMs(),
+      );
+      await service.createCloudBackup(
+        type: BackupType.manual,
+        snapshot: snapshot,
+        appVersion: widget.appVersion,
+        storageUtilization: 0,
+      );
+      await _refresh();
+      _snack(labels.backupCreated);
+    } catch (_) {
+      _snack(labels.backupFailed);
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  Future<void> _restoreCloudBackup(BackupManifest manifest) async {
+    final restore = widget.restoreService;
+    if (restore == null || busy) return;
+    final labels = AppLocalizations.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(labels.restoreConfirmTitle),
+        content: Text(labels.restoreConfirmBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(labels.cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(labels.restoreBackup),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    setState(() => busy = true);
+    try {
+      final gen = await widget.store.currentGeneration();
+      if (gen == null) {
+        _snack(labels.backupFailed);
+        return;
+      }
+      final current = await BackupService.captureLocalSnapshot(
+        widget.db,
+        sourceGeneration: gen,
+        sourceRevision: lastRevision,
+        createdAt: widget.clock.nowUtcMs(),
+      );
+      await restore.executeHistoricalCloudRestore(
+        approvedOwnerUid: widget.approvedOwnerUid,
+        targetBackup: manifest,
+        currentConfirmedSnapshot: current,
+        stagingGeneration: 'gen-${const Uuid().v4()}',
+        appVersion: widget.appVersion,
+        confirmed: true,
+        nowUtcMs: widget.clock.nowUtcMs(),
+      );
+      await _refresh();
+      _snack(labels.importSuccess);
+    } catch (_) {
+      _snack(labels.backupFailed);
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  Future<void> _exportEncrypted() async {
+    if (busy) return;
+    final labels = AppLocalizations.of(context);
+    final passphrase = await _askPassphrase(labels);
+    if (passphrase == null || !mounted) return;
+    setState(() => busy = true);
+    try {
+      final now = widget.clock.nowUtcMs();
+      final gen = (await widget.store.currentGeneration()) ?? 'local';
+      final snapshot = await BackupService.captureLocalSnapshot(
+        widget.db,
+        sourceGeneration: gen,
+        sourceRevision: lastRevision,
+        createdAt: now,
+        requireCleanOutbox: false,
+      );
+      final envelope = await widget.codec.encryptExternalExport(
+        snapshot: snapshot,
+        passphrase: passphrase,
+        kdfParams: widget.kdfParams,
+      );
+      final picked = await widget.filePicker.saveEncryptedExport(
+        fileName: BackupCodec.exportFilename(now),
+        envelopeJson: envelope,
+      );
+      _snack(switch (picked.status) {
+        FilePickStatus.success => labels.exportSuccess,
+        FilePickStatus.cancelled => labels.filePickCancelled,
+        FilePickStatus.failed =>
+          picked.error == FilePickError.tooLarge
+              ? labels.fileTooLarge
+              : labels.filePickFailed,
+      });
+    } catch (_) {
+      _snack(labels.backupFailed);
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  Future<void> _importEncrypted() async {
+    final restore = widget.restoreService;
+    if (busy) return;
+    final labels = AppLocalizations.of(context);
+    final picked = await widget.filePicker.pickEncryptedImport();
+    if (!mounted) return;
+    if (picked.status == FilePickStatus.cancelled) {
+      _snack(labels.filePickCancelled);
+      return;
+    }
+    if (picked.status == FilePickStatus.failed || picked.content == null) {
+      _snack(
+        picked.error == FilePickError.tooLarge
+            ? labels.fileTooLarge
+            : labels.filePickFailed,
+      );
+      return;
+    }
+    final passphrase = await _askPassphrase(labels);
+    if (passphrase == null || !mounted) return;
+    final owner = widget.approvedOwnerUid;
+    if (restore == null || owner == null) {
+      _snack(labels.syncUnauthenticated);
+      return;
+    }
+    setState(() => busy = true);
+    try {
+      await restore.restoreFromExternalExport(
+        envelopeJson: picked.content!,
+        passphrase: passphrase,
+        targetDb: widget.db,
+        approvedOwnerUid: owner,
+        newGeneration: 'gen-${const Uuid().v4()}',
+        clock: widget.clock,
+      );
+      await _refresh();
+      _snack(labels.importSuccess);
+    } catch (_) {
+      _snack(labels.backupFailed);
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final labels = AppLocalizations.of(context);
+    return GlassBackdrop(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: GlassAppBar(title: Text(labels.cloudBackupTitle)),
+        body: ListView(
+          padding: const EdgeInsetsDirectional.all(20),
+          children: [
+            GlassCard(
+              padding: const EdgeInsetsDirectional.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    labels.syncStatusLabel,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(_syncStatusText(labels)),
+                  Text('${labels.pendingOpsCount}: $pendingCount'),
+                  Text('${labels.conflictsCount}: ${conflicts.length}'),
+                  Text('${labels.lastRevisionLabel}: $lastRevision'),
+                  const SizedBox(height: 12),
+                  FilledButton.icon(
+                    onPressed: busy || widget.syncEngine == null
+                        ? null
+                        : _syncNow,
+                    icon: const Icon(Icons.sync),
+                    label: Text(labels.syncNow),
+                  ),
+                ],
+              ),
+            ),
+            if (conflicts.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Text(
+                labels.resolveConflict,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              for (final row in conflicts)
+                GlassCard(
+                  padding: const EdgeInsetsDirectional.all(12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('${row.entityType} — ${row.lastError ?? ''}'),
+                      Wrap(
+                        spacing: 8,
+                        children: [
+                          TextButton(
+                            onPressed: busy
+                                ? null
+                                : () => _resolveConflict(row, true),
+                            child: Text(labels.keepLocalChoice),
+                          ),
+                          TextButton(
+                            onPressed: busy
+                                ? null
+                                : () => _resolveConflict(row, false),
+                            child: Text(labels.keepCloudChoice),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+            const SizedBox(height: 12),
+            GlassCard(
+              padding: const EdgeInsetsDirectional.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    labels.cloudBackupsSection,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 8),
+                  FilledButton.tonalIcon(
+                    onPressed: busy || widget.backupService == null
+                        ? null
+                        : _createManualBackup,
+                    icon: const Icon(Icons.cloud_upload_outlined),
+                    label: Text(labels.manualCloudBackup),
+                  ),
+                  const SizedBox(height: 8),
+                  if (backups.isEmpty) Text(labels.noCloudBackups),
+                  for (final backup in backups)
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(backup.backupType.name),
+                      subtitle: Text('rev ${backup.sourceRevision}'),
+                      trailing: TextButton(
+                        onPressed: busy || widget.restoreService == null
+                            ? null
+                            : () => _restoreCloudBackup(backup),
+                        child: Text(labels.restoreBackup),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            GlassCard(
+              padding: const EdgeInsetsDirectional.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    labels.externalBackupSection,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      FilledButton.tonalIcon(
+                        onPressed: busy ? null : _exportEncrypted,
+                        icon: const Icon(Icons.lock_outline),
+                        label: Text(labels.exportEncrypted),
+                      ),
+                      OutlinedButton.icon(
+                        onPressed: busy ? null : _importEncrypted,
+                        icon: const Icon(Icons.file_open_outlined),
+                        label: Text(labels.importEncrypted),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+final class _PassphraseDialog extends StatefulWidget {
+  const _PassphraseDialog({required this.labels});
+  final AppLocalizations labels;
+
+  @override
+  State<_PassphraseDialog> createState() => _PassphraseDialogState();
+}
+
+final class _PassphraseDialogState extends State<_PassphraseDialog> {
+  final controller = TextEditingController();
+
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: Text(widget.labels.passphraseLabel),
+    content: TextField(
+      controller: controller,
+      obscureText: true,
+      decoration: InputDecoration(
+        labelText: widget.labels.passphraseLabel,
+        helperText: widget.labels.passphraseHint,
+      ),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: Text(widget.labels.cancel),
+      ),
+      TextButton(
+        onPressed: () => Navigator.pop(context, controller.text),
+        child: Text(widget.labels.save),
+      ),
+    ],
+  );
+}
