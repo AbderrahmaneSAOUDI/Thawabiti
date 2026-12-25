@@ -1,5 +1,7 @@
 # Changelog
 
+- 2026-12-25: أُضيف جوهر `IMP-08C` للنسخ الاحتياطي السحابي المجزأ (<= 256 KiB) والنسخة الخارجية المشفرة `AES-256-GCM + Argon2id` عبر حزمة `cryptography: ^2.9.0` (Apache-2.0) وخدمات الاستعادة الخارجية والتاريخية والاحتفاظ دون إعادة فتح الفترات المغلقة.
+
 - 2026-12-25: أُضيف جوهر بروتوكول المزامنة TRSP v1 (`SyncEngine` و`ConflictResolver` و`SyncStore` و`CloudRepository`) مع استرداد عمليات `Sending` وحماية التوليد والميزانية التقديرية والحذف الموزع المتسلسل واختباراته.
 
 - 2026-12-25: أُضيف قالب قواعد Firestore لبروتوكول TRSP v1 (`security/firestore_trsp_v1.rules.template`) مع اختبار محاكي دائم (`scripts/firestore_trsp_rules_emulator_test.py`) وأداة توليد محلية غير طابعة للـ UID (`scripts/prepare_firestore_rules.py`) دون نشر سحابي.
