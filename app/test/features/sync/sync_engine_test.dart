@@ -28,11 +28,21 @@ final class FakeCloudRepository implements CloudRepository {
   final Map<String, CloudTombstone> tombstones = {};
   int descendantsRemaining = 0;
   SyncFailure? failNextMutation;
+  SyncFailure? failReadState;
+  SyncFailure? failCommitDeletion;
+  SyncFailure? failNextCleanup;
   bool failPull = false;
   bool conflictOnDifferentTotal = false;
 
   @override
-  Future<SyncStateSnapshot?> readSyncState() async => state;
+  Future<SyncStateSnapshot?> readSyncState() async {
+    if (failReadState != null) {
+      final error = failReadState!;
+      failReadState = null;
+      throw error;
+    }
+    return state;
+  }
 
   @override
   Future<SyncStateSnapshot> bootstrapSyncState({
@@ -137,6 +147,11 @@ final class FakeCloudRepository implements CloudRepository {
     required String constantId,
     required int deletedAt,
   }) async {
+    if (failCommitDeletion != null) {
+      final error = failCommitDeletion!;
+      failCommitDeletion = null;
+      throw error;
+    }
     final nextRev = state!.cloudRevision + 1;
     state = SyncStateSnapshot(
       activeGeneration: state!.activeGeneration,
@@ -175,6 +190,11 @@ final class FakeCloudRepository implements CloudRepository {
     required String constantId,
     required int limit,
   }) async {
+    if (failNextCleanup != null) {
+      final error = failNextCleanup!;
+      failNextCleanup = null;
+      throw error;
+    }
     final removed = descendantsRemaining > limit ? limit : descendantsRemaining;
     descendantsRemaining -= removed;
     return removed;
@@ -519,4 +539,131 @@ void main() {
     );
     await db.close();
   });
+
+  test(
+    'AC12: permanent deletion refuses offline, rolls back remote tx failure, resumes cleanup, and blocks revival',
+    () async {
+      final db = await LocalDatabase.open(NativeDatabase.memory());
+      addTearDown(db.close);
+      final repo = DailyConstantsRepository(db);
+      await DeviceInitService(db).bindAndInitialize(
+        approvedOwnerUid: 'synthetic-owner',
+        generation: 'gen-1',
+        initialRevision: 0,
+        clock: TestClock(now),
+      );
+      await repo.insertConstant(fixture(), LocalOperation('ac12-create'));
+      await repo.changeLifecycle(
+        operationId: 'ac12-archive',
+        id: id,
+        target: LifecycleState.archived,
+        clock: TestClock(now + 10),
+      );
+      final cloud = FakeCloudRepository(
+        serverTime: now,
+        initial: SyncStateSnapshot(
+          activeGeneration: 'gen-1',
+          cloudRevision: 0,
+          minAvailableRevision: 0,
+          cloudSchemaVersion: 1,
+          syncProtocolVersion: 1,
+          maintenanceState: MaintenanceState.idle,
+          updatedAt: now,
+        ),
+      )..descendantsRemaining = 3;
+      final store = SyncStore(db, repo);
+      final engine = SyncEngine(
+        auth: OwnerAuthService(FakeGateway()),
+        cloud: cloud,
+        store: store,
+        clock: TestClock(now + 20),
+      );
+
+      // 1. Offline refusal: archived constant preserved, zero tombstones.
+      cloud.failReadState = SyncFailure.networkUnavailable;
+      await expectLater(
+        engine.deleteArchivedConstantPermanently(
+          approvedOwnerUid: 'synthetic-owner',
+          operationId: 'ac12-del-offline',
+          constantId: id,
+          confirmed: true,
+        ),
+        throwsA(SyncFailure.networkUnavailable),
+      );
+      expect(await repo.constant(id), isNotNull);
+      expect(await store.hasConstantTombstone('gen-1', id), isFalse);
+      expect(cloud.tombstones, isEmpty);
+
+      // 2. Remote commit transaction failure: local state unchanged, zero tombstones.
+      cloud.failCommitDeletion = SyncFailure.conflict;
+      await expectLater(
+        engine.deleteArchivedConstantPermanently(
+          approvedOwnerUid: 'synthetic-owner',
+          operationId: 'ac12-del-tx-fail',
+          constantId: id,
+          confirmed: true,
+        ),
+        throwsA(SyncFailure.conflict),
+      );
+      expect(await repo.constant(id), isNotNull);
+      expect(await store.hasConstantTombstone('gen-1', id), isFalse);
+      expect(cloud.tombstones, isEmpty);
+
+      // 3. Interruption after remote tombstone commit: tombstone & local delete persist.
+      cloud.failNextCleanup = SyncFailure.networkUnavailable;
+      await expectLater(
+        engine.deleteArchivedConstantPermanently(
+          approvedOwnerUid: 'synthetic-owner',
+          operationId: 'ac12-del-interrupt',
+          constantId: id,
+          confirmed: true,
+        ),
+        throwsA(SyncFailure.networkUnavailable),
+      );
+      expect(await repo.constant(id), isNull);
+      expect(await store.hasConstantTombstone('gen-1', id), isTrue);
+      expect(cloud.descendantsRemaining, 3);
+
+      // 4. Resume descendant cleanup in bounded batches until zero remain.
+      expect(
+        await cloud.cleanupTombstonedDescendants(
+          generation: 'gen-1',
+          constantId: id,
+          limit: 2,
+        ),
+        2,
+      );
+      expect(cloud.descendantsRemaining, 1);
+      expect(
+        await cloud.cleanupTombstonedDescendants(
+          generation: 'gen-1',
+          constantId: id,
+          limit: 2,
+        ),
+        1,
+      );
+      expect(cloud.descendantsRemaining, 0);
+
+      // 5. Stale mutation attempting to revive deleted constant is rejected.
+      await expectLater(
+        cloud.applyMutation(
+          mutation: CloudOperationPayload(
+            operationId: 'ac12-stale-revive',
+            deviceId: 'other-device',
+            entityType: 'daily_constants',
+            entityKey: id,
+            operationType: 'details',
+            dataGeneration: 'gen-1',
+            baseRevision: 0,
+            payload: const {
+              'constant': {'name': 'revived'},
+            },
+            createdAt: now + 30,
+          ),
+        ),
+        throwsA(SyncFailure.conflict),
+      );
+      expect(await repo.constant(id), isNull);
+    },
+  );
 }
