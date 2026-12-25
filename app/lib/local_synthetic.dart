@@ -80,10 +80,12 @@ final class _SyntheticWorkspaceAppState extends State<SyntheticWorkspaceApp> {
     theme: buildThawabitiTheme(
       brightness: Brightness.light,
       glass: preferences.glass,
+      language: preferences.language,
     ),
     darkTheme: buildThawabitiTheme(
       brightness: Brightness.dark,
       glass: preferences.glass,
+      language: preferences.language,
     ),
     themeMode: preferences.theme,
     home: Builder(

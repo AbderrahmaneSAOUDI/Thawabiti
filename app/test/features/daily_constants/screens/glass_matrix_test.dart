@@ -71,6 +71,10 @@ void main() {
               Theme.of(ctx).brightness,
               mode == ThemeMode.dark ? Brightness.dark : Brightness.light,
             );
+            expect(
+              Theme.of(ctx).textTheme.bodyMedium?.fontFamily,
+              lang == 'ar' ? 'NotoSansArabic' : 'NotoSans',
+            );
             final glass = GlassTheme.of(ctx);
             expect(glass.level, level);
             expect(glass.blurSigma, switch (level) {

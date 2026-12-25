@@ -145,10 +145,12 @@ final class _SyntheticPreviewAppState extends State<SyntheticPreviewApp> {
     theme: buildThawabitiTheme(
       brightness: Brightness.light,
       glass: preferences.glass,
+      language: preferences.language,
     ),
     darkTheme: buildThawabitiTheme(
       brightness: Brightness.dark,
       glass: preferences.glass,
+      language: preferences.language,
     ),
     home: Builder(
       builder: (context) {

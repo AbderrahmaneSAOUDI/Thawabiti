@@ -163,12 +163,17 @@ final class GlassTheme extends ThemeExtension<GlassTheme> {
 ThemeData buildThawabitiTheme({
   required Brightness brightness,
   required GlassLevel glass,
+  String language = 'ar',
 }) {
   final scheme = ColorScheme.fromSeed(
     seedColor: thawabitiEmeraldSeed,
     brightness: brightness,
   );
   final tokens = GlassTheme.from(brightness: brightness, level: glass);
+  final primaryFont = language == 'en' ? 'NotoSans' : 'NotoSansArabic';
+  final fallbackFonts = language == 'en'
+      ? const ['NotoSansArabic']
+      : const ['NotoSans'];
   final dialogColor = brightness == Brightness.dark
       ? (glass == GlassLevel.solid
             ? const Color(0xFF142420)
@@ -179,6 +184,8 @@ ThemeData buildThawabitiTheme({
   return ThemeData(
     useMaterial3: true,
     brightness: brightness,
+    fontFamily: primaryFont,
+    fontFamilyFallback: fallbackFonts,
     colorScheme: scheme,
     extensions: [tokens],
     cardTheme: CardThemeData(
