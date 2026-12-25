@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
 import '../models/mod_measurement.dart';
+import '../models/mod_daily_record.dart';
 import '../services/schedule_resolver.dart';
 
 import '../../../core/localization/generated/app_localizations.dart';
@@ -19,20 +20,7 @@ final class LocalToday extends StatefulWidget {
 final class _LocalTodayState extends State<LocalToday> {
   late var facts = widget.service.todayFacts();
   Future<void> record(ScheduledDay day) async {
-    await showDialog<void>(
-      context: context,
-      builder: (context) => switch (day.criteria!.measurement.type) {
-        MeasurementType.boolean => _BooleanRecording(
-          service: widget.service,
-          day: day,
-        ),
-        MeasurementType.abstinence => _AbstinenceRecording(
-          service: widget.service,
-          day: day,
-        ),
-        _ => _NumericRecording(service: widget.service, day: day),
-      },
-    );
+    await showLocalRecording(context, widget.service, day);
     if (mounted) {
       setState(() {
         facts = widget.service.todayFacts();
@@ -63,16 +51,69 @@ final class _LocalTodayState extends State<LocalToday> {
   );
 }
 
+/// Reused for eligible current and historical dates; service revalidates on save.
+Future<void> showLocalRecording(
+  BuildContext context,
+  DailyConstantsService service,
+  ScheduledDay day,
+) async {
+  DailyRecord? existing;
+  try {
+    final report = await service.measurementReport(
+      day.constantId,
+      day.date,
+      day.date,
+    );
+    existing = report.days.single.record;
+  } catch (_) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context).storageUnavailable),
+        ),
+      );
+    }
+    return;
+  }
+  if (!context.mounted) return;
+  await showDialog<void>(
+    context: context,
+    builder: (context) => switch (day.criteria!.measurement.type) {
+      MeasurementType.boolean => _BooleanRecording(
+        service: service,
+        day: day,
+        existing: existing,
+      ),
+      MeasurementType.time => _TimeRecording(
+        service: service,
+        day: day,
+        existing: existing,
+      ),
+      MeasurementType.abstinence => _AbstinenceRecording(
+        service: service,
+        day: day,
+        existing: existing,
+      ),
+      _ => _NumericRecording(service: service, day: day, existing: existing),
+    },
+  );
+}
+
 final class _BooleanRecording extends StatefulWidget {
-  const _BooleanRecording({required this.service, required this.day});
+  const _BooleanRecording({
+    required this.service,
+    required this.day,
+    required this.existing,
+  });
   final DailyConstantsService service;
   final ScheduledDay day;
+  final DailyRecord? existing;
   @override
   State<_BooleanRecording> createState() => _BooleanRecordingState();
 }
 
 final class _BooleanRecordingState extends State<_BooleanRecording> {
-  bool? value;
+  late bool? value = widget.existing?.booleanValue;
   bool confirmed = false;
   bool saving = false;
   bool failed = false;
@@ -161,15 +202,22 @@ final class _BooleanRecordingState extends State<_BooleanRecording> {
 }
 
 final class _NumericRecording extends StatefulWidget {
-  const _NumericRecording({required this.service, required this.day});
+  const _NumericRecording({
+    required this.service,
+    required this.day,
+    required this.existing,
+  });
   final DailyConstantsService service;
   final ScheduledDay day;
+  final DailyRecord? existing;
   @override
   State<_NumericRecording> createState() => _NumericRecordingState();
 }
 
 final class _NumericRecordingState extends State<_NumericRecording> {
-  final input = TextEditingController();
+  late final input = TextEditingController(
+    text: widget.existing?.numericValue?.toString(),
+  );
   bool confirmed = false;
   bool saving = false;
   bool failed = false;
@@ -277,15 +325,20 @@ final class _NumericRecordingState extends State<_NumericRecording> {
 }
 
 final class _AbstinenceRecording extends StatefulWidget {
-  const _AbstinenceRecording({required this.service, required this.day});
+  const _AbstinenceRecording({
+    required this.service,
+    required this.day,
+    required this.existing,
+  });
   final DailyConstantsService service;
   final ScheduledDay day;
+  final DailyRecord? existing;
   @override
   State<_AbstinenceRecording> createState() => _AbstinenceRecordingState();
 }
 
 final class _AbstinenceRecordingState extends State<_AbstinenceRecording> {
-  bool? violation;
+  late bool? violation = widget.existing?.violationRecorded;
   bool saving = false;
   bool failed = false;
   String operationId = const Uuid().v4();
@@ -344,6 +397,122 @@ final class _AbstinenceRecordingState extends State<_AbstinenceRecording> {
                       id: widget.day.constantId,
                       date: widget.day.date,
                       violation: violation!,
+                    );
+                    if (context.mounted) Navigator.pop(context);
+                  } catch (_) {
+                    if (mounted) {
+                      setState(() {
+                        saving = false;
+                        failed = true;
+                      });
+                    }
+                  }
+                },
+          child: Text(labels.save),
+        ),
+      ],
+    );
+  }
+}
+
+final class _TimeRecording extends StatefulWidget {
+  const _TimeRecording({
+    required this.service,
+    required this.day,
+    required this.existing,
+  });
+  final DailyConstantsService service;
+  final ScheduledDay day;
+  final DailyRecord? existing;
+  @override
+  State<_TimeRecording> createState() => _TimeRecordingState();
+}
+
+final class _TimeRecordingState extends State<_TimeRecording> {
+  late final initialTime = () {
+    final occurred = widget.existing?.occurredAt;
+    if (occurred == null) return '';
+    final logical = DateTime.fromMillisecondsSinceEpoch(
+      occurred + Duration.millisecondsPerHour,
+      isUtc: true,
+    );
+    return '${logical.hour.toString().padLeft(2, '0')}:${logical.minute.toString().padLeft(2, '0')}';
+  }();
+  late final input = TextEditingController(text: initialTime);
+  bool saving = false;
+  bool failed = false;
+  String operationId = const Uuid().v4();
+
+  @override
+  void dispose() {
+    input.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final labels = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(labels.recordTime),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(labels.recordTimeExplanation),
+          TextField(
+            controller: input,
+            enabled: !saving,
+            keyboardType: TextInputType.datetime,
+            decoration: const InputDecoration(hintText: 'HH:mm'),
+            onChanged: (_) => setState(() {
+              operationId = const Uuid().v4();
+              failed = false;
+            }),
+          ),
+          if (failed) Text(labels.invalidTimeRecording),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: saving ? null : () => Navigator.pop(context),
+          child: Text(labels.cancel),
+        ),
+        TextButton(
+          onPressed: saving
+              ? null
+              : () async {
+                  final text = String.fromCharCodes(
+                    input.text.trim().runes.map((c) {
+                      if (c >= 0x0660 && c <= 0x0669) return c - 0x0660 + 0x30;
+                      if (c >= 0x06f0 && c <= 0x06f9) return c - 0x06f0 + 0x30;
+                      return c;
+                    }),
+                  );
+                  final match = RegExp(r'^(\d{1,2}):(\d{2})$').firstMatch(text);
+                  final hour = match == null ? null : int.tryParse(match[1]!);
+                  final minute = match == null ? null : int.tryParse(match[2]!);
+                  if (hour == null ||
+                      minute == null ||
+                      hour > 23 ||
+                      minute > 59) {
+                    setState(() => failed = true);
+                    return;
+                  }
+                  setState(() {
+                    saving = true;
+                    failed = false;
+                  });
+                  try {
+                    await widget.service.setDailyValue(
+                      operationId: operationId,
+                      id: widget.day.constantId,
+                      date: widget.day.date,
+                      value:
+                          text == initialTime &&
+                              widget.existing?.occurredAt != null
+                          ? widget.existing!.occurredAt!
+                          : widget.day.dayStart +
+                                (hour * 60 + minute) *
+                                    Duration.millisecondsPerMinute,
                     );
                     if (context.mounted) Navigator.pop(context);
                   } catch (_) {

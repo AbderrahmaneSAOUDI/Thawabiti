@@ -104,6 +104,10 @@ Callers must supply the original criteria. The constructors check individual fac
 - `constant` and `constants` return ordered version histories. Supply one instant to `initialBefore`, `effectiveAt` and `futureAt`. Intervals include their start and exclude the next start. No activation job runs. Reading after a late open leaves history intact.
 - ChangeFailure distinguishes invalid, unchanged, missing, stale, conflicting and time-dependent requests. StorageFailure isolates persistence errors. A known clock contradiction suspends writes that require a valid timestamp, including updated_at for details. Reads and matching retries remain available. No synthetic time or server trust is introduced.
 
+### Local UI integration (AIM-03)
+
+`LocalWorkspace` composes the local service-backed today, management, dated history and derived statistics screens. `LocalHistory` resolves eligibility and reads each selected date using the original criteria, then delegates corrections, excuses and final abstinence confirmation to existing transactional service methods. The separate `local_synthetic.dart` debug-only Android entry opens an in-memory database; it does not open the personal database, enable Firebase or bypass the production initialization gate. Data in that preview is temporary. Production Android integration remains pending.
+
 ### Launcher and preview assets
 
 The owner supplied the [source PNGs](../app/assets/logo/) for build-time use. The [Android manifest](../app/android/app/src/main/AndroidManifest.xml) selects standard and round mipmaps. API 26+ resolves both through [adaptive resources](../app/android/app/src/main/res/mipmap-anydpi-v26/) with a shared foreground and background. The [preview manifest](../app/web/manifest.json) and [HTML](../app/web/index.html) reference static Web icons. See the [asset mapping](07_UI_DESIGN.md#سجل-تنفيذ-الأيقونات--2026-12-23).

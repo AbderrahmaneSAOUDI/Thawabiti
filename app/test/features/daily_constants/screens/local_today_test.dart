@@ -202,4 +202,81 @@ void main() {
       await db.close();
     },
   );
+  testWidgets('records explicit logical time and rejects future occurrence', (
+    tester,
+  ) async {
+    final db = await LocalDatabase.open(NativeDatabase.memory());
+    final repository = DailyConstantsRepository(db);
+    await repository.insertConstant(
+      fixture(measure: Measurement.time(TimeComparison.at, 0)),
+      LocalOperation('create'),
+    );
+    final service = DailyConstantsService(repository, TestClock(now));
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: Scaffold(body: LocalToday(service: service)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('قراءة تجريبية'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '00:01');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(await db.select(db.dailyRecords).get(), isEmpty);
+    expect(find.textContaining('Enter a valid time'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), '٠٠:٠٠');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(
+      (await db.select(db.dailyRecords).get()).single.occurredAt,
+      midnight,
+    );
+    expect(find.textContaining('Completed provisionally'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await db.close();
+  });
+  testWidgets('time correction displays and preserves the existing instant', (
+    tester,
+  ) async {
+    final db = await LocalDatabase.open(NativeDatabase.memory());
+    final repository = DailyConstantsRepository(db);
+    await repository.insertConstant(
+      fixture(measure: Measurement.time(TimeComparison.at, 0)),
+      LocalOperation('create'),
+    );
+    final service = DailyConstantsService(repository, TestClock(now));
+    await service.setDailyValue(
+      operationId: 'initial',
+      id: id,
+      date: date,
+      value: midnight + 10000,
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: Scaffold(body: LocalToday(service: service)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('قراءة تجريبية'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller!.text,
+      '00:00',
+    );
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(
+      (await db.select(db.dailyRecords).get()).single.occurredAt,
+      midnight + 10000,
+    );
+    await tester.pumpWidget(const SizedBox());
+    await db.close();
+  });
 }

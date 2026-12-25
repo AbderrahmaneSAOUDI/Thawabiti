@@ -124,5 +124,18 @@
   "abstinenceRecordTitle": "تسجيل الامتناع",
   "abstinenceRecordExplanation": "عدم تسجيل مخالفة لا يؤكد النجاح. يتاح التأكيد النهائي بعد نهاية الفترة فقط.",
   "abstinenceViolation": "حدثت مخالفة",
-  "abstinenceCorrectViolation": "تصحيح مخالفة سُجلت بالخطأ"
+  "abstinenceCorrectViolation": "تصحيح مخالفة سُجلت بالخطأ",
+  "recordTime": "تسجيل وقت الحدوث",
+  "recordTimeExplanation": "أدخل وقت الحدث الفعلي في هذا التاريخ (UTC+01:00).",
+  "invalidTimeRecording": "أدخل وقتًا صحيحًا وقع بالفعل بعد التفعيل.",
+  "historyExcuse": "حفظ عذر",
+  "historyRemoveExcuse": "إزالة العذر",
+  "historyRemoveRecord": "إزالة التسجيل",
+  "historyConfirmAbstinence": "تأكيد الامتناع",
+  "historyReason": "السبب (اختياري)",
+  "historyConfirmExplanation": "أكد أنك امتنعت طوال الفترة الفعلية. تبقى المخالفة المسجلة سارية.",
+  "historyExcuseSaved": "يوجد عذر محفوظ",
+  "historyEditRecord": "تسجيل أو تصحيح",
+  "historyActual": "الفعلي",
+  "historyNoViolation": "لا توجد مخالفة مسجلة"
 }

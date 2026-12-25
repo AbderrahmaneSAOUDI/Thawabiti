@@ -124,5 +124,18 @@
   "abstinenceRecordTitle": "Record abstinence",
   "abstinenceRecordExplanation": "Absence of a violation does not confirm success. Final confirmation is available only after the period ends.",
   "abstinenceViolation": "A violation occurred",
-  "abstinenceCorrectViolation": "Correct an incorrectly recorded violation"
+  "abstinenceCorrectViolation": "Correct an incorrectly recorded violation",
+  "recordTime": "Record occurrence time",
+  "recordTimeExplanation": "Enter the actual time on this date (UTC+01:00).",
+  "invalidTimeRecording": "Enter a valid time that has already occurred after activation.",
+  "historyExcuse": "Save excuse",
+  "historyRemoveExcuse": "Remove excuse",
+  "historyRemoveRecord": "Remove record",
+  "historyConfirmAbstinence": "Confirm abstinence",
+  "historyReason": "Reason (optional)",
+  "historyConfirmExplanation": "Confirm that you abstained throughout the actual period. A recorded violation remains in effect.",
+  "historyExcuseSaved": "Excuse saved",
+  "historyEditRecord": "Record or correct",
+  "historyActual": "Actual",
+  "historyNoViolation": "No violation recorded"
 }
