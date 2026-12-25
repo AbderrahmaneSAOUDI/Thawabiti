@@ -1,5 +1,7 @@
 # Changelog
 
+- 2026-12-25: أضيفت شاشة تسجيل الدخول والتهيئة `OwnerSetupScreen` وخدمة `DeviceOnboardingService`، وعولج تحويل `Map<String, dynamic>` في حل التعارضات، وأضيف تأكيد الاستيراد المشفر ورسائل الخطأ التفصيلية و`_CloudBackupSettingsRoute` و`onDataChanged`، وحُزمت أدلة مراجعة القواعد (`security/README.md`)، ونجح اختبار تكامل `cloud_firestore` الفعلي و`constants_management_test.dart` وقياس `Argon2id` (`849 ms`) على Redmi Note 8 Pro ضمن الحزمة المعزولة `com.saoudi.thawabiti.integration`.
+
 - 2026-12-25: أُضيف محوّلا `FirestoreCloudRepository` و`FirestoreBackupCloudRepository` الفعليان (`cloud_firestore: 7.3.0` مع تعطيل الكاش المحلي ليبقى SQLite المرجع الوحيد)، ومنتقي الملفات `DeviceBackupFilePicker` (`file_picker: 13.6.3`)، وشاشة الإعدادات الثانوية `CloudBackupSettings` وربطها بالبوابة الإنتاجية في `main.dart`.
 
 - 2026-12-25: أُغلقت فجوتا TRSP v1 في قواعد Firestore (`security/firestore_trsp_v1.rules.template`) و`SyncStore` واختبارات المحاكي الدائمة: استخدام معرّفات tombstone مقيدة بـ `deletion_revision` لدعم إعادة حذف نفس اليوم خلال 90 يومًا، ودعم الحذف المستقل لإصدار المعيار المستقبلي الملغى (`version_no > 1`) مع بقاء `v1` محميًا.

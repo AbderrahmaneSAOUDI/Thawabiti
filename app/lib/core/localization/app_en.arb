@@ -193,5 +193,22 @@
   "importSuccess": "Encrypted backup restored with closure boundaries preserved.",
   "filePickCancelled": "File selection cancelled.",
   "filePickFailed": "Could not read or save the selected file.",
-  "fileTooLarge": "The selected file exceeds the allowed size limit."
+  "fileTooLarge": "The selected file exceeds the allowed size limit.",
+  "setupTitle": "Device Setup & Owner Binding",
+  "setupDescription": "Sign in with the approved Google account to initialize this device. Once initialized, the app continues working offline.",
+  "setupSignInButton": "Sign in with Google & initialize",
+  "setupRetryButton": "Retry",
+  "setupUnavailable": "Cloud setup is currently unavailable. Check connectivity and project configuration.",
+  "setupFailed": "Device initialization failed. Check the account and connection, then retry.",
+  "setupNeedsRecovery": "Cloud history exceeds the incremental cursor window; restore a completed backup first.",
+  "importConfirmTitle": "Confirm encrypted import",
+  "importConfirmBody": "Local data will be replaced after validating the backup. Closed periods remain closed and older pending operations are quarantined.",
+  "wrongPassphraseError": "Wrong passphrase or corrupted backup file.",
+  "checksumMismatchError": "Backup integrity checksum verification failed.",
+  "incompatibleBackupError": "This backup format version is incompatible.",
+  "invalidBackupDataError": "Backup snapshot data is invalid.",
+  "storageThresholdError": "Cloud storage reached the 80% threshold; non-essential backups are paused.",
+  "pendingChangesError": "Sync pending local operations before creating a cloud backup.",
+  "invalidEncodingError": "The selected file is not valid UTF-8.",
+  "emptyFileError": "The selected file is empty."
 }

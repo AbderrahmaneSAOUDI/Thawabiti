@@ -31,6 +31,7 @@ final class CloudBackupSettings extends StatefulWidget {
     this.backupService,
     this.restoreService,
     this.onListCloudBackups,
+    this.onDataChanged,
     this.kdfParams = const Argon2Params.production(),
   });
 
@@ -45,6 +46,7 @@ final class CloudBackupSettings extends StatefulWidget {
   final BackupService? backupService;
   final RestoreService? restoreService;
   final Future<List<BackupManifest>> Function()? onListCloudBackups;
+  final VoidCallback? onDataChanged;
   final Argon2Params kdfParams;
 
   @override
@@ -64,6 +66,9 @@ final class _CloudBackupSettingsState extends State<CloudBackupSettings> {
     super.initState();
     _refresh();
   }
+
+  static Map<String, Object?>? _asObjectMap(Object? raw) =>
+      raw is Map ? Map<String, Object?>.from(raw) : null;
 
   Future<void> _refresh() async {
     final outbox = await widget.store.outboxOrdered();
@@ -116,6 +121,33 @@ final class _CloudBackupSettingsState extends State<CloudBackupSettings> {
     };
   }
 
+  String _backupErrorText(AppLocalizations labels, Object error) {
+    if (error is BackupFailure) {
+      return switch (error) {
+        BackupFailure.wrongPassphraseOrCorrupt ||
+        BackupFailure.emptyPassphrase => labels.wrongPassphraseError,
+        BackupFailure.checksumMismatch => labels.checksumMismatchError,
+        BackupFailure.incompatibleVersion => labels.incompatibleBackupError,
+        BackupFailure.invalidSnapshotData ||
+        BackupFailure.missingChunks => labels.invalidBackupDataError,
+        BackupFailure.storageThresholdExceeded => labels.storageThresholdError,
+        BackupFailure.pendingLocalChanges => labels.pendingChangesError,
+        BackupFailure.unauthenticated => labels.syncUnauthenticated,
+        BackupFailure.maintenanceActive => labels.syncMaintenance,
+        _ => labels.backupFailed,
+      };
+    }
+    return labels.backupFailed;
+  }
+
+  String _pickErrorText(AppLocalizations labels, FilePickError? error) =>
+      switch (error) {
+        FilePickError.tooLarge => labels.fileTooLarge,
+        FilePickError.invalidEncoding => labels.invalidEncodingError,
+        FilePickError.emptyFile => labels.emptyFileError,
+        _ => labels.filePickFailed,
+      };
+
   Future<void> _syncNow() async {
     final engine = widget.syncEngine;
     if (engine == null || busy) return;
@@ -127,6 +159,9 @@ final class _CloudBackupSettingsState extends State<CloudBackupSettings> {
       if (!mounted) return;
       setState(() => lastResult = result);
       await _refresh();
+      if (result.pulled > 0 || result.confirmed > 0 || result.conflicts > 0) {
+        widget.onDataChanged?.call();
+      }
       if (!mounted) return;
       _snack(_syncStatusText(AppLocalizations.of(context)));
     } finally {
@@ -136,14 +171,17 @@ final class _CloudBackupSettingsState extends State<CloudBackupSettings> {
 
   Future<void> _resolveConflict(OperationRow row, bool keepLocal) async {
     if (busy) return;
+    final labels = AppLocalizations.of(context);
     final conflictData = row.conflictData == null
         ? null
-        : jsonDecode(row.conflictData!) as Map<String, dynamic>;
-    final cloudPayload = conflictData?['cloudPayload'] as Map<String, Object?>?;
+        : _asObjectMap(jsonDecode(row.conflictData!));
     final chosen = keepLocal
-        ? jsonDecode(row.payload) as Map<String, Object?>
-        : cloudPayload;
-    if (chosen == null) return;
+        ? _asObjectMap(jsonDecode(row.payload))
+        : _asObjectMap(conflictData?['cloudPayload']);
+    if (chosen == null) {
+      _snack(labels.backupFailed);
+      return;
+    }
     setState(() => busy = true);
     try {
       final rev =
@@ -156,6 +194,9 @@ final class _CloudBackupSettingsState extends State<CloudBackupSettings> {
         now: widget.clock.nowUtcMs(),
       );
       await _refresh();
+      widget.onDataChanged?.call();
+    } catch (_) {
+      _snack(labels.backupFailed);
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -167,6 +208,32 @@ final class _CloudBackupSettingsState extends State<CloudBackupSettings> {
       builder: (context) => _PassphraseDialog(labels: labels),
     );
     return value == null || value.isEmpty ? null : value;
+  }
+
+  Future<bool> _confirmDialog(
+    String title,
+    String body,
+    String confirmLabel,
+    String cancelLabel,
+  ) async {
+    final accepted = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(title),
+        content: Text(body),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(cancelLabel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(confirmLabel),
+          ),
+        ],
+      ),
+    );
+    return accepted == true;
   }
 
   Future<void> _createManualBackup() async {
@@ -194,8 +261,8 @@ final class _CloudBackupSettingsState extends State<CloudBackupSettings> {
       );
       await _refresh();
       _snack(labels.backupCreated);
-    } catch (_) {
-      _snack(labels.backupFailed);
+    } catch (error) {
+      _snack(_backupErrorText(labels, error));
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -205,24 +272,13 @@ final class _CloudBackupSettingsState extends State<CloudBackupSettings> {
     final restore = widget.restoreService;
     if (restore == null || busy) return;
     final labels = AppLocalizations.of(context);
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(labels.restoreConfirmTitle),
-        content: Text(labels.restoreConfirmBody),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(labels.cancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(labels.restoreBackup),
-          ),
-        ],
-      ),
+    final confirmed = await _confirmDialog(
+      labels.restoreConfirmTitle,
+      labels.restoreConfirmBody,
+      labels.restoreBackup,
+      labels.cancel,
     );
-    if (confirmed != true || !mounted) return;
+    if (!confirmed || !mounted) return;
     setState(() => busy = true);
     try {
       final gen = await widget.store.currentGeneration();
@@ -246,9 +302,10 @@ final class _CloudBackupSettingsState extends State<CloudBackupSettings> {
         nowUtcMs: widget.clock.nowUtcMs(),
       );
       await _refresh();
+      widget.onDataChanged?.call();
       _snack(labels.importSuccess);
-    } catch (_) {
-      _snack(labels.backupFailed);
+    } catch (error) {
+      _snack(_backupErrorText(labels, error));
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -282,13 +339,10 @@ final class _CloudBackupSettingsState extends State<CloudBackupSettings> {
       _snack(switch (picked.status) {
         FilePickStatus.success => labels.exportSuccess,
         FilePickStatus.cancelled => labels.filePickCancelled,
-        FilePickStatus.failed =>
-          picked.error == FilePickError.tooLarge
-              ? labels.fileTooLarge
-              : labels.filePickFailed,
+        FilePickStatus.failed => _pickErrorText(labels, picked.error),
       });
-    } catch (_) {
-      _snack(labels.backupFailed);
+    } catch (error) {
+      _snack(_backupErrorText(labels, error));
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -305,13 +359,16 @@ final class _CloudBackupSettingsState extends State<CloudBackupSettings> {
       return;
     }
     if (picked.status == FilePickStatus.failed || picked.content == null) {
-      _snack(
-        picked.error == FilePickError.tooLarge
-            ? labels.fileTooLarge
-            : labels.filePickFailed,
-      );
+      _snack(_pickErrorText(labels, picked.error));
       return;
     }
+    final confirmed = await _confirmDialog(
+      labels.importConfirmTitle,
+      labels.importConfirmBody,
+      labels.importEncrypted,
+      labels.cancel,
+    );
+    if (!confirmed || !mounted) return;
     final passphrase = await _askPassphrase(labels);
     if (passphrase == null || !mounted) return;
     final owner = widget.approvedOwnerUid;
@@ -330,9 +387,10 @@ final class _CloudBackupSettingsState extends State<CloudBackupSettings> {
         clock: widget.clock,
       );
       await _refresh();
+      widget.onDataChanged?.call();
       _snack(labels.importSuccess);
-    } catch (_) {
-      _snack(labels.backupFailed);
+    } catch (error) {
+      _snack(_backupErrorText(labels, error));
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -348,6 +406,10 @@ final class _CloudBackupSettingsState extends State<CloudBackupSettings> {
         body: ListView(
           padding: const EdgeInsetsDirectional.all(20),
           children: [
+            if (busy) ...[
+              const LinearProgressIndicator(),
+              const SizedBox(height: 12),
+            ],
             GlassCard(
               padding: const EdgeInsetsDirectional.all(16),
               child: Column(

@@ -1,3 +1,4 @@
+import 'package:app/features/auth/services/device_onboarding_service.dart';
 import 'package:app/features/auth/services/google_firebase_gateway.dart';
 import 'package:app/features/auth/services/owner_auth_providers.dart';
 import 'package:app/features/auth/services/owner_auth_service.dart';
@@ -18,6 +19,8 @@ import '../repositories/firestore_cloud_repository.dart';
 import '../repositories/sync_store.dart';
 import 'sync_engine.dart';
 
+final _configuredFirestore = Expando<bool>('thawabiti_firestore_configured');
+
 /// Returns Firestore configured with offline persistence disabled so SQLite
 /// remains the single authoritative local write queue (TRSP v1).
 final firestoreInstanceProvider = Provider<FirebaseFirestore?>((ref) {
@@ -27,7 +30,10 @@ final firestoreInstanceProvider = Provider<FirebaseFirestore?>((ref) {
     return null;
   }
   final instance = FirebaseFirestore.instance;
-  instance.settings = const Settings(persistenceEnabled: false);
+  if (_configuredFirestore[instance] != true) {
+    instance.settings = const Settings(persistenceEnabled: false);
+    _configuredFirestore[instance] = true;
+  }
   return instance;
 });
 
@@ -97,3 +103,16 @@ final restoreServiceProvider = Provider<RestoreService?>((ref) {
     codec: ref.watch(backupCodecProvider),
   );
 });
+
+final deviceOnboardingServiceProvider =
+    FutureProvider<DeviceOnboardingService?>((ref) async {
+      final cloud = ref.watch(cloudRepositoryProvider);
+      final init = await ref.watch(deviceInitServiceProvider.future);
+      if (cloud == null || init == null) return null;
+      return DeviceOnboardingService(
+        auth: ref.watch(ownerAuthServiceProvider),
+        cloud: cloud,
+        init: init,
+        clock: ref.watch(clockProvider),
+      );
+    }, retry: (_, _) => null);
