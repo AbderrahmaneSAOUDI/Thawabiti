@@ -156,5 +156,6 @@
   "glassLevel": "مستوى الزجاج",
   "glassFull": "زجاج كامل",
   "glassReduced": "زجاج مخفف",
-  "glassSolid": "صلب"
+  "glassSolid": "صلب",
+  "ownerMismatchNotice": "الحساب المرتبط بهذا الجهاز لا يطابق المالك المعتمد."
 }

@@ -1,5 +1,7 @@
 # Changelog
 
+- 2026-12-25: أضيفت `DeviceInitService` و`OwnerBinding` وبوابة التهيئة `deviceInitGateProvider` وربطت `main.dart` بـ `LocalWorkspace` فقط عند تطابق ربط المالك المعتمد وتهيئة الجيل وسلامة الساعة دون تجاوز البوابة.
+
 - 2026-12-25: أُدرجت خطوط `NotoSansArabic` و`NotoSans` المحلية (متغيرة، رخصة Apache-2.0) ضمن `app/assets/fonts/` و`buildThawabitiTheme` مع fallback ثنائي اللغة دون تنزيل خارجي.
 
 - 2026-12-25: أضيفت مستويات الزجاج (`Full Glass` و`Reduced Glass` و`Solid`) مع حفظها في `DisplayPreferences` ومكونات `GlassTheme`/`GlassBackdrop`/`GlassSurface`/`GlassCard`/`GlassAppBar`/`GlassNavigationBar`/`GlassLevelMenu` وربطها بالشاشات المحلية والمعاينة التجريبية مع معالجة التفاف شريط التنبيه وارتفاع الشريطين على الشاشات الضيقة بنص مضاعف.

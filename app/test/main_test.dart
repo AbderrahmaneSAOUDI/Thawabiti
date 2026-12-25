@@ -1,9 +1,19 @@
+import 'package:app/core/database/local_database.dart';
 import 'package:app/core/localization/locale_controller.dart';
 import 'package:app/core/services/firebase_bootstrap.dart';
+import 'package:app/features/auth/models/mod_owner_binding.dart';
+import 'package:app/features/auth/services/owner_auth_providers.dart';
+import 'package:app/features/daily_constants/repositories/daily_constants_repository.dart';
+import 'package:app/features/daily_constants/repositories/repository_provider.dart';
+import 'package:app/features/daily_constants/screens/s_local_workspace.dart';
+import 'package:app/features/daily_constants/services/daily_constants_service.dart';
 import 'package:app/main.dart' as app;
+import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'features/daily_constants/repositories/fixtures.dart';
 
 void main() {
   testWidgets('starts in Arabic without Firebase and switches in place', (
@@ -65,6 +75,52 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Welcome to Thawabiti'), findsOneWidget);
     expect(find.text('v4.5.6'), findsOneWidget);
+  });
+
+  testWidgets('production workspace stays gated until owner binding is ready', (
+    tester,
+  ) async {
+    final db = await LocalDatabase.open(NativeDatabase.memory());
+    final service = DailyConstantsService(
+      DailyConstantsRepository(db),
+      TestClock(now),
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          deviceInitGateProvider.overrideWith(
+            (ref) async => DeviceInitStatus.ownerMismatch,
+          ),
+          dailyConstantsServiceProvider.overrideWith((ref) async => service),
+          scheduleProvider.overrideWith((ref) async => null),
+        ],
+        child: const app.ThawabitiApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(LocalWorkspace), findsNothing);
+    expect(
+      find.text('الحساب المرتبط بهذا الجهاز لا يطابق المالك المعتمد.'),
+      findsOneWidget,
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        key: const ValueKey('ready'),
+        overrides: [
+          deviceInitGateProvider.overrideWith(
+            (ref) async => DeviceInitStatus.ready,
+          ),
+          dailyConstantsServiceProvider.overrideWith((ref) async => service),
+          scheduleProvider.overrideWith((ref) async => null),
+        ],
+        child: const app.ThawabitiApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(LocalWorkspace), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await db.close();
   });
 
   testWidgets('Arabic wraps on a narrow display with large text', (

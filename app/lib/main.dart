@@ -5,9 +5,14 @@ import 'package:material_ui/material_ui.dart';
 
 import 'core/localization/generated/app_localizations.dart';
 import 'core/localization/locale_controller.dart';
-import 'core/services/firebase_bootstrap.dart';
+import 'core/preferences/display_preferences.dart';
 import 'core/services/app_version.dart';
+import 'core/services/firebase_bootstrap.dart';
+import 'core/theme/glass_theme.dart';
+import 'features/auth/models/mod_owner_binding.dart';
+import 'features/auth/services/owner_auth_providers.dart';
 import 'features/daily_constants/repositories/repository_provider.dart';
+import 'features/daily_constants/screens/s_local_workspace.dart';
 
 void main() {
   runApp(const ProviderScope(child: ThawabitiApp()));
@@ -21,43 +26,84 @@ class ThawabitiApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final locale = ref.watch(localeProvider);
     final storage = ref.watch(scheduleProvider);
+    final gate = ref.watch(deviceInitGateProvider);
+    final service = ref.watch(dailyConstantsServiceProvider).value;
+    final workspaceReady =
+        gate.value == DeviceInitStatus.ready && service != null;
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(useMaterial3: true),
-      locale: ref.watch(localeProvider),
+      theme: buildThawabitiTheme(
+        brightness: Brightness.light,
+        glass: GlassLevel.full,
+        language: locale.languageCode,
+      ),
+      darkTheme: buildThawabitiTheme(
+        brightness: Brightness.dark,
+        glass: GlassLevel.full,
+        language: locale.languageCode,
+      ),
+      locale: locale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
-      home: Scaffold(
-        body: Center(
-          child: Builder(
-            builder: (context) {
-              final labels = AppLocalizations.of(context);
-              return storage.when(
-                skipLoadingOnRefresh: false,
-                loading: () =>
-                    Text(labels.openingStorage, textAlign: TextAlign.center),
-                error: (_, _) => Text(
-                  labels.storageUnavailable,
-                  textAlign: TextAlign.center,
-                ),
-                data: (snapshot) => snapshot?.time.hasContradiction == true
-                    ? Text(labels.clockWarning, textAlign: TextAlign.center)
-                    : Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(labels.welcome, textAlign: TextAlign.center),
-                          if (ref.watch(appVersionProvider).value
-                              case final String version)
-                            Text('v$version', textDirection: TextDirection.ltr),
-                        ],
+      home: workspaceReady
+          ? LocalWorkspace(service: service)
+          : Scaffold(
+              body: Center(
+                child: Builder(
+                  builder: (context) {
+                    final labels = AppLocalizations.of(context);
+                    if (gate.value == DeviceInitStatus.ownerMismatch) {
+                      return Text(
+                        labels.ownerMismatchNotice,
+                        textAlign: TextAlign.center,
+                      );
+                    }
+                    if (gate.value == DeviceInitStatus.storageUnavailable) {
+                      return Text(
+                        labels.storageUnavailable,
+                        textAlign: TextAlign.center,
+                      );
+                    }
+                    return storage.when(
+                      skipLoadingOnRefresh: false,
+                      loading: () => Text(
+                        labels.openingStorage,
+                        textAlign: TextAlign.center,
                       ),
-              );
-            },
-          ),
-        ),
-      ),
+                      error: (_, _) => Text(
+                        labels.storageUnavailable,
+                        textAlign: TextAlign.center,
+                      ),
+                      data: (snapshot) =>
+                          snapshot?.time.hasContradiction == true ||
+                              gate.value == DeviceInitStatus.clockContradiction
+                          ? Text(
+                              labels.clockWarning,
+                              textAlign: TextAlign.center,
+                            )
+                          : Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  labels.welcome,
+                                  textAlign: TextAlign.center,
+                                ),
+                                if (ref.watch(appVersionProvider).value
+                                    case final String version)
+                                  Text(
+                                    'v$version',
+                                    textDirection: TextDirection.ltr,
+                                  ),
+                              ],
+                            ),
+                    );
+                  },
+                ),
+              ),
+            ),
     );
   }
 }

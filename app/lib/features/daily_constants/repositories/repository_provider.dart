@@ -5,6 +5,7 @@ import 'package:app/core/time/logical_calendar.dart';
 
 import '../services/schedule_resolver.dart';
 
+import 'package:app/core/database/local_database.dart';
 import 'package:app/core/time/clock.dart';
 import 'package:app/core/database/open_preview.dart'
     if (dart.library.io) 'package:app/core/database/open_native.dart';
@@ -14,9 +15,7 @@ import '../services/daily_constants_service.dart';
 import 'daily_constants_repository.dart';
 
 /// A single connection per application scope. Only preview hosts return null.
-final repositoryProvider = FutureProvider<DailyConstantsRepository?>((
-  ref,
-) async {
+final databaseProvider = FutureProvider<LocalDatabase?>((ref) async {
   final db = await openStorage();
   if (db == null) return null;
   if (!ref.mounted) {
@@ -30,7 +29,14 @@ final repositoryProvider = FutureProvider<DailyConstantsRepository?>((
       }),
     );
   });
-  return DailyConstantsRepository(db);
+  return db;
+}, retry: (_, _) => null);
+
+final repositoryProvider = FutureProvider<DailyConstantsRepository?>((
+  ref,
+) async {
+  final db = await ref.watch(databaseProvider.future);
+  return db == null ? null : DailyConstantsRepository(db);
 }, retry: (_, _) => null);
 
 final clockProvider = Provider<Clock>((ref) => const SystemClock());

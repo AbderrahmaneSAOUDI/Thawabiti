@@ -156,5 +156,6 @@
   "glassLevel": "Glass level",
   "glassFull": "Full Glass",
   "glassReduced": "Reduced Glass",
-  "glassSolid": "Solid"
+  "glassSolid": "Solid",
+  "ownerMismatchNotice": "The account bound to this device does not match the approved owner."
 }
