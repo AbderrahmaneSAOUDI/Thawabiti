@@ -4,6 +4,7 @@ import 'package:app/core/localization/generated/app_localizations.dart';
 import 'package:app/features/daily_constants/models/mod_measurement.dart';
 import 'package:app/features/daily_constants/repositories/daily_constants_repository.dart';
 import 'package:app/features/daily_constants/screens/s_local_workspace.dart';
+import 'package:app/features/daily_constants/screens/s_local_history.dart';
 import 'package:app/features/daily_constants/services/daily_constants_service.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -68,4 +69,39 @@ void main() {
       await db.close();
     },
   );
+  testWidgets('rollback shows closed history but suspends edits', (
+    tester,
+  ) async {
+    final db = await LocalDatabase.open(NativeDatabase.memory());
+    final repository = DailyConstantsRepository(db);
+    await repository.insertConstant(fixture(), LocalOperation('create'));
+    final clock = TestClock(now);
+    final service = DailyConstantsService(repository, clock);
+    await service.setDailyValue(
+      operationId: 'record',
+      id: id,
+      date: date,
+      value: 3,
+      unit: 'صفحة',
+    );
+    clock.instant = now + 2 * Duration.millisecondsPerDay;
+    await service.schedule();
+    clock.instant = now;
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: Scaffold(body: LocalHistory(service: service)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Check the device clock'), findsOneWidget);
+    expect(find.text('2026-12-20'), findsOneWidget);
+    expect(find.textContaining('Missed'), findsOneWidget);
+    expect(find.text('Record or correct'), findsNothing);
+    expect(find.text('Save excuse'), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+    await db.close();
+  });
 }

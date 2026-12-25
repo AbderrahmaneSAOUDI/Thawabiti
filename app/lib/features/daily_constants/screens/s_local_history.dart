@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../core/localization/generated/app_localizations.dart';
+import '../../../core/time/logical_calendar.dart';
 import '../models/mod_daily_record.dart';
 import '../models/mod_measurement.dart';
 import '../services/daily_constants_service.dart';
@@ -134,9 +135,20 @@ final class _LocalHistoryState extends State<LocalHistory> {
           return const Center(child: CircularProgressIndicator());
         }
         final data = result.requireData;
-        final today = data.time.logicalDate;
-        if (today == null) return Center(child: Text(labels.clockWarning));
-        final selected = date ?? today;
+        final trusted = data.time.trustedNow != null;
+        String? today = data.time.logicalDate;
+        if (today == null) {
+          try {
+            today = LogicalCalendar.logicalDate(
+              data.time.checkpoint.acceptedThrough - 1,
+            );
+          } on RangeError {
+            return Center(child: Text(labels.clockWarning));
+          }
+        }
+        final selected = date != null && date!.compareTo(today) <= 0
+            ? date!
+            : today;
         return ListView(
           padding: const EdgeInsets.all(20),
           children: [
@@ -144,13 +156,14 @@ final class _LocalHistoryState extends State<LocalHistory> {
               labels.historyTitle,
               style: Theme.of(context).textTheme.headlineMedium,
             ),
+            if (!trusted) Text(labels.clockWarning),
             TextButton.icon(
               onPressed: () async {
                 final chosen = await showDatePicker(
                   context: context,
                   initialDate: DateTime.parse(selected),
                   firstDate: DateTime(1),
-                  lastDate: DateTime.parse(today),
+                  lastDate: DateTime.parse(today!),
                 );
                 if (chosen != null && mounted) {
                   setState(
@@ -229,46 +242,51 @@ final class _LocalHistoryState extends State<LocalHistory> {
                               '$status${actual == null ? '' : '\n${labels.historyActual}: $actual'}${entry.hasSavedExcuse ? '\n${labels.historyExcuseSaved}' : ''}',
                             ),
                           ),
-                          Wrap(
-                            children: [
-                              TextButton(
-                                onPressed: () async {
-                                  await showLocalRecording(
-                                    context,
-                                    widget.service,
+                          if (trusted)
+                            Wrap(
+                              children: [
+                                TextButton(
+                                  onPressed: () async {
+                                    await showLocalRecording(
+                                      context,
+                                      widget.service,
+                                      day,
+                                    );
+                                    if (mounted) refresh();
+                                  },
+                                  child: Text(labels.historyEditRecord),
+                                ),
+                                if (entry.record != null)
+                                  TextButton(
+                                    onPressed: () =>
+                                        action(day, 'removeRecord'),
+                                    child: Text(labels.historyRemoveRecord),
+                                  ),
+                                TextButton(
+                                  onPressed: () => action(
                                     day,
-                                  );
-                                  if (mounted) refresh();
-                                },
-                                child: Text(labels.historyEditRecord),
-                              ),
-                              if (entry.record != null)
-                                TextButton(
-                                  onPressed: () => action(day, 'removeRecord'),
-                                  child: Text(labels.historyRemoveRecord),
+                                    'excuse',
+                                    existingReason: entry.excuse?.reason,
+                                  ),
+                                  child: Text(labels.historyExcuse),
                                 ),
-                              TextButton(
-                                onPressed: () => action(
-                                  day,
-                                  'excuse',
-                                  existingReason: entry.excuse?.reason,
-                                ),
-                                child: Text(labels.historyExcuse),
-                              ),
-                              if (entry.hasSavedExcuse)
-                                TextButton(
-                                  onPressed: () => action(day, 'removeExcuse'),
-                                  child: Text(labels.historyRemoveExcuse),
-                                ),
-                              if (day.isClosed &&
-                                  day.criteria!.measurement.type ==
-                                      MeasurementType.abstinence)
-                                TextButton(
-                                  onPressed: () => action(day, 'confirm'),
-                                  child: Text(labels.historyConfirmAbstinence),
-                                ),
-                            ],
-                          ),
+                                if (entry.hasSavedExcuse)
+                                  TextButton(
+                                    onPressed: () =>
+                                        action(day, 'removeExcuse'),
+                                    child: Text(labels.historyRemoveExcuse),
+                                  ),
+                                if (day.isClosed &&
+                                    day.criteria!.measurement.type ==
+                                        MeasurementType.abstinence)
+                                  TextButton(
+                                    onPressed: () => action(day, 'confirm'),
+                                    child: Text(
+                                      labels.historyConfirmAbstinence,
+                                    ),
+                                  ),
+                              ],
+                            ),
                         ],
                       ),
                     );

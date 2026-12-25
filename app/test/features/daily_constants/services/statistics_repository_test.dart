@@ -13,6 +13,28 @@ import 'package:flutter_test/flutter_test.dart';
 import '../repositories/fixtures.dart';
 
 void main() {
+  test('closed history remains readable after clock rollback', () async {
+    final db = await LocalDatabase.open(NativeDatabase.memory());
+    addTearDown(db.close);
+    final repo = DailyConstantsRepository(db);
+    await repo.insertConstant(fixture(), LocalOperation('history-parent'));
+    final clock = TestClock(now);
+    final service = DailyConstantsService(repo, clock);
+    await service.setDailyValue(
+      operationId: 'history-value',
+      id: id,
+      date: date,
+      value: 2,
+      unit: 'صفحة',
+    );
+    clock.instant = now + 2 * Duration.millisecondsPerDay;
+    await service.schedule();
+    clock.instant = now;
+    final report = await service.measurementReport(id, date, '2026-12-22');
+    expect(report.days.map((d) => d.date), [date, '2026-12-20']);
+    expect(report.days.first.record!.numericValue, 2);
+    expect(report.days.every((d) => d.evaluation.isFinal), isTrue);
+  });
   test('statistics snapshot observes one clock for all constants', () async {
     final db = await LocalDatabase.open(NativeDatabase.memory());
     addTearDown(db.close);

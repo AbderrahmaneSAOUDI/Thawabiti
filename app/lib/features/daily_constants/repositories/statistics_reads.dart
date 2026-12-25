@@ -17,7 +17,6 @@ extension StatisticsPersistence on DailyConstantsRepository {
       if (parent == null) throw ChangeFailure.missingConstant;
       final time = await observe(clock);
       final now = time.trustedNow;
-      if (now == null) throw ChangeFailure.untrustedTime;
       final resolver = ScheduleResolver(parent, await transitions(id), time);
       final days = <MeasurementReportDay>[];
       final weeks = <MeasurementReportWeek>[];
@@ -44,7 +43,9 @@ extension StatisticsPersistence on DailyConstantsRepository {
 
       var date = first;
       while (LogicalCalendar.dayStart(date) <= lastStart &&
-          LogicalCalendar.dayStart(date) <= now) {
+          (now == null
+              ? LogicalCalendar.dayEnd(date) <= time.checkpoint.acceptedThrough
+              : LogicalCalendar.dayStart(date) <= now)) {
         final day = resolver.resolveDay(date);
         if (day.structurallyEligible && !day.isProjection) {
           final fact = await record(day.criteria!, date);
@@ -70,9 +71,11 @@ extension StatisticsPersistence on DailyConstantsRepository {
         if (date == last) break;
         date = LogicalCalendar.addDays(date, 1);
       }
-      final today = LogicalCalendar.logicalDate(now);
+      final today = now == null ? null : LogicalCalendar.logicalDate(now);
       final currentWeek =
-          today.compareTo(first) >= 0 && today.compareTo(last) <= 0
+          today != null &&
+              today.compareTo(first) >= 0 &&
+              today.compareTo(last) <= 0
           ? await readWeek(today)
           : null;
       return MeasurementReport(days, weeks, currentWeek);
