@@ -155,6 +155,10 @@ final class RestoreService {
     final chunks = await _backupCloud.downloadChunks(targetBackup.backupId);
     final raw = await BackupCodec.reassembleChunks(chunks, targetBackup);
     final restored = BackupCodec.decodeSnapshot(raw);
+    if (restored.sourceGeneration != targetBackup.sourceGeneration ||
+        restored.sourceRevision != targetBackup.sourceRevision) {
+      throw BackupFailure.invalidSnapshotData;
+    }
     await validateSnapshotInMemory(restored);
 
     await _backupService.createCloudBackup(

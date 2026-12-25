@@ -63,24 +63,48 @@ final class DeviceInitService {
     }
   }
 
-  Future<OwnerBinding?> loadBinding() => _db.transaction(() async {
+  /// Reads binding and initialization metadata without treating an incomplete
+  /// onboarding attempt as ready.
+  Future<
+    ({
+      String? ownerUid,
+      String? deviceId,
+      String? currentGeneration,
+      int lastPulledRevision,
+      int? initializedAt,
+    })
+  >
+  loadPendingState() => _db.transaction(() async {
     final owner = _decodeString(await _read(ownerKey));
     final device = _decodeString(await _read(deviceKey));
     final generation = _decodeString(await _read(generationKey));
     final initializedAt = _decodeInt(await _read(initializedAtKey));
-    if (owner == null ||
-        device == null ||
-        generation == null ||
-        initializedAt == null) {
-      return null;
-    }
-    return OwnerBinding(
+    final cursorRow = await _read(lastPulledRevisionKey);
+    final cursor = cursorRow?.remoteRevision ?? _decodeInt(cursorRow) ?? 0;
+    return (
       ownerUid: owner,
       deviceId: device,
       currentGeneration: generation,
+      lastPulledRevision: cursor,
       initializedAt: initializedAt,
     );
   });
+
+  Future<OwnerBinding?> loadBinding() async {
+    final pending = await loadPendingState();
+    if (pending.ownerUid == null ||
+        pending.deviceId == null ||
+        pending.currentGeneration == null ||
+        pending.initializedAt == null) {
+      return null;
+    }
+    return OwnerBinding(
+      ownerUid: pending.ownerUid!,
+      deviceId: pending.deviceId!,
+      currentGeneration: pending.currentGeneration!,
+      initializedAt: pending.initializedAt!,
+    );
+  }
 
   /// Fail-closed gate for production UI mounting.
   Future<DeviceInitStatus> checkGate({
@@ -93,10 +117,15 @@ final class DeviceInitService {
       return DeviceInitStatus.uninitialized;
     }
     try {
-      final binding = await loadBinding();
-      if (binding == null) return DeviceInitStatus.uninitialized;
-      if (binding.ownerUid != approvedOwnerUid) {
+      final pending = await loadPendingState();
+      if (pending.ownerUid != null && pending.ownerUid != approvedOwnerUid) {
         return DeviceInitStatus.ownerMismatch;
+      }
+      if (pending.ownerUid == null ||
+          pending.deviceId == null ||
+          pending.currentGeneration == null ||
+          pending.initializedAt == null) {
+        return DeviceInitStatus.uninitialized;
       }
       final checkpoint = await (_db.select(
         _db.timeCheckpoint,
@@ -114,9 +143,10 @@ final class DeviceInitService {
     }
   }
 
-  /// Atomically binds this installation to [approvedOwnerUid] and [generation].
-  /// Caller must verify server-side authentication and online recovery first.
-  Future<OwnerBinding> bindAndInitialize({
+  /// Phase 1 of two-phase initialization: records owner, device ID, active
+  /// generation, and recovery cursor while keeping `device_initialized_at`
+  /// absent so the production workspace remains locked until sync finishes.
+  Future<void> beginInitialization({
     required String approvedOwnerUid,
     required String generation,
     required int initialRevision,
@@ -151,7 +181,9 @@ final class DeviceInitService {
     await _writeJson(ownerKey, approvedOwnerUid, now);
     await _writeJson(deviceKey, device, now);
     await _writeJson(generationKey, generation, now);
-    await _writeJson(initializedAtKey, now, now);
+    await (_db.delete(
+      _db.syncMetadata,
+    )..where((row) => row.metadataKey.equals(initializedAtKey))).go();
     await _writeJson(
       lastPulledRevisionKey,
       initialRevision,
@@ -164,11 +196,65 @@ final class DeviceInitService {
       now,
       remoteRevision: initialRevision,
     );
+  });
+
+  /// Phase 2 of two-phase initialization: marks this device permanently ready
+  /// only after cloud recovery and initial synchronization have completed.
+  Future<OwnerBinding> markInitialized({
+    required String approvedOwnerUid,
+    required String generation,
+    required Clock clock,
+  }) => _db.transaction(() async {
+    final owner = _decodeString(await _read(ownerKey));
+    final device = _decodeString(await _read(deviceKey));
+    final currentGen = _decodeString(await _read(generationKey));
+    if (owner == null || device == null || currentGen == null) {
+      throw BindingFailure.notInitialized;
+    }
+    if (owner != approvedOwnerUid) {
+      throw BindingFailure.ownerMismatch;
+    }
+    if (currentGen != generation) {
+      throw BindingFailure.invalidGeneration;
+    }
+    final checkpoint = await (_db.select(
+      _db.timeCheckpoint,
+    )..where((row) => row.id.equals(1))).getSingleOrNull();
+    final guard = TimeGuard.check(
+      clock.nowUtcMs(),
+      previous: checkpoint == null
+          ? null
+          : TimeCheckpoint(checkpoint.acceptedThrough),
+    );
+    final now = guard.trustedNow;
+    if (now == null) throw BindingFailure.untrustedTime;
+    await _writeJson(initializedAtKey, now, now);
     return OwnerBinding(
-      ownerUid: approvedOwnerUid,
+      ownerUid: owner,
       deviceId: device,
-      currentGeneration: generation,
+      currentGeneration: currentGen,
       initializedAt: now,
+    );
+  });
+
+  /// Atomically binds and marks this installation ready when all local data
+  /// is already verified (e.g. empty cloud bootstrap or external export).
+  Future<OwnerBinding> bindAndInitialize({
+    required String approvedOwnerUid,
+    required String generation,
+    required int initialRevision,
+    required Clock clock,
+  }) => _db.transaction(() async {
+    await beginInitialization(
+      approvedOwnerUid: approvedOwnerUid,
+      generation: generation,
+      initialRevision: initialRevision,
+      clock: clock,
+    );
+    return markInitialized(
+      approvedOwnerUid: approvedOwnerUid,
+      generation: generation,
+      clock: clock,
     );
   });
 

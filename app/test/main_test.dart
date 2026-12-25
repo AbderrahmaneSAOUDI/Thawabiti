@@ -5,6 +5,7 @@ import 'package:app/core/preferences/display_preferences.dart';
 import 'package:app/core/preferences/display_preferences_provider.dart';
 import 'package:app/core/services/firebase_bootstrap.dart';
 import 'package:app/features/auth/models/mod_owner_binding.dart';
+import 'package:app/features/auth/services/google_firebase_gateway.dart';
 import 'package:app/features/auth/services/owner_auth_providers.dart';
 import 'package:app/features/daily_constants/repositories/daily_constants_repository.dart';
 import 'package:app/features/daily_constants/repositories/repository_provider.dart';
@@ -254,4 +255,11 @@ void main() {
       expect(container.read(firestoreInstanceProvider), isNull);
     },
   );
+
+  test('GoogleFirebaseGateway rejects sign-in and session calls when Firebase flag is off', () async {
+    final gateway = GoogleFirebaseGateway(firebaseEnabled: false);
+    await expectLater(gateway.signIn(), throwsStateError);
+    await expectLater(gateway.refreshSessionUid(), throwsStateError);
+    await expectLater(gateway.signOut(), throwsStateError);
+  });
 }

@@ -7,11 +7,17 @@ import 'owner_auth_service.dart';
 
 /// Android-only adapter. It never stores tokens or grants cloud permissions.
 final class GoogleFirebaseGateway implements AuthGateway {
-  GoogleFirebaseGateway();
+  GoogleFirebaseGateway({
+    this._firebaseEnabled = const bool.fromEnvironment(
+      'THAWABITI_FIREBASE_CONFIGURED',
+    ),
+  });
+  final bool _firebaseEnabled;
   bool _initialized = false;
 
   void _checkPlatform() {
-    if (kIsWeb ||
+    if (!_firebaseEnabled ||
+        kIsWeb ||
         defaultTargetPlatform != TargetPlatform.android ||
         Firebase.apps.isEmpty) {
       throw StateError('Android Firebase initialization required.');

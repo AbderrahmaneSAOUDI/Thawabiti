@@ -7,6 +7,7 @@ import 'package:app/features/auth/services/device_init_service.dart';
 import 'package:app/features/auth/services/device_onboarding_service.dart';
 import 'package:app/features/auth/services/owner_auth_service.dart';
 import 'package:app/features/backup/models/mod_backup.dart';
+import 'package:app/features/backup/services/backup_codec.dart';
 import 'package:app/features/backup/services/backup_service.dart';
 import 'package:app/features/daily_constants/repositories/daily_constants_repository.dart';
 import 'package:app/features/sync/models/mod_sync.dart';
@@ -305,5 +306,246 @@ void main() {
     );
     expect(await db3.select(db3.dailyConstants).get(), hasLength(1));
     await db3.close();
+  });
+
+  test('two-phase init keeps workspace locked on crash/partial sync, resumes without duplicates, and guards restore metadata', () async {
+    final seedDb = await LocalDatabase.open(NativeDatabase.memory());
+    final seedRepo = DailyConstantsRepository(seedDb);
+    final seedAuth = OwnerAuthService(FakeGateway());
+    final seedCloud = FakeCloudRepository(serverTime: now);
+    await DeviceOnboardingService(
+      auth: seedAuth,
+      cloud: seedCloud,
+      init: DeviceInitService(seedDb),
+      clock: TestClock(now),
+    ).signInAndInitialize(approvedOwnerUid: 'synthetic-owner');
+    await seedRepo.insertConstant(fixture(), LocalOperation('op-c1'));
+    final seedEngine = SyncEngine(
+      auth: seedAuth,
+      cloud: seedCloud,
+      store: SyncStore(seedDb, seedRepo),
+      clock: TestClock(now),
+    );
+    expect(
+      (await seedEngine.synchronize(approvedOwnerUid: 'synthetic-owner'))
+          .status,
+      SyncCycleStatus.completed,
+    );
+    final validSnap = await BackupService.captureLocalSnapshot(
+      seedDb,
+      sourceGeneration: seedCloud.state!.activeGeneration,
+      sourceRevision: seedCloud.state!.cloudRevision,
+      createdAt: now,
+    );
+    await seedDb.close();
+
+    // 1. beginInitialization leaves gate uninitialized & enforces ownerMismatch even before readiness.
+    final dbCrash = await LocalDatabase.open(NativeDatabase.memory());
+    final repoCrash = DailyConstantsRepository(dbCrash);
+    final initCrash = DeviceInitService(dbCrash);
+    final gen = seedCloud.state!.activeGeneration;
+    await initCrash.beginInitialization(
+      approvedOwnerUid: 'synthetic-owner',
+      generation: gen,
+      initialRevision: 0,
+      clock: TestClock(now),
+    );
+    final firstDeviceId = (await initCrash.loadPendingState()).deviceId;
+    expect(
+      await initCrash.checkGate(
+        approvedOwnerUid: 'synthetic-owner',
+        clock: TestClock(now),
+      ),
+      DeviceInitStatus.uninitialized,
+    );
+    expect(
+      await initCrash.checkGate(
+        approvedOwnerUid: 'wrong-owner',
+        clock: TestClock(now),
+      ),
+      DeviceInitStatus.ownerMismatch,
+    );
+    expect(await initCrash.loadBinding(), isNull);
+
+    // 2. Interrupted sync keeps pending metadata, preserves device_id & outbox, and does not mark ready.
+    final engineCrash = SyncEngine(
+      auth: seedAuth,
+      cloud: seedCloud,
+      store: SyncStore(dbCrash, repoCrash),
+      clock: TestClock(now),
+    );
+    seedCloud.failPull = true;
+    expect(
+      await DeviceOnboardingService(
+        auth: seedAuth,
+        cloud: seedCloud,
+        init: initCrash,
+        clock: TestClock(now),
+        syncEngine: engineCrash,
+      ).signInAndInitialize(approvedOwnerUid: 'synthetic-owner'),
+      OnboardingOutcome.networkUnavailable,
+    );
+    expect(
+      await initCrash.checkGate(
+        approvedOwnerUid: 'synthetic-owner',
+        clock: TestClock(now),
+      ),
+      DeviceInitStatus.uninitialized,
+    );
+    expect((await initCrash.loadPendingState()).deviceId, firstDeviceId);
+
+    // 3. Resume succeeds once online and preserves single device_id without re-creating ops.
+    seedCloud.failPull = false;
+    final cloudChangesBefore = seedCloud.changes.length;
+    expect(
+      await DeviceOnboardingService(
+        auth: seedAuth,
+        cloud: seedCloud,
+        init: initCrash,
+        clock: TestClock(now),
+        syncEngine: engineCrash,
+      ).signInAndInitialize(approvedOwnerUid: 'synthetic-owner'),
+      OnboardingOutcome.ready,
+    );
+    expect(
+      await initCrash.checkGate(
+        approvedOwnerUid: 'synthetic-owner',
+        clock: TestClock(now),
+      ),
+      DeviceInitStatus.ready,
+    );
+    expect((await initCrash.loadPendingState()).deviceId, firstDeviceId);
+    expect(seedCloud.changes.length, cloudChangesBefore);
+    await dbCrash.close();
+
+    // 4. Reject backup whose manifest claims rev > cloudRevision or whose snapshot mismatches manifest.
+    final rev = seedCloud.state!.cloudRevision;
+    seedCloud.state = SyncStateSnapshot(
+      activeGeneration: gen,
+      cloudRevision: rev,
+      minAvailableRevision: rev,
+      cloudSchemaVersion: 1,
+      syncProtocolVersion: 1,
+      maintenanceState: MaintenanceState.idle,
+      updatedAt: now,
+    );
+    final badBackupCloud = FakeBackupCloud();
+    final mismatchedSnap = BackupSnapshot(
+      sourceGeneration: gen,
+      sourceRevision: rev + 5,
+      createdAt: now,
+      constants: validSnap.constants,
+      criteriaVersions: validSnap.criteriaVersions,
+      dailyRecords: validSnap.dailyRecords,
+      dailyExcuses: validSnap.dailyExcuses,
+      lifecycleTransitions: validSnap.lifecycleTransitions,
+      timeCheckpoint: validSnap.timeCheckpoint,
+      tombstones: validSnap.tombstones,
+    );
+    await BackupService(badBackupCloud).createCloudBackup(
+      type: BackupType.manual,
+      snapshot: mismatchedSnap,
+      appVersion: '1.30.136',
+      storageUtilization: 0.05,
+    );
+    final dbBad = await LocalDatabase.open(NativeDatabase.memory());
+    final initBad = DeviceInitService(dbBad);
+    expect(
+      await DeviceOnboardingService(
+        auth: seedAuth,
+        cloud: seedCloud,
+        init: initBad,
+        clock: TestClock(now),
+        syncEngine: SyncEngine(
+          auth: seedAuth,
+          cloud: seedCloud,
+          store: SyncStore(dbBad, DailyConstantsRepository(dbBad)),
+          clock: TestClock(now),
+        ),
+        backupCloud: badBackupCloud,
+        targetDb: dbBad,
+      ).signInAndInitialize(approvedOwnerUid: 'synthetic-owner'),
+      OnboardingOutcome.requiresBackupRecovery,
+    );
+    expect(await dbBad.select(dbBad.dailyConstants).get(), isEmpty);
+
+    final validBackupCloud = FakeBackupCloud();
+    final wrongRevSnap = BackupSnapshot(
+      sourceGeneration: gen,
+      sourceRevision: 0,
+      createdAt: now,
+      constants: validSnap.constants,
+      criteriaVersions: validSnap.criteriaVersions,
+      dailyRecords: validSnap.dailyRecords,
+      dailyExcuses: validSnap.dailyExcuses,
+      lifecycleTransitions: validSnap.lifecycleTransitions,
+      timeCheckpoint: validSnap.timeCheckpoint,
+      tombstones: validSnap.tombstones,
+    );
+    final wrongRaw = BackupCodec.encodeSnapshot(wrongRevSnap);
+    final wrongChunks = await BackupCodec.chunkBytes(wrongRaw);
+    validBackupCloud.manifests['tampered'] = BackupManifest(
+      backupId: 'tampered',
+      backupType: BackupType.manual,
+      specificationVersion: '4.0.0',
+      appVersion: '1.30.136',
+      sourceGeneration: gen,
+      sourceRevision: rev,
+      createdAt: now,
+      completedAt: now,
+      chunkCount: wrongChunks.length,
+      totalBytes: wrongRaw.length,
+      checksum: await BackupCodec.sha256Hex(wrongRaw),
+      status: BackupStatus.complete,
+    );
+    validBackupCloud.chunks['tampered'] = wrongChunks;
+    expect(
+      await DeviceOnboardingService(
+        auth: seedAuth,
+        cloud: seedCloud,
+        init: initBad,
+        clock: TestClock(now),
+        syncEngine: SyncEngine(
+          auth: seedAuth,
+          cloud: seedCloud,
+          store: SyncStore(dbBad, DailyConstantsRepository(dbBad)),
+          clock: TestClock(now),
+        ),
+        backupCloud: validBackupCloud,
+        targetDb: dbBad,
+      ).signInAndInitialize(approvedOwnerUid: 'synthetic-owner'),
+      OnboardingOutcome.requiresBackupRecovery,
+    );
+    expect(await dbBad.select(dbBad.dailyConstants).get(), isEmpty);
+
+    // 5. Existing pending local outbox blocks initial backup restore overwrite.
+    await DailyConstantsRepository(dbBad)
+        .insertConstant(fixture(), LocalOperation('local-pending'));
+    final okBackupCloud = FakeBackupCloud();
+    await BackupService(okBackupCloud).createCloudBackup(
+      type: BackupType.manual,
+      snapshot: validSnap,
+      appVersion: '1.30.136',
+      storageUtilization: 0.05,
+    );
+    expect(
+      await DeviceOnboardingService(
+        auth: seedAuth,
+        cloud: seedCloud,
+        init: initBad,
+        clock: TestClock(now),
+        syncEngine: SyncEngine(
+          auth: seedAuth,
+          cloud: seedCloud,
+          store: SyncStore(dbBad, DailyConstantsRepository(dbBad)),
+          clock: TestClock(now),
+        ),
+        backupCloud: okBackupCloud,
+        targetDb: dbBad,
+      ).signInAndInitialize(approvedOwnerUid: 'synthetic-owner'),
+      OnboardingOutcome.requiresBackupRecovery,
+    );
+    expect(await dbBad.select(dbBad.syncOutbox).get(), hasLength(1));
+    await dbBad.close();
   });
 }

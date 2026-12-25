@@ -25,9 +25,13 @@ final class StorageUsageEstimate {
 
 /// Manages consistent snapshots, chunked Spark cloud backups, weekly checks
 /// and retention cleanup without deleting the sole valid backup prematurely.
+/// Serializes cloud backup mutations so opportunistic weekly maintenance never
+/// collides with manual backups, retention cleanup, or pre-restore snapshots.
 final class BackupService {
-  const BackupService(this._cloud);
+  BackupService(this._cloud);
   final BackupCloudRepository _cloud;
+  bool _busy = false;
+  bool get isBusy => _busy;
 
   /// Estimates Spark storage consumption using only free manifest metadata
   /// plus the local snapshot size. Returns `null` when cloud metadata cannot
@@ -55,36 +59,43 @@ final class BackupService {
   /// Opportunistically creates the current week's backup (when below the 80%
   /// storage guard) and deletes backups eligible for retention cleanup.
   /// Returns `null` for `weeklyCreated` and `0` when cloud metadata is
-  /// unreadable so offline sync cycles remain quiet.
+  /// unreadable or another backup/restore operation is active.
   Future<({BackupManifest? weeklyCreated, int cleanedCount})>
   runScheduledMaintenance({
     required BackupSnapshot snapshot,
     required String appVersion,
     required int nowUtcMs,
   }) async {
-    List<BackupManifest> manifests;
+    if (_busy) return (weeklyCreated: null, cleanedCount: 0);
+    _busy = true;
     try {
-      manifests = await _cloud.listBackups();
-    } catch (_) {
-      return (weeklyCreated: null, cleanedCount: 0);
+      List<BackupManifest> manifests;
+      try {
+        manifests = await _cloud.listBackups();
+      } catch (_) {
+        return (weeklyCreated: null, cleanedCount: 0);
+      }
+      final estimate = _estimateFromManifests(manifests, snapshot);
+      BackupManifest? created;
+      if (!estimate.isSuspended) {
+        created = await _ensureWeeklyBackupUnlocked(
+          manifests: manifests,
+          snapshot: snapshot,
+          appVersion: appVersion,
+          storageUtilization: estimate.ratio,
+        );
+      }
+      final currentList = created == null ? manifests : [...manifests, created];
+      final expired = planRetentionCleanup(currentList, nowUtcMs);
+      var cleaned = 0;
+      for (final manifest in expired) {
+        await _deleteBackupUnlocked(manifest);
+        cleaned++;
+      }
+      return (weeklyCreated: created, cleanedCount: cleaned);
+    } finally {
+      _busy = false;
     }
-    final estimate = _estimateFromManifests(manifests, snapshot);
-    BackupManifest? created;
-    if (!estimate.isSuspended) {
-      created = await ensureWeeklyBackup(
-        snapshot: snapshot,
-        appVersion: appVersion,
-        storageUtilization: estimate.ratio,
-      );
-    }
-    final currentList = created == null ? manifests : [...manifests, created];
-    final expired = planRetentionCleanup(currentList, nowUtcMs);
-    var cleaned = 0;
-    for (final manifest in expired) {
-      await deleteBackup(manifest);
-      cleaned++;
-    }
-    return (weeklyCreated: created, cleanedCount: cleaned);
   }
 
   /// Captures a consistent local snapshot from one SQLite transaction.
@@ -129,6 +140,28 @@ final class BackupService {
   /// Creates and verifies a chunked cloud backup manifest.
   /// Suspends non-essential backups at the 80% storage threshold.
   Future<BackupManifest> createCloudBackup({
+    required BackupType type,
+    required BackupSnapshot snapshot,
+    required String appVersion,
+    required double storageUtilization,
+    String? backupId,
+  }) async {
+    if (_busy) throw BackupFailure.maintenanceActive;
+    _busy = true;
+    try {
+      return await _createCloudBackupUnlocked(
+        type: type,
+        snapshot: snapshot,
+        appVersion: appVersion,
+        storageUtilization: storageUtilization,
+        backupId: backupId,
+      );
+    } finally {
+      _busy = false;
+    }
+  }
+
+  Future<BackupManifest> _createCloudBackupUnlocked({
     required BackupType type,
     required BackupSnapshot snapshot,
     required String appVersion,
@@ -202,20 +235,40 @@ final class BackupService {
     required String appVersion,
     required double storageUtilization,
   }) async {
+    if (_busy) return null;
+    _busy = true;
+    try {
+      final existing = await _cloud.listBackups();
+      return await _ensureWeeklyBackupUnlocked(
+        manifests: existing,
+        snapshot: snapshot,
+        appVersion: appVersion,
+        storageUtilization: storageUtilization,
+      );
+    } finally {
+      _busy = false;
+    }
+  }
+
+  Future<BackupManifest?> _ensureWeeklyBackupUnlocked({
+    required List<BackupManifest> manifests,
+    required BackupSnapshot snapshot,
+    required String appVersion,
+    required double storageUtilization,
+  }) async {
     final weekKey = LogicalCalendar.logicalDate(
       LogicalCalendar.weekStart(
         LogicalCalendar.logicalDate(snapshot.createdAt),
       ),
     );
-    final existing = await _cloud.listBackups();
-    final alreadyDone = existing.any(
+    final alreadyDone = manifests.any(
       (b) =>
           b.backupType == BackupType.weekly &&
           b.status == BackupStatus.complete &&
           b.logicalWeek == weekKey,
     );
     if (alreadyDone) return null;
-    return createCloudBackup(
+    return _createCloudBackupUnlocked(
       type: BackupType.weekly,
       snapshot: snapshot,
       appVersion: appVersion,
@@ -267,6 +320,16 @@ final class BackupService {
   /// Transitions incomplete manifests to `Failed` first because Firestore rules
   /// forbid `Preparing|Uploading|Verifying -> Deleting` directly.
   Future<void> deleteBackup(BackupManifest manifest) async {
+    if (_busy) throw BackupFailure.maintenanceActive;
+    _busy = true;
+    try {
+      await _deleteBackupUnlocked(manifest);
+    } finally {
+      _busy = false;
+    }
+  }
+
+  Future<void> _deleteBackupUnlocked(BackupManifest manifest) async {
     var current = manifest;
     if (current.status == BackupStatus.preparing ||
         current.status == BackupStatus.uploading ||

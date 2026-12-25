@@ -529,4 +529,87 @@ void main() {
     expect(deletedIdx, greaterThan(failedIdx));
     expect(backupCloud.events.contains('manifest:manual:Deleting'), isFalse);
   });
+
+  test('BackupService serializes overlapping operations and RestoreService verifies manifest metadata', () async {
+    final backupCloud = FakeBackupCloud();
+    final service = BackupService(backupCloud);
+    final snap = BackupSnapshot(
+      sourceGeneration: 'gen-1',
+      sourceRevision: 5,
+      createdAt: now,
+      constants: const [],
+      criteriaVersions: const [],
+      dailyRecords: const [],
+      dailyExcuses: const [],
+      lifecycleTransitions: const [],
+      timeCheckpoint: null,
+      tombstones: const [],
+    );
+    final raw = BackupCodec.encodeSnapshot(snap);
+    final chunks = await BackupCodec.chunkBytes(raw);
+    backupCloud.chunks['mismatch'] = chunks;
+    final mismatchedManifest = BackupManifest(
+      backupId: 'mismatch',
+      backupType: BackupType.manual,
+      specificationVersion: '4.0.0',
+      appVersion: '1.30.136',
+      sourceGeneration: 'gen-other',
+      sourceRevision: 5,
+      createdAt: now,
+      completedAt: now,
+      chunkCount: chunks.length,
+      totalBytes: raw.length,
+      checksum: await BackupCodec.sha256Hex(raw),
+      status: BackupStatus.complete,
+    );
+    backupCloud.manifests['mismatch'] = mismatchedManifest;
+    final restore = RestoreService(
+      auth: OwnerAuthService(FakeGateway()),
+      cloud: FakeCloudRepository(
+        serverTime: now,
+        initial: SyncStateSnapshot(
+          activeGeneration: 'gen-1',
+          cloudRevision: 5,
+          minAvailableRevision: 0,
+          cloudSchemaVersion: 1,
+          syncProtocolVersion: 1,
+          maintenanceState: MaintenanceState.idle,
+          updatedAt: now,
+        ),
+      ),
+      backupCloud: backupCloud,
+      backupService: service,
+      codec: BackupCodec(random: math.Random(9)),
+    );
+    await expectLater(
+      restore.executeHistoricalCloudRestore(
+        approvedOwnerUid: 'synthetic-owner',
+        targetBackup: mismatchedManifest,
+        currentConfirmedSnapshot: snap,
+        stagingGeneration: 'gen-2',
+        appVersion: '1.30.136',
+        confirmed: true,
+        nowUtcMs: now,
+      ),
+      throwsA(BackupFailure.invalidSnapshotData),
+    );
+    expect(backupCloud.maintenance, 'Idle');
+
+    final first = service.createCloudBackup(
+      type: BackupType.manual,
+      snapshot: snap,
+      appVersion: '1.30.136',
+      storageUtilization: 0.1,
+    );
+    await expectLater(
+      service.createCloudBackup(
+        type: BackupType.manual,
+        snapshot: snap,
+        appVersion: '1.30.136',
+        storageUtilization: 0.1,
+      ),
+      throwsA(BackupFailure.maintenanceActive),
+    );
+    expect((await first).status, BackupStatus.complete);
+  });
 }

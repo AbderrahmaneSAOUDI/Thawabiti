@@ -11,7 +11,6 @@ import 'package:app/features/backup/services/backup_service.dart';
 import 'package:app/features/backup/services/restore_service.dart';
 import 'package:app/features/daily_constants/repositories/repository_provider.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -31,11 +30,13 @@ final firebaseInitializedProvider = FutureProvider<bool>(
 
 /// Returns Firestore configured with offline persistence disabled so SQLite
 /// remains the single authoritative local write queue (TRSP v1).
+/// Strictly fails closed unless `firebaseInitializedProvider` resolves `true`
+/// (even if `Firebase.apps` was pre-populated outside `initializeFirebase`).
 final firestoreInstanceProvider = Provider<FirebaseFirestore?>((ref) {
   final initialized = ref.watch(firebaseInitializedProvider).value ?? false;
   if (kIsWeb ||
       defaultTargetPlatform != TargetPlatform.android ||
-      (!initialized && Firebase.apps.isEmpty)) {
+      !initialized) {
     return null;
   }
   final instance = FirebaseFirestore.instance;
@@ -47,7 +48,11 @@ final firestoreInstanceProvider = Provider<FirebaseFirestore?>((ref) {
 });
 
 final ownerAuthServiceProvider = Provider<OwnerAuthService>(
-  (ref) => OwnerAuthService(GoogleFirebaseGateway()),
+  (ref) => OwnerAuthService(
+    GoogleFirebaseGateway(
+      firebaseEnabled: ref.watch(firebaseInitializedProvider).value ?? false,
+    ),
+  ),
 );
 
 final cloudRepositoryProvider = Provider<CloudRepository?>((ref) {
