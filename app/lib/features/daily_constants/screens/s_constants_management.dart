@@ -81,7 +81,11 @@ final class _ConstantsManagementState extends State<ConstantsManagement> {
         confirmed = preview;
       }
       await widget.service.createConstant(request, confirmed: confirmed);
-      if (mounted) setState(() => constants = widget.service.schedule());
+      if (mounted) {
+        setState(() {
+          constants = widget.service.schedule();
+        });
+      }
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context)
@@ -112,7 +116,11 @@ final class _ConstantsManagementState extends State<ConstantsManagement> {
           iconKey: Field(result.$4),
         ),
       );
-      if (mounted) setState(() => constants = widget.service.schedule());
+      if (mounted) {
+        setState(() {
+          constants = widget.service.schedule();
+        });
+      }
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context)
@@ -189,7 +197,11 @@ final class _ConstantsManagementState extends State<ConstantsManagement> {
             request,
             confirmed: preview,
           );
-          if (mounted) setState(() => constants = widget.service.schedule());
+          if (mounted) {
+            setState(() {
+              constants = widget.service.schedule();
+            });
+          }
           return;
         }
       }
@@ -260,7 +272,11 @@ final class _ConstantsManagementState extends State<ConstantsManagement> {
         default:
           throw StateError('Unexpected criteria change');
       }
-      if (mounted) setState(() => constants = widget.service.schedule());
+      if (mounted) {
+        setState(() {
+          constants = widget.service.schedule();
+        });
+      }
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context)
@@ -301,7 +317,11 @@ final class _ConstantsManagementState extends State<ConstantsManagement> {
         id: constant.id,
         target: target,
       );
-      if (mounted) setState(() => constants = widget.service.schedule());
+      if (mounted) {
+        setState(() {
+          constants = widget.service.schedule();
+        });
+      }
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context)

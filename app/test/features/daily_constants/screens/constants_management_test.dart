@@ -664,4 +664,75 @@ void main() {
       await directory.delete(recursive: true);
     });
   });
+
+  testWidgets(
+    'create, edit details, criteria change/cancel, and lifecycle show no false error snackbar',
+    (tester) async {
+      final db = await LocalDatabase.open(NativeDatabase.memory());
+      final repository = DailyConstantsRepository(db);
+      final service = DailyConstantsService(repository, TestClock(now));
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('en'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: ConstantsManagement(service: service),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Create
+      await tester.tap(find.text('Add constant'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'Alpha');
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(find.byType(SnackBar), findsNothing);
+      expect(find.text('Alpha'), findsOneWidget);
+
+      // Edit details
+      await tester.tap(find.text('Alpha'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).at(1), 'Note');
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(find.byType(SnackBar), findsNothing);
+
+      // Edit initial criteria
+      await tester.tap(find.byTooltip('Edit criteria'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Yes / no'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Abstinence').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Confirm change'));
+      await tester.pumpAndSettle();
+      expect(find.byType(SnackBar), findsNothing);
+
+      // Pause -> Resume -> Archive -> Reactivate
+      for (final action in ['Pause', 'Resume', 'Archive']) {
+        await tester.tap(find.byIcon(Icons.more_vert));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(action));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Confirm change'));
+        await tester.pumpAndSettle();
+        expect(find.byType(SnackBar), findsNothing, reason: action);
+      }
+      await tester.tap(find.text('Archived'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.more_vert));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Reactivate'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Confirm change'));
+      await tester.pumpAndSettle();
+      expect(find.byType(SnackBar), findsNothing, reason: 'Reactivate');
+
+      await tester.pumpWidget(const SizedBox());
+      await db.close();
+    },
+  );
 }
