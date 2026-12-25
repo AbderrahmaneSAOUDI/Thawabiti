@@ -152,8 +152,10 @@ final class SyncStore {
         ),
       );
 
-  /// Atomically removes a confirmed operation from `sync_outbox` and advances
-  /// its known remote entity revision.
+  /// Atomically removes a confirmed operation from `sync_outbox`, advances
+  /// its known remote entity revision, and updates `baseRevision` on any
+  /// non-conflicting same-entity dependents so sequential offline edits do not
+  /// falsely conflict against this device's own preceding commit.
   Future<void> markConfirmed(CloudOperationReceipt receipt) =>
       _db.transaction(() async {
         await _setEntityRevision(
@@ -166,6 +168,27 @@ final class SyncStore {
         await (_db.delete(
           _db.syncOutbox,
         )..where((o) => o.operationId.equals(receipt.operationId))).go();
+        final dependents =
+            await (_db.select(_db.syncOutbox)..where(
+                  (o) =>
+                      o.entityType.equals(receipt.entityType) &
+                      o.entityKey.equals(receipt.entityKey) &
+                      o.status.isNotValue(SyncStatus.conflict.dbValue),
+                ))
+                .get();
+        for (final dep in dependents) {
+          final deps = (jsonDecode(dep.dependencies) as List<dynamic>)
+              .cast<String>();
+          if (deps.contains(receipt.operationId) &&
+              (dep.baseRevision == null ||
+                  dep.baseRevision! < receipt.cloudRevision)) {
+            await (_db.update(
+              _db.syncOutbox,
+            )..where((o) => o.operationId.equals(dep.operationId))).write(
+              SyncOutboxCompanion(baseRevision: Value(receipt.cloudRevision)),
+            );
+          }
+        }
       });
 
   /// Quarantines all outbox operations belonging to a superseded generation so
@@ -413,12 +436,6 @@ final class SyncStore {
               ..where((o) => o.operationId.equals(resolvedOperationId)))
             .getSingleOrNull();
     if (old == null) throw SyncFailure.staleOperation;
-    final counter = await _meta('local_sequence');
-    final previousSeq = counter?.metadataValue == null
-        ? 0
-        : jsonDecode(counter!.metadataValue!) as int;
-    final nextSeq = previousSeq + 1;
-    await _putMeta('local_sequence', nextSeq, now);
     await (_db.delete(
       _db.syncOutbox,
     )..where((o) => o.operationId.equals(resolvedOperationId))).go();
@@ -433,7 +450,9 @@ final class SyncStore {
             operationType: old.operationType,
             baseRevision: latestKnownRevision,
             dataGeneration: old.dataGeneration,
-            localSequence: nextSeq,
+            // Preserve original causal position so resolving an earlier op
+            // never overwrites a newer local op queued after it.
+            localSequence: old.localSequence,
             payload: jsonEncode(newPayload),
             dependencies: '[]',
             status: 'Pending',

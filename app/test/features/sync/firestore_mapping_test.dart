@@ -183,4 +183,123 @@ void main() {
     );
     await db.close();
   });
+
+  test('localEntityKeyFromFirestore and extractFirestoreEntityBody match TRSP v1', () {
+    expect(localEntityKeyFromFirestore('daily_constants', id), id);
+    expect(localEntityKeyFromFirestore('time_checkpoint', '1'), '1');
+    expect(
+      localEntityKeyFromFirestore('daily_records', '${id}__$date'),
+      jsonEncode([id, date]),
+    );
+    expect(
+      localEntityKeyFromFirestore('daily_excuses', '${id}__$date'),
+      jsonEncode([id, date]),
+    );
+    expect(
+      localEntityKeyFromFirestore('criteria_versions', '${id}__2'),
+      jsonEncode([id, 2]),
+    );
+    expect(
+      localEntityKeyFromFirestore('lifecycle_transitions', '${id}__4'),
+      jsonEncode([id, 4]),
+    );
+
+    final recordBody = extractFirestoreEntityBody(
+      'daily_records',
+      {
+        'recordingRequestV1': '["req"]',
+        'fact': {'constant_id': id, 'actual_value': 2},
+      },
+      'op-rec',
+      5,
+    );
+    expect(recordBody.containsKey('recordingRequestV1'), isFalse);
+    expect(recordBody.containsKey('fact'), isFalse);
+    expect(recordBody['actual_value'], 2);
+    expect(recordBody['last_operation_id'], 'op-rec');
+    expect(recordBody['entity_revision'], 5);
+
+    final excuseBody = extractFirestoreEntityBody(
+      'daily_excuses',
+      {
+        'recordingRequestV1': '["req"]',
+        'fact': {'constant_id': id, 'reason': 'sick'},
+      },
+      'op-exc',
+      6,
+    );
+    expect(excuseBody.containsKey('recordingRequestV1'), isFalse);
+    expect(excuseBody['reason'], 'sick');
+    expect(excuseBody['entity_revision'], 6);
+  });
+
+  test('markConfirmed advances dependent baseRevision and resolution keeps order', () async {
+    final db = await LocalDatabase.open(NativeDatabase.memory());
+    final repo = DailyConstantsRepository(db);
+    await DeviceInitService(db).bindAndInitialize(
+      approvedOwnerUid: 'synthetic-owner',
+      generation: 'gen-1',
+      initialRevision: 0,
+      clock: TestClock(now),
+    );
+    final store = SyncStore(db, repo);
+    await repo.insertConstant(fixture(), LocalOperation('op-1'));
+    await repo.applyChange(
+      UpdateDetails('op-2', id, name: 'Renamed'),
+      TestClock(now),
+    );
+    await repo.applyChange(
+      ScheduleCriteria(
+        'op-3',
+        id,
+        const Criteria(Measurement.boolean(), Recurrence.daily()),
+      ),
+      TestClock(now),
+    );
+    await store.markConfirmed(
+      CloudOperationReceipt(
+        operationId: 'op-1',
+        dataGeneration: 'gen-1',
+        cloudRevision: 2,
+        entityType: 'daily_constants',
+        entityKey: id,
+        deviceId: 'dev-1',
+        operationType: 'create',
+        createdAt: now,
+      ),
+    );
+    await store.markConfirmed(
+      CloudOperationReceipt(
+        operationId: 'op-2',
+        dataGeneration: 'gen-1',
+        cloudRevision: 7,
+        entityType: 'daily_constants',
+        entityKey: id,
+        deviceId: 'dev-1',
+        operationType: 'details',
+        createdAt: now,
+      ),
+    );
+    final op3 = (await store.outboxOrdered()).singleWhere(
+      (o) => o.operationId == 'op-3',
+    );
+    expect(op3.operationId, 'op-3');
+    expect(op3.baseRevision, 7);
+
+    final originalSeq = op3.localSequence;
+    await store.replaceWithConflictResolution(
+      resolvedOperationId: 'op-3',
+      newOperationId: 'op-3-resolved',
+      latestKnownRevision: 7,
+      newPayload: const {'ok': true},
+      now: now,
+    );
+    final resolved = (await store.outboxOrdered()).singleWhere(
+      (o) => o.operationId == 'op-3-resolved',
+    );
+    expect(resolved.operationId, 'op-3-resolved');
+    expect(resolved.localSequence, originalSeq);
+    expect(resolved.baseRevision, 7);
+    await db.close();
+  });
 }

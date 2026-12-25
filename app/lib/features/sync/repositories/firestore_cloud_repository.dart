@@ -19,6 +19,50 @@ String canonicalFirestoreDocId(String entityType, String entityKey) {
   return entityKey;
 }
 
+/// Converts canonical Firestore document IDs (`cid__qualifier`) back to the
+/// JSON-pair keys stored in SQLite `sync_outbox` and `sync_metadata`.
+String localEntityKeyFromFirestore(String entityType, String entityKey) {
+  if (entityType == 'daily_constants' || entityType == 'time_checkpoint') {
+    return entityKey;
+  }
+  if (entityKey.startsWith('[')) return entityKey;
+  final index = entityKey.indexOf('__');
+  if (index <= 0 || index + 2 >= entityKey.length) return entityKey;
+  final part1 = entityKey.substring(0, index);
+  final part2 = entityKey.substring(index + 2);
+  if (entityType == 'criteria_versions' ||
+      entityType == 'lifecycle_transitions') {
+    final parsed = int.tryParse(part2);
+    return parsed == null ? entityKey : jsonEncode([part1, parsed]);
+  }
+  return jsonEncode([part1, part2]);
+}
+
+/// Extracts the exact entity document body expected by TRSP v1 Firestore rules.
+/// `recording_writes.dart` persists daily records and excuses under `'fact'`.
+Map<String, dynamic> extractFirestoreEntityBody(
+  String entityType,
+  Map<String, Object?> payload,
+  String operationId,
+  int revision,
+) {
+  final nested = switch (entityType) {
+    'daily_constants' => payload['constant'],
+    'daily_records' => payload['record'] ?? payload['fact'],
+    'daily_excuses' => payload['excuse'] ?? payload['fact'],
+    'lifecycle_transitions' => payload['transition'],
+    _ => payload,
+  };
+  final base = nested is Map
+      ? Map<String, dynamic>.from(nested)
+      : Map<String, dynamic>.from(payload);
+  return {
+    ...base,
+    'last_operation_id': operationId,
+    'entity_revision': revision,
+  };
+}
+
 /// Canonical tombstone document IDs:
 /// - `daily_constants`: deterministic `daily_constants__{constant_id}`
 /// - `daily_records` / `daily_excuses` / `criteria_versions`: revision-qualified
@@ -212,7 +256,7 @@ final class FirestoreCloudRepository implements CloudRepository {
             CloudChange(
               revision: rev,
               entityType: entityType,
-              entityKey: entityKey,
+              entityKey: localEntityKeyFromFirestore(entityType, entityKey),
               operationId: opId,
               operationType: opType,
               tombstone: tData == null ? null : _parseTombstone(tData),
@@ -240,7 +284,7 @@ final class FirestoreCloudRepository implements CloudRepository {
           CloudChange(
             revision: rev,
             entityType: entityType,
-            entityKey: entityKey,
+            entityKey: localEntityKeyFromFirestore(entityType, entityKey),
             operationId: opId,
             operationType: opType,
             data: structured,
@@ -300,7 +344,10 @@ final class FirestoreCloudRepository implements CloudRepository {
         }
         final existingOp = await tx.get(opRef);
         if (existingOp.exists) {
-          return _parseReceipt(existingOp.data()!);
+          return _parseReceipt({
+            ...existingOp.data()!,
+            'entity_key': mutation.entityKey,
+          });
         }
 
         final constantId = _resolveConstantId(
@@ -357,7 +404,7 @@ final class FirestoreCloudRepository implements CloudRepository {
           });
           if (currentEntity.exists) tx.delete(entityRef);
         } else {
-          final body = _extractEntityBody(
+          final body = extractFirestoreEntityBody(
             mutation.entityType,
             mutation.payload,
             mutation.operationId,
@@ -398,7 +445,10 @@ final class FirestoreCloudRepository implements CloudRepository {
           'cloud_revision': nextRev,
           'updated_at': mutation.createdAt,
         });
-        return _parseReceipt(receiptData);
+        return _parseReceipt({
+          ...receiptData,
+          'entity_key': mutation.entityKey,
+        });
       });
     } catch (error) {
       throw mapFirestoreError(error);
@@ -613,27 +663,4 @@ final class FirestoreCloudRepository implements CloudRepository {
     'cancel' => action,
     _ => 'update',
   };
-
-  static Map<String, dynamic> _extractEntityBody(
-    String entityType,
-    Map<String, Object?> payload,
-    String operationId,
-    int revision,
-  ) {
-    final nested = switch (entityType) {
-      'daily_constants' => payload['constant'],
-      'daily_records' => payload['record'],
-      'daily_excuses' => payload['excuse'],
-      'lifecycle_transitions' => payload['transition'],
-      _ => payload,
-    };
-    final base = nested is Map
-        ? Map<String, dynamic>.from(nested)
-        : Map<String, dynamic>.from(payload);
-    return {
-      ...base,
-      'last_operation_id': operationId,
-      'entity_revision': revision,
-    };
-  }
 }

@@ -188,8 +188,8 @@ final class ConflictResolver {
     Map<String, Object?> right,
     String key,
   ) {
-    final l = left[key];
-    final r = right[key];
+    final l = left[key] ?? left['fact'];
+    final r = right[key] ?? right['fact'];
     if (l is Map && r is Map) {
       // Compare semantic fact values rather than device write timestamps.
       final ignore = const {

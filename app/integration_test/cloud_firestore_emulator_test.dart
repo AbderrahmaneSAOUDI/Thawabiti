@@ -14,6 +14,7 @@ import 'package:app/features/backup/services/restore_service.dart';
 import 'package:app/features/daily_constants/models/mod_constant_change.dart';
 import 'package:app/features/daily_constants/models/mod_lifecycle_transition.dart';
 import 'package:app/features/daily_constants/models/mod_measurement.dart';
+import 'package:app/features/daily_constants/models/recording_request.dart';
 import 'package:app/features/daily_constants/repositories/daily_constants_repository.dart';
 import 'package:app/features/sync/models/mod_sync.dart';
 import 'package:app/features/sync/repositories/firestore_cloud_repository.dart';
@@ -184,7 +185,12 @@ void main() {
     );
     expect(retryReceipt.cloudRevision, 1);
 
-    // Schedule and cancel future criteria v2 via real rules.
+    // Sequential UpdateDetails -> ScheduleCriteria + applyRecording (`fact`
+    // payload shape) + cancel future criteria v2 through real TRSP v1 rules.
+    await repo.applyChange(
+      UpdateDetails('op-det-real', id, name: 'Real Sync Name'),
+      TestClock(now),
+    );
     await repo.applyChange(
       ScheduleCriteria(
         'op-sched-v2',
@@ -193,21 +199,32 @@ void main() {
       ),
       TestClock(now),
     );
-    final dev = (await store.deviceId())!;
-    final v2Row = (await db.select(db.criteriaVersions).get()).last.toJson();
-    await cloud.applyMutation(
-      mutation: CloudOperationPayload(
-        operationId: 'op-push-v2',
-        deviceId: dev,
-        entityType: 'criteria_versions',
-        entityKey: jsonEncode([id, 2]),
-        operationType: 'put',
-        dataGeneration: 'gen-1',
-        baseRevision: null,
-        payload: v2Row,
-        createdAt: now,
+    await repo.applyRecording(
+      RecordingRequest(
+        operationId: 'op-rec-real',
+        constantId: id,
+        date: date,
+        action: RecordingAction.setValue,
+        value: 3,
       ),
+      TestClock(now),
     );
+    await repo.applyRecording(
+      RecordingRequest(
+        operationId: 'op-exc-real',
+        constantId: id,
+        date: date,
+        action: RecordingAction.saveExcuse,
+        reason: 'emulator test excuse',
+      ),
+      TestClock(now),
+    );
+    final realSync = await engine.synchronize(approvedOwnerUid: ownerUid);
+    expect(realSync.status, SyncCycleStatus.completed);
+    expect(realSync.conflicts, 0);
+    expect(realSync.confirmed, 4);
+
+    final dev = (await store.deviceId())!;
     final cancelReceipt = await cloud.applyMutation(
       mutation: CloudOperationPayload(
         operationId: 'op-cancel-v2',
@@ -221,7 +238,7 @@ void main() {
         createdAt: now,
       ),
     );
-    expect(cancelReceipt.cloudRevision, 3);
+    expect(cancelReceipt.cloudRevision, 6);
 
     // Repeated same-day record delete -> re-record -> delete within 90 days.
     final rec = {

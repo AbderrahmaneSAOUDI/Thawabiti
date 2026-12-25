@@ -118,6 +118,7 @@ final class SyncEngine {
       cursor = pullResult.cursor;
 
       // 6. Recover in-flight Sending operations before pushing pending ops.
+      var pushCursor = cursor;
       final blockedOps = <String>{};
       final outbox = await _store.outboxOrdered();
       for (final op in outbox) {
@@ -133,6 +134,9 @@ final class SyncEngine {
           );
           if (receipt != null) {
             await _store.markConfirmed(receipt);
+            if (receipt.cloudRevision > pushCursor) {
+              pushCursor = receipt.cloudRevision;
+            }
             recovered++;
             confirmed++;
             continue;
@@ -207,6 +211,9 @@ final class SyncEngine {
             ),
           );
           await _store.markConfirmed(receipt);
+          if (receipt.cloudRevision > pushCursor) {
+            pushCursor = receipt.cloudRevision;
+          }
           confirmed++;
         } on SyncFailure catch (error) {
           if (error == SyncFailure.conflict) {
@@ -215,7 +222,7 @@ final class SyncEngine {
                 operationId: op.operationId,
                 entityType: op.entityType,
                 entityKey: op.entityKey,
-                cloudRevision: cursor,
+                cloudRevision: pushCursor,
                 resolution: const ConflictResolution(
                   kind: ConflictKind.differentRecordTotals,
                   action: ConflictAction.requireUserChoice,
@@ -236,7 +243,7 @@ final class SyncEngine {
                 operationId: op.operationId,
                 entityType: op.entityType,
                 entityKey: op.entityKey,
-                cloudRevision: cursor,
+                cloudRevision: pushCursor,
                 resolution: ConflictResolution(
                   kind: ConflictKind.conflictingLifecycleTransitions,
                   action: ConflictAction.revalidateLifecycle,

@@ -218,10 +218,17 @@ final class _CloudBackupSettingsState extends State<CloudBackupSettings> {
     try {
       final rev =
           (conflictData?['cloudRevision'] as num?)?.toInt() ?? lastRevision;
+      final gen = await widget.store.currentGeneration();
+      final knownEntityRev = gen == null
+          ? null
+          : await widget.store.entityRevision(gen, row.entityType, row.entityKey);
+      final latestRev = knownEntityRev != null && knownEntityRev > rev
+          ? knownEntityRev
+          : rev;
       await widget.store.replaceWithConflictResolution(
         resolvedOperationId: row.operationId,
         newOperationId: const Uuid().v4(),
-        latestKnownRevision: rev,
+        latestKnownRevision: latestRev,
         newPayload: chosen,
         now: widget.clock.nowUtcMs(),
       );
