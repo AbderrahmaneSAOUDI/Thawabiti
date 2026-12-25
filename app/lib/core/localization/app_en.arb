@@ -139,5 +139,6 @@
   "historyActual": "Actual",
   "historyNoViolation": "No violation recorded",
   "recordInputUnit": "Input unit",
-  "adjustSavedTotal": "Adjust saved total (one unit)"
+  "adjustSavedTotal": "Adjust saved total (one unit)",
+  "syntheticTemporaryWarning": "Temporary preview: constants and records are erased when the app closes. Do not enter personal data."
 }

@@ -13,9 +13,11 @@ final class LocalWorkspace extends StatefulWidget {
     super.key,
     required this.service,
     this.actions = const [],
+    this.notice,
   });
   final DailyConstantsService service;
   final List<Widget> actions;
+  final String? notice;
 
   @override
   State<LocalWorkspace> createState() => _LocalWorkspaceState();
@@ -51,7 +53,22 @@ final class _LocalWorkspaceState extends State<LocalWorkspace> {
       ),
     };
     return Scaffold(
-      appBar: AppBar(title: Text(labels.appTitle), actions: widget.actions),
+      appBar: AppBar(
+        title: Text(labels.appTitle),
+        actions: widget.actions,
+        bottom: widget.notice == null
+            ? null
+            : PreferredSize(
+                preferredSize: const Size.fromHeight(48),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 6,
+                  ),
+                  child: Text(widget.notice!, textAlign: TextAlign.center),
+                ),
+              ),
+      ),
       body: page,
       bottomNavigationBar: NavigationBar(
         selectedIndex: selected,

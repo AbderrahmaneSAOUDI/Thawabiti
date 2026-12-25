@@ -29,10 +29,12 @@ void main() {
         SyntheticWorkspaceApp(service: service, store: store),
       );
       await tester.pumpAndSettle();
+      expect(find.textContaining('لا تُدخل بياناتك الشخصية'), findsOneWidget);
       expect(find.text('English'), findsOneWidget);
       await tester.tap(find.text('English'));
       await tester.pumpAndSettle();
       expect(find.text('Today'), findsWidgets);
+      expect(find.textContaining('Do not enter personal data'), findsOneWidget);
       await tester.tap(find.byTooltip('Theme'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Dark').last);

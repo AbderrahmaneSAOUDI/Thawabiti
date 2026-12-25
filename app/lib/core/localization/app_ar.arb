@@ -139,5 +139,6 @@
   "historyActual": "الفعلي",
   "historyNoViolation": "لا توجد مخالفة مسجلة",
   "recordInputUnit": "وحدة الإدخال",
-  "adjustSavedTotal": "تعديل الإجمالي المحفوظ (وحدة واحدة)"
+  "adjustSavedTotal": "تعديل الإجمالي المحفوظ (وحدة واحدة)",
+  "syntheticTemporaryWarning": "معاينة مؤقتة: تُحذف الثوابت والتسجيلات عند إغلاق التطبيق. لا تُدخل بياناتك الشخصية."
 }

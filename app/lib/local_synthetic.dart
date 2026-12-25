@@ -94,6 +94,7 @@ final class _SyntheticWorkspaceAppState extends State<SyntheticWorkspaceApp> {
           location: BannerLocation.topStart,
           child: LocalWorkspace(
             service: widget.service,
+            notice: labels.syntheticTemporaryWarning,
             actions: [
               TextButton(
                 onPressed: () => update(
