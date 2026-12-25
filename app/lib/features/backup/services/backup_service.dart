@@ -7,11 +7,85 @@ import '../models/mod_backup.dart';
 import '../repositories/backup_cloud_repository.dart';
 import 'backup_codec.dart';
 
+const int sparkStorageQuotaBytes = 1024 * 1024 * 1024;
+
+/// Free client-side estimate against Spark's 1 GiB quota (not authoritative).
+final class StorageUsageEstimate {
+  const StorageUsageEstimate({
+    required this.estimatedBytes,
+    this.quotaBytes = sparkStorageQuotaBytes,
+  });
+
+  final int estimatedBytes;
+  final int quotaBytes;
+  double get ratio => quotaBytes <= 0 ? 1 : estimatedBytes / quotaBytes;
+  bool get isWarning => ratio >= storageWarnThreshold;
+  bool get isSuspended => ratio >= storageSuspendNonEssentialThreshold;
+}
+
 /// Manages consistent snapshots, chunked Spark cloud backups, weekly checks
 /// and retention cleanup without deleting the sole valid backup prematurely.
 final class BackupService {
   const BackupService(this._cloud);
   final BackupCloudRepository _cloud;
+
+  /// Estimates Spark storage consumption using only free manifest metadata
+  /// plus the local snapshot size. Returns `null` when cloud metadata cannot
+  /// be read so callers never report a fake zero.
+  Future<StorageUsageEstimate?> estimateStorageUsage(
+    BackupSnapshot localSnapshot,
+  ) async {
+    try {
+      final manifests = await _cloud.listBackups();
+      return _estimateFromManifests(manifests, localSnapshot);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  StorageUsageEstimate _estimateFromManifests(
+    List<BackupManifest> manifests,
+    BackupSnapshot localSnapshot,
+  ) {
+    final backupBytes = manifests.fold<int>(0, (sum, m) => sum + m.totalBytes);
+    final liveBytes = BackupCodec.encodeSnapshot(localSnapshot).length;
+    return StorageUsageEstimate(estimatedBytes: backupBytes + liveBytes);
+  }
+
+  /// Opportunistically creates the current week's backup (when below the 80%
+  /// storage guard) and deletes backups eligible for retention cleanup.
+  /// Returns `null` for `weeklyCreated` and `0` when cloud metadata is
+  /// unreadable so offline sync cycles remain quiet.
+  Future<({BackupManifest? weeklyCreated, int cleanedCount})>
+  runScheduledMaintenance({
+    required BackupSnapshot snapshot,
+    required String appVersion,
+    required int nowUtcMs,
+  }) async {
+    List<BackupManifest> manifests;
+    try {
+      manifests = await _cloud.listBackups();
+    } catch (_) {
+      return (weeklyCreated: null, cleanedCount: 0);
+    }
+    final estimate = _estimateFromManifests(manifests, snapshot);
+    BackupManifest? created;
+    if (!estimate.isSuspended) {
+      created = await ensureWeeklyBackup(
+        snapshot: snapshot,
+        appVersion: appVersion,
+        storageUtilization: estimate.ratio,
+      );
+    }
+    final currentList = created == null ? manifests : [...manifests, created];
+    final expired = planRetentionCleanup(currentList, nowUtcMs);
+    var cleaned = 0;
+    for (final manifest in expired) {
+      await deleteBackup(manifest);
+      cleaned++;
+    }
+    return (weeklyCreated: created, cleanedCount: cleaned);
+  }
 
   /// Captures a consistent local snapshot from one SQLite transaction.
   /// Cloud backups require [requireCleanOutbox] so pending local edits never
@@ -190,16 +264,22 @@ final class BackupService {
   }
 
   /// Deletes chunks before deleting the manifest (matching Firestore rules).
+  /// Transitions incomplete manifests to `Failed` first because Firestore rules
+  /// forbid `Preparing|Uploading|Verifying -> Deleting` directly.
   Future<void> deleteBackup(BackupManifest manifest) async {
-    if (manifest.status != BackupStatus.failed &&
-        manifest.status != BackupStatus.deleting) {
-      await _cloud.saveManifest(
-        manifest.copyWith(status: BackupStatus.deleting),
-      );
+    var current = manifest;
+    if (current.status == BackupStatus.preparing ||
+        current.status == BackupStatus.uploading ||
+        current.status == BackupStatus.verifying) {
+      current = current.copyWith(status: BackupStatus.failed);
+      await _cloud.saveManifest(current);
+    } else if (current.status == BackupStatus.complete) {
+      current = current.copyWith(status: BackupStatus.deleting);
+      await _cloud.saveManifest(current);
     }
-    for (var i = 0; i < manifest.chunkCount; i++) {
-      await _cloud.deleteChunk(manifest.backupId, i);
+    for (var i = 0; i < current.chunkCount; i++) {
+      await _cloud.deleteChunk(current.backupId, i);
     }
-    await _cloud.deleteManifest(manifest.backupId);
+    await _cloud.deleteManifest(current.backupId);
   }
 }

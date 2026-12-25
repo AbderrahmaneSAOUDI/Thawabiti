@@ -1,3 +1,4 @@
+import 'package:app/core/services/firebase_bootstrap.dart';
 import 'package:app/features/auth/services/device_onboarding_service.dart';
 import 'package:app/features/auth/services/google_firebase_gateway.dart';
 import 'package:app/features/auth/services/owner_auth_providers.dart';
@@ -21,12 +22,20 @@ import 'sync_engine.dart';
 
 final _configuredFirestore = Expando<bool>('thawabiti_firestore_configured');
 
+/// Initializes Firebase once via Riverpod so Firestore providers rebuild
+/// deterministically when initialization completes instead of caching `null`.
+final firebaseInitializedProvider = FutureProvider<bool>(
+  (ref) => initializeFirebase(),
+  retry: (_, _) => null,
+);
+
 /// Returns Firestore configured with offline persistence disabled so SQLite
 /// remains the single authoritative local write queue (TRSP v1).
 final firestoreInstanceProvider = Provider<FirebaseFirestore?>((ref) {
+  final initialized = ref.watch(firebaseInitializedProvider).value ?? false;
   if (kIsWeb ||
       defaultTargetPlatform != TargetPlatform.android ||
-      Firebase.apps.isEmpty) {
+      (!initialized && Firebase.apps.isEmpty)) {
     return null;
   }
   final instance = FirebaseFirestore.instance;
@@ -114,5 +123,8 @@ final deviceOnboardingServiceProvider =
         cloud: cloud,
         init: init,
         clock: ref.watch(clockProvider),
+        syncEngine: await ref.watch(syncEngineProvider.future),
+        backupCloud: ref.watch(backupCloudRepositoryProvider),
+        targetDb: await ref.watch(databaseProvider.future),
       );
     }, retry: (_, _) => null);

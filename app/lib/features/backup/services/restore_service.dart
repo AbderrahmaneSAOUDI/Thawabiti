@@ -34,7 +34,11 @@ final class RestoreService {
   static Future<void> validateSnapshotInMemory(BackupSnapshot snapshot) async {
     final scratch = await LocalDatabase.open(NativeDatabase.memory());
     try {
-      await _writeSnapshotRows(scratch, snapshot, preserveCheckpoint: false);
+      await applyValidatedSnapshot(
+        scratch,
+        snapshot,
+        preserveCheckpoint: false,
+      );
     } catch (_) {
       throw BackupFailure.invalidSnapshotData;
     } finally {
@@ -42,7 +46,8 @@ final class RestoreService {
     }
   }
 
-  static Future<void> _writeSnapshotRows(
+  /// Writes an already-validated snapshot atomically into [db].
+  static Future<void> applyValidatedSnapshot(
     LocalDatabase db,
     BackupSnapshot snapshot, {
     required bool preserveCheckpoint,
@@ -112,7 +117,7 @@ final class RestoreService {
       passphrase: passphrase,
     );
     await validateSnapshotInMemory(snapshot);
-    await _writeSnapshotRows(targetDb, snapshot, preserveCheckpoint: true);
+    await applyValidatedSnapshot(targetDb, snapshot, preserveCheckpoint: true);
     final store = SyncStore(targetDb, DailyConstantsRepository(targetDb));
     await store.quarantineStaleGeneration(
       newGeneration,

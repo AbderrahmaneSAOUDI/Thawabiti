@@ -26,11 +26,15 @@ final class FakeBackupCloud implements BackupCloudRepository {
   final Map<String, List<BackupChunk>> chunks = {};
   final List<String> events = [];
   bool failStagingWrite = false;
+  bool failList = false;
   String activeGeneration = 'gen-1';
   String maintenance = 'Idle';
 
   @override
-  Future<List<BackupManifest>> listBackups() async => manifests.values.toList();
+  Future<List<BackupManifest>> listBackups() async {
+    if (failList) throw StateError('offline');
+    return manifests.values.toList();
+  }
 
   @override
   Future<void> saveManifest(BackupManifest manifest) async {
@@ -437,5 +441,92 @@ void main() {
     expect(promoted, 'gen-2');
     expect(backupCloud.activeGeneration, 'gen-2');
     expect(backupCloud.maintenance, 'Idle');
+  });
+
+  test('storage estimate, scheduled maintenance and stale Preparing delete transition', () async {
+    final backupCloud = FakeBackupCloud();
+    final service = BackupService(backupCloud);
+    final snapshot = BackupSnapshot(
+      sourceGeneration: 'gen-1',
+      sourceRevision: 3,
+      createdAt: now,
+      constants: const [],
+      criteriaVersions: const [],
+      dailyRecords: const [],
+      dailyExcuses: const [],
+      lifecycleTransitions: const [],
+      timeCheckpoint: null,
+      tombstones: const [],
+    );
+
+    // Offline listBackups returns null (never fake zero) and quiet maintenance.
+    backupCloud.failList = true;
+    expect(await service.estimateStorageUsage(snapshot), isNull);
+    final offlineResult = await service.runScheduledMaintenance(
+      snapshot: snapshot,
+      appVersion: '1.30.135',
+      nowUtcMs: now,
+    );
+    expect(offlineResult.weeklyCreated, isNull);
+    expect(offlineResult.cleanedCount, 0);
+    backupCloud.failList = false;
+
+    // Real estimate sums manifests + live snapshot bytes and flags >=60% / >=80%.
+    backupCloud.manifests['huge'] = BackupManifest(
+      backupId: 'huge',
+      backupType: BackupType.manual,
+      specificationVersion: '4.0.0',
+      appVersion: '1.30.135',
+      sourceGeneration: 'gen-1',
+      sourceRevision: 1,
+      createdAt: now,
+      completedAt: now,
+      chunkCount: 0,
+      totalBytes: (sparkStorageQuotaBytes * 0.85).round(),
+      checksum: 'abc',
+      status: BackupStatus.complete,
+    );
+    final high = await service.estimateStorageUsage(snapshot);
+    expect(high, isNotNull);
+    expect(high!.isWarning, isTrue);
+    expect(high.isSuspended, isTrue);
+    // Suspended >=80% skips creating weekly backup.
+    final suspendedMaint = await service.runScheduledMaintenance(
+      snapshot: snapshot,
+      appVersion: '1.30.135',
+      nowUtcMs: now,
+    );
+    expect(suspendedMaint.weeklyCreated, isNull);
+
+    // Drop below 80%, seed stale Preparing backup older than 7 days.
+    backupCloud.manifests.clear();
+    final stalePreparing = BackupManifest(
+      backupId: 'stale-prep',
+      backupType: BackupType.manual,
+      specificationVersion: '4.0.0',
+      appVersion: '1.30.135',
+      sourceGeneration: 'gen-1',
+      sourceRevision: 1,
+      createdAt: now - 8 * Duration.millisecondsPerDay,
+      chunkCount: 0,
+      totalBytes: 100,
+      checksum: 'pending',
+      status: BackupStatus.preparing,
+    );
+    backupCloud.manifests['stale-prep'] = stalePreparing;
+    backupCloud.events.clear();
+    final maint = await service.runScheduledMaintenance(
+      snapshot: snapshot,
+      appVersion: '1.30.135',
+      nowUtcMs: now,
+    );
+    expect(maint.weeklyCreated, isNotNull);
+    expect(maint.cleanedCount, 1);
+    expect(backupCloud.manifests.containsKey('stale-prep'), isFalse);
+    final failedIdx = backupCloud.events.indexOf('manifest:manual:Failed');
+    final deletedIdx = backupCloud.events.indexOf('deleteManifest:stale-prep');
+    expect(failedIdx, greaterThanOrEqualTo(0));
+    expect(deletedIdx, greaterThan(failedIdx));
+    expect(backupCloud.events.contains('manifest:manual:Deleting'), isFalse);
   });
 }

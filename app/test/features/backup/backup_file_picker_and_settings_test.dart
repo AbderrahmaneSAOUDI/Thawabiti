@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:app/core/database/local_database.dart';
 import 'package:app/core/database/local_outbox.dart';
 import 'package:app/core/localization/generated/app_localizations.dart';
+import 'package:app/core/preferences/display_preferences.dart';
 import 'package:app/features/auth/services/device_init_service.dart';
 import 'package:app/features/auth/services/owner_auth_service.dart';
 import 'package:app/features/backup/models/mod_backup.dart';
@@ -225,6 +226,125 @@ void main() {
         find.text('استُعيدت النسخة المشفرة مع حفظ حدود الإغلاق.'),
       );
       expect(changedCalls, 2);
+      await tester.pumpWidget(const SizedBox());
+      await db.close();
+    },
+  );
+
+  testWidgets(
+    'settings displays preferences, honest storage estimate, unavailable state, and 80% backup suspension',
+    (tester) async {
+      final db = await LocalDatabase.open(NativeDatabase.memory());
+      final repo = DailyConstantsRepository(db);
+      await DeviceInitService(db).bindAndInitialize(
+        approvedOwnerUid: 'synthetic-owner',
+        generation: 'gen-1',
+        initialRevision: 1,
+        clock: TestClock(now),
+      );
+      final store = SyncStore(db, repo);
+      final backupCloud = FakeBackupCloud()..failList = true;
+      final backupService = BackupService(backupCloud);
+      String? pickedLang;
+      ThemeMode? pickedTheme;
+      GlassLevel? pickedGlass;
+
+      Widget buildSettings() => MaterialApp(
+        locale: const Locale('ar'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: CloudBackupSettings(
+          db: db,
+          store: store,
+          clock: TestClock(now),
+          appVersion: '1.30.135',
+          filePicker: FakeBackupFilePicker(),
+          codec: BackupCodec(random: math.Random(2)),
+          backupService: backupService,
+          displayPreferences: const DisplayPreferences(),
+          onLanguageChanged: (v) => pickedLang = v,
+          onThemeChanged: (v) => pickedTheme = v,
+          onGlassChanged: (v) => pickedGlass = v,
+          kdfParams: const Argon2Params.test(),
+        ),
+      );
+
+      // Unavailable cloud metadata must never display 0.0%.
+      await tester.pumpWidget(buildSettings());
+      await tester.pumpAndSettle();
+      expect(find.text('الإعدادات'), findsOneWidget);
+      expect(
+        find.text('التقدير غير متاح حاليًا (تعذرت قراءة بيانات السحابة).'),
+        findsOneWidget,
+      );
+      expect(find.text('~0.0%'), findsNothing);
+
+      // Change display preferences via dropdowns.
+      await tester.tap(find.text('العربية'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('English').last);
+      await tester.pumpAndSettle();
+      expect(pickedLang, 'en');
+
+      await tester.tap(find.text('حسب النظام'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('داكن').last);
+      await tester.pumpAndSettle();
+      expect(pickedTheme, ThemeMode.dark);
+
+      await tester.tap(find.text('زجاج كامل'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('صلب').last);
+      await tester.pumpAndSettle();
+      expect(pickedGlass, GlassLevel.solid);
+
+      // >=80% estimate disables manual cloud backup but leaves local export active.
+      backupCloud.failList = false;
+      backupCloud.manifests['m1'] = BackupManifest(
+        backupId: 'm1',
+        backupType: BackupType.manual,
+        specificationVersion: '4.0.0',
+        appVersion: '1.30.135',
+        sourceGeneration: 'gen-1',
+        sourceRevision: 1,
+        createdAt: now,
+        completedAt: now,
+        chunkCount: 0,
+        totalBytes: (sparkStorageQuotaBytes * 0.82).round(),
+        checksum: 'abc',
+        status: BackupStatus.complete,
+      );
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(buildSettings());
+      await tester.pumpAndSettle();
+      expect(find.textContaining('82.0%'), findsOneWidget);
+      expect(
+        find.text(
+          'بلغ التقدير 80%؛ عُلّقت النسخ السحابية غير الضرورية. يمكنك التصدير محليًا.',
+        ),
+        findsOneWidget,
+      );
+      await tester.ensureVisible(find.text('نسخة سحابية يدوية'));
+      final manualBtn = tester.widget<ButtonStyleButton>(
+        find.ancestor(
+          of: find.text('نسخة سحابية يدوية'),
+          matching: find.bySubtype<ButtonStyleButton>(),
+        ),
+      );
+      await tester.scrollUntilVisible(
+        find.text('تصدير ملف مشفر'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      final exportBtn = tester.widget<ButtonStyleButton>(
+        find.ancestor(
+          of: find.text('تصدير ملف مشفر'),
+          matching: find.bySubtype<ButtonStyleButton>(),
+        ),
+      );
+      expect(manualBtn.onPressed, isNull);
+      expect(exportBtn.onPressed, isNotNull);
+
       await tester.pumpWidget(const SizedBox());
       await db.close();
     },

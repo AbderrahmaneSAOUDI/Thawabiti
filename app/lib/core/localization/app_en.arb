@@ -210,5 +210,17 @@
   "storageThresholdError": "Cloud storage reached the 80% threshold; non-essential backups are paused.",
   "pendingChangesError": "Sync pending local operations before creating a cloud backup.",
   "invalidEncodingError": "The selected file is not valid UTF-8.",
-  "emptyFileError": "The selected file is empty."
+  "emptyFileError": "The selected file is empty.",
+  "displaySettingsSection": "Display & Language",
+  "languageLabel": "Language",
+  "languageArabic": "العربية",
+  "languageEnglish": "English",
+  "storageUsageLabel": "Estimated storage usage (Spark 1 GiB)",
+  "storageUsageUnavailable": "Estimate unavailable (cannot read cloud metadata).",
+  "storageUsageWarning": "Estimate exceeded 60% of the free Spark limit.",
+  "storageUsageSuspended": "Estimate reached 80%; non-essential cloud backups are paused. Local export stays available.",
+  "storageEstimateFootnote": "Client-side estimate from backup manifests and current snapshot, not an authoritative server quota.",
+  "weeklyMaintenanceButton": "Run weekly backup & cleanup",
+  "weeklyMaintenanceDone": "Weekly backup check and cleanup finished.",
+  "weeklyMaintenanceUnavailable": "Weekly maintenance is unavailable while offline."
 }

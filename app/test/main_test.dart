@@ -1,5 +1,8 @@
 import 'package:app/core/database/local_database.dart';
+import 'package:app/core/localization/generated/app_localizations.dart';
 import 'package:app/core/localization/locale_controller.dart';
+import 'package:app/core/preferences/display_preferences.dart';
+import 'package:app/core/preferences/display_preferences_provider.dart';
 import 'package:app/core/services/firebase_bootstrap.dart';
 import 'package:app/features/auth/models/mod_owner_binding.dart';
 import 'package:app/features/auth/services/owner_auth_providers.dart';
@@ -7,11 +10,13 @@ import 'package:app/features/daily_constants/repositories/daily_constants_reposi
 import 'package:app/features/daily_constants/repositories/repository_provider.dart';
 import 'package:app/features/daily_constants/screens/s_local_workspace.dart';
 import 'package:app/features/daily_constants/services/daily_constants_service.dart';
+import 'package:app/features/sync/services/cloud_providers.dart';
 import 'package:app/main.dart' as app;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'features/daily_constants/repositories/fixtures.dart';
 
@@ -156,5 +161,97 @@ void main() {
     variant: const TargetPlatformVariant(<TargetPlatform>{
       TargetPlatform.android,
     }),
+  );
+
+  testWidgets(
+    'restores persisted language, theme mode, and glass level and surfaces save errors',
+    (tester) async {
+      SharedPreferences.setMockInitialValues({
+        'display_preferences_v1': const DisplayPreferences(
+          language: 'en',
+          theme: ThemeMode.dark,
+          glass: GlassLevel.solid,
+        ).encode(),
+      });
+      addTearDown(() => SharedPreferences.setMockInitialValues({}));
+      await tester.pumpWidget(const ProviderScope(child: app.ThawabitiApp()));
+      await tester.pumpAndSettle();
+
+      final mat = tester.widget<MaterialApp>(find.byType(MaterialApp));
+      expect(mat.locale, const Locale('en'));
+      expect(mat.themeMode, ThemeMode.dark);
+      expect(find.text('Welcome to Thawabiti'), findsOneWidget);
+      expect(find.byType(BackdropFilter), findsNothing);
+
+      // Save error displays snackbar instead of failing silently.
+      final container = ProviderScope.containerOf(
+        tester.element(find.text('Welcome to Thawabiti')),
+        listen: false,
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          key: const ValueKey('err'),
+          overrides: [
+            displayPreferencesStoreProvider.overrideWith((ref) async => null),
+          ],
+          child: const app.ThawabitiApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final errContainer = ProviderScope.containerOf(
+        tester.element(find.byType(Scaffold)),
+        listen: false,
+      );
+      expect(
+        await errContainer
+            .read(displayPreferencesProvider.notifier)
+            .update(const DisplayPreferences(language: 'en')),
+        isFalse,
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Could not save preferences on this device.'),
+        findsOneWidget,
+      );
+      container.invalidate(displayPreferencesStoreProvider);
+    },
+  );
+
+  testWidgets(
+    'CloudBackupSettingsRoute shows storageUnavailable instead of endless spinner on error',
+    (tester) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [databaseProvider.overrideWith((ref) async => null)],
+          child: const MaterialApp(
+            locale: Locale('ar'),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            home: app.CloudBackupSettingsRoute(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(
+        find.text('تعذّر فتح التخزين المحلي. أعد فتح التطبيق للمحاولة مجددًا.'),
+        findsOneWidget,
+      );
+    },
+  );
+
+  test(
+    'firestoreInstanceProvider watches firebaseInitializedProvider',
+    () async {
+      final container = ProviderContainer(
+        overrides: [
+          firebaseInitializedProvider.overrideWith((ref) async => false),
+        ],
+      );
+      addTearDown(container.dispose);
+      expect(container.read(firestoreInstanceProvider), isNull);
+      await container.read(firebaseInitializedProvider.future);
+      expect(container.read(firestoreInstanceProvider), isNull);
+    },
   );
 }

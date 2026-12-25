@@ -28,6 +28,7 @@ final class FakeCloudRepository implements CloudRepository {
   final Map<String, CloudTombstone> tombstones = {};
   int descendantsRemaining = 0;
   SyncFailure? failNextMutation;
+  bool failPull = false;
   bool conflictOnDifferentTotal = false;
 
   @override
@@ -55,10 +56,13 @@ final class FakeCloudRepository implements CloudRepository {
     required String generation,
     required int afterRevision,
     required int limit,
-  }) async => changes
-      .where((change) => change.revision > afterRevision)
-      .take(limit)
-      .toList();
+  }) async {
+    if (failPull) throw SyncFailure.networkUnavailable;
+    return changes
+        .where((change) => change.revision > afterRevision)
+        .take(limit)
+        .toList();
+  }
 
   @override
   Future<CloudOperationReceipt?> readOperationReceipt({

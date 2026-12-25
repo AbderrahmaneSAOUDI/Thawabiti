@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:app/core/database/local_database.dart';
 import 'package:app/core/localization/generated/app_localizations.dart';
+import 'package:app/core/preferences/display_preferences.dart';
 import 'package:app/core/time/clock.dart';
 import 'package:app/features/backup/models/mod_backup.dart';
 import 'package:app/features/backup/services/backup_codec.dart';
@@ -32,6 +33,10 @@ final class CloudBackupSettings extends StatefulWidget {
     this.restoreService,
     this.onListCloudBackups,
     this.onDataChanged,
+    this.displayPreferences,
+    this.onLanguageChanged,
+    this.onThemeChanged,
+    this.onGlassChanged,
     this.kdfParams = const Argon2Params.production(),
   });
 
@@ -47,6 +52,10 @@ final class CloudBackupSettings extends StatefulWidget {
   final RestoreService? restoreService;
   final Future<List<BackupManifest>> Function()? onListCloudBackups;
   final VoidCallback? onDataChanged;
+  final DisplayPreferences? displayPreferences;
+  final ValueChanged<String>? onLanguageChanged;
+  final ValueChanged<ThemeMode>? onThemeChanged;
+  final ValueChanged<GlassLevel>? onGlassChanged;
   final Argon2Params kdfParams;
 
   @override
@@ -60,6 +69,8 @@ final class _CloudBackupSettingsState extends State<CloudBackupSettings> {
   int lastRevision = 0;
   List<OperationRow> conflicts = const [];
   List<BackupManifest> backups = const [];
+  StorageUsageEstimate? storageEstimate;
+  bool storageEstimateLoaded = false;
 
   @override
   void initState() {
@@ -82,6 +93,25 @@ final class _CloudBackupSettingsState extends State<CloudBackupSettings> {
         cloudList = const [];
       }
     }
+    StorageUsageEstimate? estimate;
+    var loadedEstimate = false;
+    final backupService = widget.backupService;
+    if (backupService != null) {
+      try {
+        final gen = (await widget.store.currentGeneration()) ?? 'local';
+        final snapshot = await BackupService.captureLocalSnapshot(
+          widget.db,
+          sourceGeneration: gen,
+          sourceRevision: rev,
+          createdAt: widget.clock.nowUtcMs(),
+          requireCleanOutbox: false,
+        );
+        estimate = await backupService.estimateStorageUsage(snapshot);
+      } catch (_) {
+        estimate = null;
+      }
+      loadedEstimate = true;
+    }
     if (!mounted) return;
     setState(() {
       pendingCount = outbox.length;
@@ -90,6 +120,8 @@ final class _CloudBackupSettingsState extends State<CloudBackupSettings> {
           .where((o) => o.status == SyncStatus.conflict.dbValue)
           .toList();
       backups = cloudList;
+      storageEstimate = estimate;
+      storageEstimateLoaded = loadedEstimate;
     });
   }
 
@@ -253,14 +285,56 @@ final class _CloudBackupSettingsState extends State<CloudBackupSettings> {
         sourceRevision: lastRevision,
         createdAt: widget.clock.nowUtcMs(),
       );
+      final estimate = await service.estimateStorageUsage(snapshot);
+      if (estimate == null) {
+        _snack(labels.storageUsageUnavailable);
+        return;
+      }
       await service.createCloudBackup(
         type: BackupType.manual,
         snapshot: snapshot,
         appVersion: widget.appVersion,
-        storageUtilization: 0,
+        storageUtilization: estimate.ratio,
       );
       await _refresh();
       _snack(labels.backupCreated);
+    } catch (error) {
+      _snack(_backupErrorText(labels, error));
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  Future<void> _runWeeklyMaintenance() async {
+    final service = widget.backupService;
+    if (service == null || busy) return;
+    final labels = AppLocalizations.of(context);
+    setState(() => busy = true);
+    try {
+      final gen = await widget.store.currentGeneration();
+      if (gen == null) {
+        _snack(labels.backupFailed);
+        return;
+      }
+      final now = widget.clock.nowUtcMs();
+      final snapshot = await BackupService.captureLocalSnapshot(
+        widget.db,
+        sourceGeneration: gen,
+        sourceRevision: lastRevision,
+        createdAt: now,
+      );
+      final estimate = await service.estimateStorageUsage(snapshot);
+      if (estimate == null) {
+        _snack(labels.weeklyMaintenanceUnavailable);
+        return;
+      }
+      await service.runScheduledMaintenance(
+        snapshot: snapshot,
+        appVersion: widget.appVersion,
+        nowUtcMs: now,
+      );
+      await _refresh();
+      _snack(labels.weeklyMaintenanceDone);
     } catch (error) {
       _snack(_backupErrorText(labels, error));
     } finally {
@@ -399,15 +473,112 @@ final class _CloudBackupSettingsState extends State<CloudBackupSettings> {
   @override
   Widget build(BuildContext context) {
     final labels = AppLocalizations.of(context);
+    final prefs = widget.displayPreferences;
+    final estimate = storageEstimate;
+    final backupSuspended = estimate?.isSuspended ?? false;
     return GlassBackdrop(
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: GlassAppBar(title: Text(labels.cloudBackupTitle)),
+        appBar: GlassAppBar(
+          title: Text(
+            prefs != null ? labels.settings : labels.cloudBackupTitle,
+          ),
+        ),
         body: ListView(
           padding: const EdgeInsetsDirectional.all(20),
           children: [
             if (busy) ...[
               const LinearProgressIndicator(),
+              const SizedBox(height: 12),
+            ],
+            if (prefs != null) ...[
+              GlassCard(
+                padding: const EdgeInsetsDirectional.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      labels.displaySettingsSection,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    const SizedBox(height: 12),
+                    DropdownButtonFormField<String>(
+                      initialValue: prefs.language,
+                      isExpanded: true,
+                      decoration: InputDecoration(
+                        labelText: labels.languageLabel,
+                      ),
+                      items: [
+                        DropdownMenuItem(
+                          value: 'ar',
+                          child: Text(labels.languageArabic),
+                        ),
+                        DropdownMenuItem(
+                          value: 'en',
+                          child: Text(labels.languageEnglish),
+                        ),
+                      ],
+                      onChanged: widget.onLanguageChanged == null
+                          ? null
+                          : (value) {
+                              if (value != null) {
+                                widget.onLanguageChanged!(value);
+                              }
+                            },
+                    ),
+                    const SizedBox(height: 12),
+                    DropdownButtonFormField<ThemeMode>(
+                      initialValue: prefs.theme,
+                      isExpanded: true,
+                      decoration: InputDecoration(labelText: labels.theme),
+                      items: [
+                        DropdownMenuItem(
+                          value: ThemeMode.system,
+                          child: Text(labels.themeSystem),
+                        ),
+                        DropdownMenuItem(
+                          value: ThemeMode.light,
+                          child: Text(labels.themeLight),
+                        ),
+                        DropdownMenuItem(
+                          value: ThemeMode.dark,
+                          child: Text(labels.themeDark),
+                        ),
+                      ],
+                      onChanged: widget.onThemeChanged == null
+                          ? null
+                          : (value) {
+                              if (value != null) widget.onThemeChanged!(value);
+                            },
+                    ),
+                    const SizedBox(height: 12),
+                    DropdownButtonFormField<GlassLevel>(
+                      initialValue: prefs.glass,
+                      isExpanded: true,
+                      decoration: InputDecoration(labelText: labels.glassLevel),
+                      items: [
+                        DropdownMenuItem(
+                          value: GlassLevel.full,
+                          child: Text(labels.glassFull),
+                        ),
+                        DropdownMenuItem(
+                          value: GlassLevel.reduced,
+                          child: Text(labels.glassReduced),
+                        ),
+                        DropdownMenuItem(
+                          value: GlassLevel.solid,
+                          child: Text(labels.glassSolid),
+                        ),
+                      ],
+                      onChanged: widget.onGlassChanged == null
+                          ? null
+                          : (value) {
+                              if (value != null) widget.onGlassChanged!(value);
+                            },
+                    ),
+                  ],
+                ),
+              ),
               const SizedBox(height: 12),
             ],
             GlassCard(
@@ -479,13 +650,62 @@ final class _CloudBackupSettingsState extends State<CloudBackupSettings> {
                     labels.cloudBackupsSection,
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
+                  if (widget.backupService != null) ...[
+                    const SizedBox(height: 8),
+                    Text(labels.storageUsageLabel),
+                    if (estimate != null) ...[
+                      const SizedBox(height: 4),
+                      Text('~${(estimate.ratio * 100).toStringAsFixed(1)}%'),
+                      const SizedBox(height: 4),
+                      LinearProgressIndicator(
+                        value: estimate.ratio.clamp(0.0, 1.0),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        labels.storageEstimateFootnote,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                      if (estimate.isSuspended)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 6),
+                          child: Text(
+                            labels.storageUsageSuspended,
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.error,
+                            ),
+                          ),
+                        )
+                      else if (estimate.isWarning)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 6),
+                          child: Text(labels.storageUsageWarning),
+                        ),
+                    ] else if (storageEstimateLoaded)
+                      Text(labels.storageUsageUnavailable),
+                  ],
                   const SizedBox(height: 8),
-                  FilledButton.tonalIcon(
-                    onPressed: busy || widget.backupService == null
-                        ? null
-                        : _createManualBackup,
-                    icon: const Icon(Icons.cloud_upload_outlined),
-                    label: Text(labels.manualCloudBackup),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      FilledButton.tonalIcon(
+                        onPressed:
+                            busy ||
+                                widget.backupService == null ||
+                                backupSuspended
+                            ? null
+                            : _createManualBackup,
+                        icon: const Icon(Icons.cloud_upload_outlined),
+                        label: Text(labels.manualCloudBackup),
+                      ),
+                      OutlinedButton.icon(
+                        onPressed: busy || widget.backupService == null
+                            ? null
+                            : _runWeeklyMaintenance,
+                        icon: const Icon(Icons.event_repeat_outlined),
+                        label: Text(labels.weeklyMaintenanceButton),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 8),
                   if (backups.isEmpty) Text(labels.noCloudBackups),

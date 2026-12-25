@@ -493,6 +493,62 @@ def child():
     st, b = commit([delete_write(f'{bpath}/chunks/0'), delete_write(bpath)], owner_token)
     expect(st, 200, 'delete failed backup and chunk', b)
 
+    # 12. Weekly backup logical_week validation, immutability, and stale Preparing cleanup.
+    wpath = f'{base}/backups/w1'
+    weekly_base = {
+        'backup_id': s('w1'),
+        'backup_type': s('weekly'),
+        'backup_format_version': i(1),
+        'schema_version': i(1),
+        'source_generation': s('gen-2'),
+        'source_revision': i(10),
+        'created_at': i(t0),
+        'status': s('Preparing'),
+        'chunk_count': i(0),
+        'total_bytes': i(0),
+        'checksum': s('pending'),
+        'logical_week': s('2026-12-19'),
+    }
+    # Invalid calendar date rejected.
+    st, b = commit(
+        [update_write(f'{base}/backups/wbad1', {**weekly_base, 'backup_id': s('wbad1'), 'logical_week': s('2026-02-30')})],
+        owner_token,
+    )
+    expect(st, 403, 'reject impossible logical_week date', b)
+    # Non-weekly backup with logical_week rejected.
+    st, b = commit(
+        [update_write(f'{base}/backups/mbad1', {**weekly_base, 'backup_id': s('mbad1'), 'backup_type': s('manual')})],
+        owner_token,
+    )
+    expect(st, 403, 'reject logical_week on manual backup', b)
+    # Valid weekly backup lifecycle + immutability check.
+    st, b = commit([update_write(wpath, weekly_base)], owner_token)
+    expect(st, 200, 'create weekly backup with logical_week', b)
+    st, b = commit([update_write(wpath, {'status': s('Uploading'), 'logical_week': s('2026-12-26')}, ['status', 'logical_week'])], owner_token)
+    expect(st, 403, 'reject mutating logical_week on update', b)
+    st, b = commit([update_write(wpath, {'status': s('Uploading')}, ['status'])], owner_token)
+    expect(st, 200, 'weekly backup Uploading', b)
+    st, b = commit([update_write(f'{wpath}/chunks/0', {'chunk_index': i(0), 'data': s('YWJj'), 'byte_length': i(3), 'checksum': s('abc')})], owner_token)
+    expect(st, 200, 'weekly upload chunk', b)
+    st, b = commit([update_write(wpath, {'status': s('Verifying'), 'chunk_count': i(1), 'total_bytes': i(3)}, ['status', 'chunk_count', 'total_bytes'])], owner_token)
+    expect(st, 200, 'weekly backup Verifying', b)
+    st, b = commit([update_write(wpath, {'status': s('Complete'), 'completed_at': i(t0)}, ['status', 'completed_at'])], owner_token)
+    expect(st, 200, 'weekly backup Complete', b)
+    st, b = commit([update_write(wpath, {'status': s('Deleting')}, ['status'])], owner_token)
+    expect(st, 200, 'weekly backup Deleting', b)
+    st, b = commit([delete_write(f'{wpath}/chunks/0'), delete_write(wpath)], owner_token)
+    expect(st, 200, 'delete completed weekly backup and chunk', b)
+    # Stale Preparing cannot go directly to Deleting; must go Preparing -> Failed -> delete.
+    spath = f'{base}/backups/s1'
+    st, b = commit([update_write(spath, {**weekly_base, 'backup_id': s('s1')})], owner_token)
+    expect(st, 200, 'create stale Preparing backup', b)
+    st, b = commit([update_write(spath, {'status': s('Deleting')}, ['status'])], owner_token)
+    expect(st, 403, 'reject Preparing -> Deleting directly', b)
+    st, b = commit([update_write(spath, {'status': s('Failed')}, ['status'])], owner_token)
+    expect(st, 200, 'transition stale Preparing -> Failed', b)
+    st, b = commit([delete_write(spath)], owner_token)
+    expect(st, 200, 'delete stale Failed backup', b)
+
     print('PASS: TRSP v1 Auth + Firestore Emulator rules suite passed')
 
 

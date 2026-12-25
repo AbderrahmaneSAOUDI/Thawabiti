@@ -210,5 +210,17 @@
   "storageThresholdError": "بلغت المساحة السحابية عتبة الأمان (80%)؛ عُلّق النسخ غير الضروري.",
   "pendingChangesError": "زامن العمليات المعلقة أولًا قبل إنشاء نسخة سحابية.",
   "invalidEncodingError": "تعذر قراءة الملف كنص UTF-8 صالح.",
-  "emptyFileError": "الملف المختار فارغ."
+  "emptyFileError": "الملف المختار فارغ.",
+  "displaySettingsSection": "العرض واللغة",
+  "languageLabel": "اللغة",
+  "languageArabic": "العربية",
+  "languageEnglish": "English",
+  "storageUsageLabel": "تقدير مساحة التخزين (Spark 1 GiB)",
+  "storageUsageUnavailable": "التقدير غير متاح حاليًا (تعذرت قراءة بيانات السحابة).",
+  "storageUsageWarning": "تجاوز التقدير 60% من حد Spark المجاني.",
+  "storageUsageSuspended": "بلغ التقدير 80%؛ عُلّقت النسخ السحابية غير الضرورية. يمكنك التصدير محليًا.",
+  "storageEstimateFootnote": "تقدير محلي من بيانات النسخ واللقطة الحالية، وليس قياسًا رسميًا من الخادم.",
+  "weeklyMaintenanceButton": "فحص النسخ الأسبوعي والتنظيف",
+  "weeklyMaintenanceDone": "اكتمل الفحص الأسبوعي والتنظيف.",
+  "weeklyMaintenanceUnavailable": "الفحص الأسبوعي غير متاح دون اتصال."
 }

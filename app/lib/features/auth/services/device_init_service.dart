@@ -171,4 +171,20 @@ final class DeviceInitService {
       initializedAt: now,
     );
   });
+
+  /// Removes initialization binding markers while keeping `device_id` intact.
+  /// Used only to roll back an incomplete onboarding attempt before readiness.
+  Future<void> clearInitialization() => _db.transaction(() async {
+    for (final key in const [
+      ownerKey,
+      generationKey,
+      initializedAtKey,
+      lastPulledRevisionKey,
+      minAvailableRevisionKey,
+    ]) {
+      await (_db.delete(
+        _db.syncMetadata,
+      )..where((row) => row.metadataKey.equals(key))).go();
+    }
+  });
 }

@@ -192,6 +192,7 @@
 //     - total_bytes: int (required, 0..9007199254740991, locked once Complete/Failed/Deleting)
 //     - checksum: string | null (optional 1..128; required non-null when Complete, locked once set at Complete+)
 //     - status: 'Preparing'|'Uploading'|'Verifying'|'Complete'|'Failed'|'Deleting' (required)
+//     - logical_week: string YYYY-MM-DD | null (optional; valid calendar date for 'weekly' only, immutable)
 //   Create: status must be 'Preparing', completed_at null/absent.
 //   Delete: only when status in ['Deleting', 'Failed']. Client MUST delete chunks first
 //     (Firestore Security Rules cannot count subcollection documents).
@@ -806,9 +807,11 @@ service cloud.firestore {
       let allowed = [
         'backup_id', 'backup_type', 'backup_format_version', 'schema_version',
         'specification_version', 'app_version', 'source_generation', 'source_revision',
-        'created_at', 'completed_at', 'chunk_count', 'total_bytes', 'checksum', 'status'
+        'created_at', 'completed_at', 'chunk_count', 'total_bytes', 'checksum', 'status',
+        'logical_week'
       ];
       let status = data.status;
+      let logicalWeek = data.get('logical_week', null);
       return hasExactSchema(data, required, allowed)
         && isValidGenerationId(data.backup_id) && data.backup_id == backupId
         && data.backup_type in ['weekly', 'manual', 'preRestore']
@@ -823,6 +826,10 @@ service cloud.firestore {
         && isSafeNonNegInt(data.chunk_count)
         && isSafeNonNegInt(data.total_bytes)
         && isOptionalNonEmptyTrimmedString(data, 'checksum', 128)
+        && (logicalWeek == null
+            || (data.backup_type == 'weekly'
+                && isLogicalDate(logicalWeek)
+                && logicalDateStartMs(logicalWeek) is int))
         && status in ['Preparing', 'Uploading', 'Verifying', 'Complete', 'Failed', 'Deleting']
         && (status != 'Complete'
             || (data.get('completed_at', null) != null && data.get('checksum', null) != null));
@@ -836,7 +843,7 @@ service cloud.firestore {
       let coreImmutable = [
         'backup_id', 'backup_type', 'backup_format_version', 'schema_version',
         'specification_version', 'app_version', 'source_generation',
-        'source_revision', 'created_at'
+        'source_revision', 'created_at', 'logical_week'
       ];
       let finalizeImmutable = ['checksum', 'chunk_count', 'total_bytes', 'completed_at'];
       let oldChecksum = oldData.get('checksum', null);
