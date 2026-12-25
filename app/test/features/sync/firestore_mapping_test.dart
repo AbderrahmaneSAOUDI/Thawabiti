@@ -302,4 +302,45 @@ void main() {
     expect(resolved.baseRevision, 7);
     await db.close();
   });
+
+  test('applySafeRemoteChange never regresses daily_constants.lastVersionNo', () async {
+    final db = await LocalDatabase.open(NativeDatabase.memory());
+    final repo = DailyConstantsRepository(db);
+    await DeviceInitService(db).bindAndInitialize(
+      approvedOwnerUid: 'synthetic-owner',
+      generation: 'gen-1',
+      initialRevision: 0,
+      clock: TestClock(now),
+    );
+    await repo.insertConstant(fixture(), LocalOperation('seed'));
+    await repo.applyChange(
+      ScheduleCriteria(
+        'sched-v2',
+        id,
+        const Criteria(Measurement.boolean(), Recurrence.daily()),
+      ),
+      TestClock(now),
+    );
+    final staleRemote = (await db.select(db.dailyConstants).getSingle())
+        .copyWith(lastVersionNo: 1, name: 'Remote Details')
+        .toJson();
+    await SyncStore(db, repo).applySafeRemoteChange(
+      generation: 'gen-1',
+      now: now,
+      change: CloudChange(
+        revision: 7,
+        entityType: 'daily_constants',
+        entityKey: id,
+        operationId: 'remote-det',
+        operationType: 'details',
+        data: {'constant': staleRemote},
+      ),
+    );
+    final merged = await repo.constant(id);
+    expect(merged, isNotNull);
+    expect(merged!.name, 'Remote Details');
+    expect(merged.lastVersionNo, 2);
+    expect(merged.criteriaVersions.map((v) => v.versionNo), [1, 2]);
+    await db.close();
+  });
 }

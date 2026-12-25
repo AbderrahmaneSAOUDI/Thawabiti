@@ -1,5 +1,7 @@
 # Changelog
 
+- 2026-12-25: (`1.30.141+1`) حُمي عدّاد `daily_constants.last_version_no` في `SyncStore.applySafeRemoteChange` من التراجع عند دمج تعديل تفاصيل سحابي أقدم فوق إصدار معايير محلي أحدث (`nameVsCriteria`)، لمنع كسر ثابت `constantFrom` وخطأ فتح التخزين المحلي؛ أُضيف اختبار انحدار في `firestore_mapping_test.dart`.
+
 - 2026-12-25: (`1.30.140+1`) أُصلح تعارض المراجعة الذاتي داخل دورة المزامنة الواحدة في `SyncEngine` (`confirmedDeps` لتحديث `baseRevision` في الذاكرة للعمليات التابعة لنفس الكيان المؤكدة للتو)، وأُكمل اختبار `cloud_firestore_emulator_test.dart` الفعلي على الهاتف (`unit: 'صفحة'` + مسارات `applyChange`/`applyRecording` الفعلية عبر `SyncEngine`: نجح `1/1` دون أي تعارض، `ARGON2ID_PROD_MS=851`).
 
 - 2026-12-25: (`1.30.139+1`) أُصلحت عيوب مزامنة Firestore الحقيقية المكتشفة أثناء القبول الحي على `thawabiti-personal`: استخراج حقل `fact` لسجلات `daily_records` و`daily_excuses` في `extractFirestoreEntityBody` و`ConflictResolver._sameFact` بدل تجاهله، وإرجاع `entityKey` بالصيغة المحلية (`localEntityKeyFromFirestore`) لتطابق `sync_metadata` و`pendingForEntity`، وتحديث `baseRevision` للعمليات التابعة لنفس الكيان في `SyncStore.markConfirmed` لمنع التعارض الذاتي، وحفظ `localSequence` الأصلي في `replaceWithConflictResolution`، وتتبع `pushCursor` في `SyncEngine` مع اختيار أعلى مراجعة معروفة للكيان في `CloudBackupSettings._resolveConflict`، وإضافة اختبارات انحدار في `firestore_mapping_test.dart` و`cloud_firestore_emulator_test.dart`.

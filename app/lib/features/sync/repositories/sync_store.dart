@@ -317,9 +317,29 @@ final class SyncStore {
       case 'daily_constants':
         final constantJson = data['constant'];
         if (constantJson is Map<String, dynamic>) {
+          final incoming = ConstantRow.fromJson(constantJson);
+          final existing = await (_db.select(
+            _db.dailyConstants,
+          )..where((c) => c.id.equals(incoming.id))).getSingleOrNull();
+          final localCriteria = await (_db.select(
+            _db.criteriaVersions,
+          )..where((v) => v.constantId.equals(incoming.id))).get();
+          // Preserve monotonic last_version_no when merging older remote
+          // details against a locally scheduled criteria version.
+          var safeLastVersion = incoming.lastVersionNo;
+          if (existing != null && existing.lastVersionNo > safeLastVersion) {
+            safeLastVersion = existing.lastVersionNo;
+          }
+          for (final version in localCriteria) {
+            if (version.versionNo > safeLastVersion) {
+              safeLastVersion = version.versionNo;
+            }
+          }
           await _db
               .into(_db.dailyConstants)
-              .insertOnConflictUpdate(ConstantRow.fromJson(constantJson));
+              .insertOnConflictUpdate(
+                incoming.copyWith(lastVersionNo: safeLastVersion),
+              );
         }
         final criteriaJson = data['criteria'];
         if (criteriaJson is Map<String, dynamic>) {
