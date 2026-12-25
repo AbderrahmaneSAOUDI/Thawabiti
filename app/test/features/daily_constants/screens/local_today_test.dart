@@ -279,4 +279,48 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await db.close();
   });
+  testWidgets('converts exact units and adjusts the saved quantity', (
+    tester,
+  ) async {
+    final db = await LocalDatabase.open(NativeDatabase.memory());
+    final repository = DailyConstantsRepository(db);
+    await repository.insertConstant(
+      fixture(
+        measure: Measurement.quantity(NumericComparison.atLeast, 1, unit: 'mL'),
+      ),
+      LocalOperation('create'),
+    );
+    final service = DailyConstantsService(repository, TestClock(now));
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: Scaffold(body: LocalToday(service: service)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('قراءة تجريبية'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(DropdownButtonFormField<String>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('L').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '٠٫٥');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect((await db.select(db.dailyRecords).get()).single.actualValue, 500);
+    await tester.tap(find.text('قراءة تجريبية'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('+1 mL'));
+    await tester.pumpAndSettle();
+    expect((await db.select(db.dailyRecords).get()).single.actualValue, 501);
+    await tester.tap(find.text('قراءة تجريبية'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('−1 mL'));
+    await tester.pumpAndSettle();
+    expect((await db.select(db.dailyRecords).get()).single.actualValue, 500);
+    await tester.pumpWidget(const SizedBox());
+    await db.close();
+  });
 }

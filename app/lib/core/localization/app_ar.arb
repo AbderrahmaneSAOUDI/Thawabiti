@@ -137,5 +137,7 @@
   "historyExcuseSaved": "يوجد عذر محفوظ",
   "historyEditRecord": "تسجيل أو تصحيح",
   "historyActual": "الفعلي",
-  "historyNoViolation": "لا توجد مخالفة مسجلة"
+  "historyNoViolation": "لا توجد مخالفة مسجلة",
+  "recordInputUnit": "وحدة الإدخال",
+  "adjustSavedTotal": "تعديل الإجمالي المحفوظ (وحدة واحدة)"
 }

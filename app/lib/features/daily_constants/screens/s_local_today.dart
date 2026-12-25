@@ -218,6 +218,48 @@ final class _NumericRecordingState extends State<_NumericRecording> {
   late final input = TextEditingController(
     text: widget.existing?.numericValue?.toString(),
   );
+  late String unit =
+      widget.day.criteria!.measurement.type == MeasurementType.duration
+      ? 'ms'
+      : widget.day.criteria!.measurement.unit!;
+  String? lastIntent;
+  void resetIntent() {
+    operationId = const Uuid().v4();
+    lastIntent = null;
+  }
+
+  Future<void> adjust(int direction) async {
+    final intent = 'adjust:$direction:$unit:$confirmed';
+    if (lastIntent != intent) {
+      resetIntent();
+      lastIntent = intent;
+    }
+    setState(() {
+      saving = true;
+      failed = false;
+    });
+    try {
+      await widget.service.adjustDailyValue(
+        operationId: operationId,
+        id: widget.day.constantId,
+        date: widget.day.date,
+        delta: widget.day.criteria!.measurement.type == MeasurementType.count
+            ? direction
+            : direction.toString(),
+        unit: unit,
+        confirmAfterActivation: confirmed,
+      );
+      if (mounted) Navigator.pop(context);
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          saving = false;
+          failed = true;
+        });
+      }
+    }
+  }
+
   bool confirmed = false;
   bool saving = false;
   bool failed = false;
@@ -233,23 +275,54 @@ final class _NumericRecordingState extends State<_NumericRecording> {
     final labels = AppLocalizations.of(context);
     final partial = widget.day.periodStart! > widget.day.dayStart;
     final measurement = widget.day.criteria!.measurement;
-    final unit = measurement.type == MeasurementType.duration
-        ? 'ms'
-        : measurement.unit!;
+    final units = switch (measurement.type) {
+      MeasurementType.duration => ['ms', 'min', 'h'],
+      MeasurementType.quantity
+          when measurement.unit == 'mL' || measurement.unit == 'L' =>
+        ['mL', 'L'],
+      MeasurementType.quantity
+          when measurement.unit == 'm' || measurement.unit == 'km' =>
+        ['m', 'km'],
+      _ => [unit],
+    };
     return AlertDialog(
       title: Text(labels.recordTotal),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          if (units.length > 1)
+            DropdownButtonFormField<String>(
+              initialValue: unit,
+              decoration: InputDecoration(labelText: labels.recordInputUnit),
+              items: [
+                for (final option in units)
+                  DropdownMenuItem(value: option, child: Text(option)),
+              ],
+              onChanged: saving
+                  ? null
+                  : (value) {
+                      if (value == null || value == unit) return;
+                      setState(() {
+                        unit = value;
+                        input.clear();
+                        resetIntent();
+                        failed = false;
+                      });
+                    },
+            ),
+          if (widget.existing != null)
+            Text(
+              '${labels.historyActual}: ${widget.existing!.numericValue} ${measurement.type == MeasurementType.duration ? 'ms' : measurement.unit}',
+            ),
           TextField(
             controller: input,
             enabled: !saving,
-            keyboardType: TextInputType.number,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: InputDecoration(
               labelText: '${labels.recordTotal} ($unit)',
             ),
             onChanged: (_) => setState(() {
-              operationId = const Uuid().v4();
+              resetIntent();
               failed = false;
             }),
           ),
@@ -260,10 +333,28 @@ final class _NumericRecordingState extends State<_NumericRecording> {
                   ? null
                   : (v) => setState(() {
                       confirmed = v ?? false;
-                      operationId = const Uuid().v4();
+                      resetIntent();
                     }),
               title: Text(labels.recordAfterActivation),
             ),
+          Text(labels.adjustSavedTotal),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              TextButton(
+                onPressed: saving || (partial && !confirmed)
+                    ? null
+                    : () => adjust(-1),
+                child: Text('−1 $unit'),
+              ),
+              TextButton(
+                onPressed: saving || (partial && !confirmed)
+                    ? null
+                    : () => adjust(1),
+                child: Text('+1 $unit'),
+              ),
+            ],
+          ),
           if (failed) Text(labels.invalidRecording),
         ],
       ),
@@ -280,15 +371,21 @@ final class _NumericRecordingState extends State<_NumericRecording> {
                     input.text.trim().runes.map((c) {
                       if (c >= 0x0660 && c <= 0x0669) return c - 0x0660 + 0x30;
                       if (c >= 0x06f0 && c <= 0x06f9) return c - 0x06f0 + 0x30;
+                      if (c == 0x066b) return 0x2e;
                       return c;
                     }),
                   );
-                  final number = RegExp(r'^[0-9]+$').hasMatch(text)
-                      ? int.tryParse(text)
-                      : null;
-                  if (number == null) {
+                  final number = int.tryParse(text);
+                  final valid = measurement.type == MeasurementType.count
+                      ? RegExp(r'^[0-9]+$').hasMatch(text) && number != null
+                      : RegExp(r'^[0-9]+(?:\.[0-9]+)?$').hasMatch(text);
+                  if (!valid) {
                     setState(() => failed = true);
                     return;
+                  }
+                  if (lastIntent != 'set') {
+                    resetIntent();
+                    lastIntent = 'set';
                   }
                   setState(() {
                     saving = true;
@@ -303,7 +400,7 @@ final class _NumericRecordingState extends State<_NumericRecording> {
                           measurement.type == MeasurementType.quantity ||
                               measurement.type == MeasurementType.duration
                           ? text
-                          : number,
+                          : number!,
                       unit: unit,
                       confirmAfterActivation: confirmed,
                     );

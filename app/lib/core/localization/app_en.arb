@@ -137,5 +137,7 @@
   "historyExcuseSaved": "Excuse saved",
   "historyEditRecord": "Record or correct",
   "historyActual": "Actual",
-  "historyNoViolation": "No violation recorded"
+  "historyNoViolation": "No violation recorded",
+  "recordInputUnit": "Input unit",
+  "adjustSavedTotal": "Adjust saved total (one unit)"
 }
