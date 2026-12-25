@@ -420,3 +420,20 @@
   - اختبار تعدد الأجهزة أُجري على محاكي Firebase لا على هاتفين فيزيائيين؛ لم تُنفَّذ استعادة مدمرة على قاعدة الإنتاج؛ الفحص البصري اليدوي لكل 12 تركيبة زجاج + `2×` text scale وأنواع القياس الستة مغطى آليًا فقط؛ تقدير Spark `1 GiB` محلي تقريبي؛ توقيع `release` لا يزال بمفتاح debug محلي قبل أي توزيع غير محلي؛ تحذيرا المترجم `1047`/`1057` و`Phenotype.API` و`CtaUtils` وملاحظتا UX/TalkBack غير معيقة.
   - حوفظ على `Specification 4.0.0`، `Detailed Design 1.0.1`، `Roadmap 1.1.0`، `Schema 1`، و`Zero-Cost & No-Billing`.
   - إصدار الهاتف المثبّت: **`1.30.142+1`** (`b3a4cccb2c5e816d3fdf31f6575e16fd9e384d1e`). نقطة حفظ التوثيق: **`1.30.143+1`**.
+
+## M6-MVP-closure
+
+**2026-12-25 — `IMP-10` · `M6` · `MVP` — COMPLETED — OWNER ACCEPTED.**
+**`M6 — COMPLETED — OWNER ACCEPTED` (1/1)** · **التقدم النهائي: `14/14` مرحلة (`100%`)** (دون احتساب `AIM-03` مرحلة إضافية).
+**Authority:** Project Owner (`yes` على طلب الإغلاق النهائي بعد اكتمال جميع البوابات والأدلة في `1.30.146+1` / `16bcfbbce0fb1ae57543c2742739a0c3420d0f3f`).
+
+- **الأدلة المثبتة عند الإغلاق:**
+  - **إصدار الهاتف المثبّت:** `1.30.142+1` (`com.saoudi.thawabiti`، `Redmi Note 8 Pro` / Android 11 / API 30، `userId=10841`، دون تغيير في `app/lib/` أو `security/` أو `Schema 1` منذ `1.30.142+1`).
+  - **نقطة حفظ الأدلة:** `1.30.146+1` (`16bcfbbce0fb1ae57543c2742739a0c3420d0f3f`)؛ **نقطة حفظ الإغلاق الرسمي:** `1.30.147+1`.
+  - **الفحوص الآلية وWeb وAndroid المعزول والأمان:** `flutter analyze --no-pub` (`0` ملاحظات)، `flutter test --no-pub` (`+289 ~1`؛ `multidevice_criteria_sync_test.dart` نجح `1/1` أمام المحاكي في `1.30.142+1`)، `scripts/*_test.py` (`11/11`)، `build/web` نظيف (`WEB_SECRET_OR_FIREBASE_LEAKS: []`)، Chrome (`17/17`)، `imp10_acceptance_phone_test.dart` (`1/1`: `combos=12` عند `320×640` و`2×`، `db_ms=1460`، `argon2_enc_ms=917`، `ui_matrix_ms=13298`، مع حفظ `com.saoudi.thawabiti`)، `ac12_emu_check.py` (تراجع فشل المعاملة `403/404`، استئناف التنظيف، ورفض إحياء الأبناء `403`)، و`sync_engine_test.dart` (`5/5`).
+  - **`AC01` حيًا على الهاتف:** `TZ=Asia/Tokyo` و`America/New_York` (`8/8` لكل منهما) + الهاتف الحي تحت `Asia/Tokyo` (`Sat Dec 26 03:13 JST 2026`) مع ثبات `time_checkpoint` عند `2026-12-25T00:00:00+01:00` وإعادة `Africa/Algiers` (`auto_time_zone=1`).
+  - **`IMP03-D01` — CLOSED — VERIFIED & OWNER ACCEPTED:** انقطاع حقيقي على الهاتف (`Active default network: none`، فشل `ping 8.8.8.8` و`firestore.googleapis.com`)، تنفيذ 4 عمليات على `MVP - اختبار ثوابتي` (إعادة التفعيل، `+1` إلى `4`، تصحيح إلى `1` بحالة `Excused provisionally`، تحديث العذر `offline-excuse-test`)، بقاء الحقائق وصفوف `sync_outbox` (`17..20`) بعد `am force-stop`/`start` (`4690 ms`) وبعد إعادة إقلاع الهاتف الكاملة دون اتصال (`BOOT_COMPLETED: 1`، `UPTIME: 213.19s`، `4095 ms`)، ثم عودة الاتصال والمزامنة دون تكرار أو تعارض (`Sync completed.`، `Pending: 0`، `Conflicts: 0`، `rev=21`) وإعادة الأرشفة (`tombstones: 0`) وتطابق `SQLite ↔ Firestore` الكامل (`daily_constants=2`, `criteria_versions=3`, `daily_records=1`, `daily_excuses=1`, `lifecycle_transitions=9`, `time_checkpoint=1`, `sync_outbox=0`, `sync_operations=21`, `broken_invariants=0`).
+- **القرارات والحدود الموثّقة:**
+  - **`AC14` (ترحيل المخطط):** اعتمد المالك رسميًا تصنيف بند الترحيل الفعلي بأنه **`N/A` في الإصدار الحالي** لأن `Schema 1` هو المخطط الوحيد المعتمد؛ لا يلغي القرار اختبارات الترحيل عند اعتماد مخطط جديد مستقبلًا.
+  - حوفظ على `Specification 4.0.0`، `Detailed Design 1.0.1`، `Roadmap 1.1.0`، `Schema 1`، و`Zero-Cost & No-Billing` (خطة `Spark` المجانية، `freeTier: true`، `~0.0%` من `1 GiB`).
+  - ملاحظات غير حاجبة موثّقة: توقيع `release` ما زال بمفتاح debug محلي قبل أي توزيع غير محلي؛ بادئة TalkBack `0, Completed cloud backups`؛ تحذيرا مترجم القواعد `1047`/`1057`؛ تحذيرات Gradle/AGP/`firebase_core` المستقبلية؛ اختبار تعدد الأجهزة على محاكي Firebase (`PUSR` بهاتف فعلي واحد)؛ العمليات المدمرة (`AC12`/`AC22`/`AC25`) مختبرة على قواعد معزولة ومحاكي لا على بيانات الإنتاج الشخصية.

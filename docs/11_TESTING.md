@@ -486,4 +486,4 @@ On Redmi Note 8 Pro, `scripts/run_android_integration.py` ran `integration_test/
     - UI: `Sync completed.`, `Pending operations: 0`, `Conflicts: 0`, `Last pulled revision: 21`.
     - SQLite ↔ Firestore (`thawabiti-personal`, `rev=21`): `daily_constants=2`, `criteria_versions=3`, `daily_records=1`, `daily_excuses=1`, `lifecycle_transitions=9`, `time_checkpoint=1`, `sync_outbox=0`, `sync_operations=21`, `tombstones=0`, `broken_invariants=0`.
     - Synthetic test constant state matched: `lc9=archived`, `rec=('2026-12-25', 1)`, `exc='offline-excuse-test'`.
-- **Owner closure status**: All technical gates and `IMP03-D01` are **VERIFIED**. Official closure/acceptance of `IMP-10`, `M6`, and `MVP` awaits the owner's explicit final approval.
+- **Owner closure status**: **`IMP-10` · `M6` · `MVP` — COMPLETED — OWNER ACCEPTED (`14/14` — `100%`)** on 2026-12-25 (`yes` following `1.30.146+1` / `16bcfbbce0fb1ae57543c2742739a0c3420d0f3f`; see [M6-MVP-closure](../TODO/99_COMPLETED.md#m6-mvp-closure)). `IMP03-D01` is closed, verified, and owner accepted.

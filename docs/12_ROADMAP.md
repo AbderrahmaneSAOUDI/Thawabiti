@@ -21,7 +21,7 @@
 - **IMP-06 — COMPLETED — OWNER ACCEPTED** و**IMP06-R01 — VERIFIED — OWNER ACCEPTED** ([سجل القبول](../TODO/99_COMPLETED.md#imp06-closure)، [سجل الاختبار](11_TESTING.md#imp-06--imp06-r01-owner-acceptance--2026-12-23)). تبقى `AC03/04/06/07/08` جزئية.
 - **Milestone M2 — COMPLETED — OWNER ACCEPTED** (IMP-04 وIMP-05 وIMP-06). **IMP-07 وIMP-08 وM3 — COMPLETED — OWNER ACCEPTED** وفق [القرار](../TODO/99_COMPLETED.md#m3-closure).
 - **IMP-08A · IMP-08B · IMP-08C · AIM-03 · IMP-09 — COMPLETED — OWNER ACCEPTED** و**M4 (3/3) وM5 (1/1) — COMPLETED — OWNER ACCEPTED** ضمن حدود الأدلة المثبتة في [قرار الإغلاق](../TODO/99_COMPLETED.md#m4-m5-closure) و[سجل الاختبارات](11_TESTING.md#live-production-activation-bug-fixes--multi-device-criteria-integrity-2026-12-25) (`1.30.142+1` مثبّت على الهاتف؛ `AIM-03` ليست مرحلة إضافية).
-- **التقدم الفعلي: `13/14` مرحلة (`92.9%`)**. **`IMP-10` (M6) — NOT STARTED — NOT AUTHORIZED**. **`IMP03-D01 — PENDING — DEFERRED TO IMP-10`**. لا يُعد هذا قبولًا نهائيًا لجميع مراحل MVP.
+- **التقدم الفعلي: `14/14` مرحلة (`100%`)**. **`IMP-10` (M6) و`MVP` — COMPLETED — OWNER ACCEPTED** ([M6-MVP-closure](../TODO/99_COMPLETED.md#m6-mvp-closure)). **`IMP03-D01` — CLOSED — VERIFIED & OWNER ACCEPTED** (`1.30.142+1` مثبّت على الهاتف؛ `AC14` شرط الترحيل `N/A` ضمن `Schema 1` بقرار المالك).
 
 | Milestone | المكتملة | الإجمالي |
 |---|---:|---:|
@@ -30,7 +30,7 @@
 | M3 | 2 | 2 |
 | M4 | 3 | 3 |
 | M5 | 1 | 1 |
-| M6 | 0 | 1 |
+| M6 | 1 | 1 |
 
 ## مراحل التنفيذ
 
@@ -73,4 +73,4 @@
 
 ## AIM-01 — دفعات التنفيذ
 
-اعتمد المالك AIM-01 وAIM-03 وفق [القرار](../TODO/99_COMPLETED.md#aim-03). أُغلقت الدفعات `IMP-08A`/`08B`/`08C` و`AIM-03` و`IMP-09` (**M4** و**M5**) بقرار المالك في [M4-M5-closure](../TODO/99_COMPLETED.md#m4-m5-closure)؛ تبقى **`IMP-10` (M6)** غير مبدوءة وغير مفوضة، وتبقى **`IMP03-D01 — PENDING — DEFERRED TO IMP-10`**. حزم IMP-09 ليست مراحل جديدة ولا يتغير نطاق AC01–AC28.
+اعتمد المالك AIM-01 وAIM-03 وفق [القرار](../TODO/99_COMPLETED.md#aim-03). أُغلقت جميع المراحل الأربع عشرة (**M1–M6**، بما فيها `IMP-10` و`IMP03-D01` و**MVP**) بقرار المالك الصريح في [M4-M5-closure](../TODO/99_COMPLETED.md#m4-m5-closure) و[M6-MVP-closure](../TODO/99_COMPLETED.md#m6-mvp-closure). حزم IMP-09 ليست مراحل جديدة ولا يتغير نطاق AC01–AC28.
