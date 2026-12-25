@@ -120,5 +120,9 @@
   "booleanNo": "لا",
   "recordAfterActivation": "تخص هذه النتيجة النشاط بعد التفعيل.",
   "recordTotal": "الإجمالي",
-  "invalidRecording": "أدخل إجماليًا صحيحًا غير سالب أو أعد محاولة الحفظ."
+  "invalidRecording": "أدخل إجماليًا صحيحًا غير سالب أو أعد محاولة الحفظ.",
+  "abstinenceRecordTitle": "تسجيل الامتناع",
+  "abstinenceRecordExplanation": "عدم تسجيل مخالفة لا يؤكد النجاح. يتاح التأكيد النهائي بعد نهاية الفترة فقط.",
+  "abstinenceViolation": "حدثت مخالفة",
+  "abstinenceCorrectViolation": "تصحيح مخالفة سُجلت بالخطأ"
 }

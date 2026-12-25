@@ -157,4 +157,49 @@ void main() {
       await db.close();
     }
   });
+  testWidgets(
+    'records and corrects abstinence violation without confirming success',
+    (tester) async {
+      final db = await LocalDatabase.open(NativeDatabase.memory());
+      final repository = DailyConstantsRepository(db);
+      await repository.insertConstant(
+        fixture(measure: const Measurement.abstinence()),
+        LocalOperation('create'),
+      );
+      final service = DailyConstantsService(repository, TestClock(now));
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('en'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: Scaffold(body: LocalToday(service: service)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('قراءة تجريبية'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('A violation occurred'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('A violation was recorded today.'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Pending'), findsOneWidget);
+      await tester.tap(find.text('قراءة تجريبية'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Correct an incorrectly recorded violation'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('A violation was recorded today.'),
+        findsNothing,
+      );
+      expect(find.textContaining('Pending'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+      await db.close();
+    },
+  );
 }

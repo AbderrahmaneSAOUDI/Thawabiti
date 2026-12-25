@@ -21,10 +21,17 @@ final class _LocalTodayState extends State<LocalToday> {
   Future<void> record(ScheduledDay day) async {
     await showDialog<void>(
       context: context,
-      builder: (context) =>
-          day.criteria!.measurement.type == MeasurementType.boolean
-          ? _BooleanRecording(service: widget.service, day: day)
-          : _NumericRecording(service: widget.service, day: day),
+      builder: (context) => switch (day.criteria!.measurement.type) {
+        MeasurementType.boolean => _BooleanRecording(
+          service: widget.service,
+          day: day,
+        ),
+        MeasurementType.abstinence => _AbstinenceRecording(
+          service: widget.service,
+          day: day,
+        ),
+        _ => _NumericRecording(service: widget.service, day: day),
+      },
     );
     if (mounted) {
       setState(() {
@@ -251,6 +258,92 @@ final class _NumericRecordingState extends State<_NumericRecording> {
                           : number,
                       unit: unit,
                       confirmAfterActivation: confirmed,
+                    );
+                    if (context.mounted) Navigator.pop(context);
+                  } catch (_) {
+                    if (mounted) {
+                      setState(() {
+                        saving = false;
+                        failed = true;
+                      });
+                    }
+                  }
+                },
+          child: Text(labels.save),
+        ),
+      ],
+    );
+  }
+}
+
+final class _AbstinenceRecording extends StatefulWidget {
+  const _AbstinenceRecording({required this.service, required this.day});
+  final DailyConstantsService service;
+  final ScheduledDay day;
+  @override
+  State<_AbstinenceRecording> createState() => _AbstinenceRecordingState();
+}
+
+final class _AbstinenceRecordingState extends State<_AbstinenceRecording> {
+  bool? violation;
+  bool saving = false;
+  bool failed = false;
+  String operationId = const Uuid().v4();
+
+  @override
+  Widget build(BuildContext context) {
+    final labels = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(labels.abstinenceRecordTitle),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(labels.abstinenceRecordExplanation),
+          RadioGroup<bool>(
+            groupValue: violation,
+            onChanged: (value) {
+              if (saving) return;
+              setState(() {
+                violation = value;
+                operationId = const Uuid().v4();
+                failed = false;
+              });
+            },
+            child: Column(
+              children: [
+                RadioListTile<bool>(
+                  value: true,
+                  title: Text(labels.abstinenceViolation),
+                ),
+                RadioListTile<bool>(
+                  value: false,
+                  title: Text(labels.abstinenceCorrectViolation),
+                ),
+              ],
+            ),
+          ),
+          if (failed) Text(labels.constantSaveFailed),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: saving ? null : () => Navigator.pop(context),
+          child: Text(labels.cancel),
+        ),
+        TextButton(
+          onPressed: saving || violation == null
+              ? null
+              : () async {
+                  setState(() {
+                    saving = true;
+                    failed = false;
+                  });
+                  try {
+                    await widget.service.setAbstinenceViolation(
+                      operationId: operationId,
+                      id: widget.day.constantId,
+                      date: widget.day.date,
+                      violation: violation!,
                     );
                     if (context.mounted) Navigator.pop(context);
                   } catch (_) {

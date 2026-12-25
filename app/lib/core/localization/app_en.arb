@@ -120,5 +120,9 @@
   "booleanNo": "No",
   "recordAfterActivation": "This result concerns activity after activation.",
   "recordTotal": "Total",
-  "invalidRecording": "Enter a valid non-negative total or try saving again."
+  "invalidRecording": "Enter a valid non-negative total or try saving again.",
+  "abstinenceRecordTitle": "Record abstinence",
+  "abstinenceRecordExplanation": "Absence of a violation does not confirm success. Final confirmation is available only after the period ends.",
+  "abstinenceViolation": "A violation occurred",
+  "abstinenceCorrectViolation": "Correct an incorrectly recorded violation"
 }

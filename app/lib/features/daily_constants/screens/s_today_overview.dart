@@ -37,6 +37,7 @@ final class TodayOverview extends StatelessWidget {
         day,
         [
               MeasurementType.boolean,
+              MeasurementType.abstinence,
               MeasurementType.count,
               MeasurementType.duration,
               MeasurementType.quantity,
