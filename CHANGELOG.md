@@ -1,5 +1,7 @@
 # Changelog
 
+- 2026-12-25: (`1.30.142+1`) أُغلقت فجوتا مزامنة `criteria_versions` و`removedVersion` عند تعدد الأجهزة ضمن TRSP v1 دون تغيير قواعد Firestore: تجلب `FirestoreCloudRepository.pullChanges` قائمة `criteriaList` مع عمليات `daily_constants`، وتنفّذ `applyMutation` حذفًا ذريًا مستقلًا مع tombstone (`${opId}__cv`، مع فحص `baseRevision`) قبل تحديث `constants/{id}` عند إلغاء معيار مستقبلي (`removedVersion > 1`)، وتحفظ `SyncStore.applySafeRemoteChange` رتابة `last_version_no`؛ تحقَّق ذلك باختبار ثلاث قواعد SQLite اصطناعية أمام محاكي Firebase الفعلي (`multidevice_criteria_sync_test.dart`: `1/1`) وحُدّث سجل الاختبارات (`docs/11_TESTING.md`) مع إبقاء `IMP03-D01 — PENDING — DEFERRED TO IMP-10`.
+
 - 2026-12-25: (`1.30.141+1`) حُمي عدّاد `daily_constants.last_version_no` في `SyncStore.applySafeRemoteChange` من التراجع عند دمج تعديل تفاصيل سحابي أقدم فوق إصدار معايير محلي أحدث (`nameVsCriteria`)، لمنع كسر ثابت `constantFrom` وخطأ فتح التخزين المحلي؛ أُضيف اختبار انحدار في `firestore_mapping_test.dart`.
 
 - 2026-12-25: (`1.30.140+1`) أُصلح تعارض المراجعة الذاتي داخل دورة المزامنة الواحدة في `SyncEngine` (`confirmedDeps` لتحديث `baseRevision` في الذاكرة للعمليات التابعة لنفس الكيان المؤكدة للتو)، وأُكمل اختبار `cloud_firestore_emulator_test.dart` الفعلي على الهاتف (`unit: 'صفحة'` + مسارات `applyChange`/`applyRecording` الفعلية عبر `SyncEngine`: نجح `1/1` دون أي تعارض، `ARGON2ID_PROD_MS=851`).

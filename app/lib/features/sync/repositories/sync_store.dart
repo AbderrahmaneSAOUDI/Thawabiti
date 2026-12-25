@@ -347,6 +347,40 @@ final class SyncStore {
               .into(_db.criteriaVersions)
               .insertOnConflictUpdate(CriteriaRow.fromJson(criteriaJson));
         }
+        final criteriaList = data['criteriaList'];
+        if (criteriaList is List) {
+          for (final item in criteriaList) {
+            if (item is Map<String, dynamic>) {
+              final row = CriteriaRow.fromJson(item);
+              await _db
+                  .into(_db.criteriaVersions)
+                  .insertOnConflictUpdate(row);
+            }
+          }
+        }
+        final constantAfterCriteria = data['constant'];
+        if (constantAfterCriteria is Map<String, dynamic> &&
+            criteriaList is List &&
+            criteriaList.isNotEmpty) {
+          final incoming = ConstantRow.fromJson(constantAfterCriteria);
+          final maxRow = await (_db.select(
+            _db.criteriaVersions,
+          )..where((v) => v.constantId.equals(incoming.id))).get();
+          final maxV = maxRow.fold<int>(
+            incoming.lastVersionNo,
+            (acc, r) => r.versionNo > acc ? r.versionNo : acc,
+          );
+          final existing = await (_db.select(
+            _db.dailyConstants,
+          )..where((c) => c.id.equals(incoming.id))).getSingleOrNull();
+          if (existing != null && maxV > existing.lastVersionNo) {
+            await (_db.update(
+              _db.dailyConstants,
+            )..where((c) => c.id.equals(incoming.id))).write(
+              DailyConstantsCompanion(lastVersionNo: Value(maxV)),
+            );
+          }
+        }
         final removedVersion = data['removedVersion'];
         if (removedVersion is int) {
           await (_db.delete(_db.criteriaVersions)..where(

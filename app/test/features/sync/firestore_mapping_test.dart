@@ -7,6 +7,7 @@ import 'package:app/features/auth/services/device_init_service.dart';
 import 'package:app/features/daily_constants/models/mod_constant_change.dart';
 import 'package:app/features/daily_constants/models/mod_measurement.dart';
 import 'package:app/features/daily_constants/repositories/daily_constants_repository.dart';
+import 'package:app/features/daily_constants/repositories/fact_mapping.dart';
 import 'package:app/features/sync/models/mod_sync.dart';
 import 'package:app/features/sync/repositories/firestore_cloud_repository.dart';
 import 'package:app/features/sync/repositories/sync_store.dart';
@@ -341,6 +342,40 @@ void main() {
     expect(merged!.name, 'Remote Details');
     expect(merged.lastVersionNo, 2);
     expect(merged.criteriaVersions.map((v) => v.versionNo), [1, 2]);
+    await db.close();
+  });
+
+  test('applySafeRemoteChange imports criteriaList on new device constant create', () async {
+    final db = await LocalDatabase.open(NativeDatabase.memory());
+    final repo = DailyConstantsRepository(db);
+    await DeviceInitService(db).bindAndInitialize(
+      approvedOwnerUid: 'synthetic-owner',
+      generation: 'gen-1',
+      initialRevision: 0,
+      clock: TestClock(now),
+    );
+    final seeded = fixture();
+    final cJson = constantRow(seeded).toJson();
+    final v1Json = criteriaRow(seeded.criteriaVersions.single).toJson();
+    await SyncStore(db, repo).applySafeRemoteChange(
+      generation: 'gen-1',
+      now: now,
+      change: CloudChange(
+        revision: 2,
+        entityType: 'daily_constants',
+        entityKey: id,
+        operationId: 'remote-create',
+        operationType: 'create',
+        data: {
+          'constant': cJson,
+          'criteriaList': [v1Json],
+        },
+      ),
+    );
+    final pulled = await repo.constant(id);
+    expect(pulled, isNotNull);
+    expect(pulled!.lastVersionNo, 1);
+    expect(pulled.criteriaVersions.map((v) => v.versionNo), [1]);
     await db.close();
   });
 }

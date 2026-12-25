@@ -272,13 +272,33 @@ final class FirestoreCloudRepository implements CloudRepository {
         final payload = docSnap.data();
         Map<String, Object?>? structured;
         if (payload != null) {
-          structured = switch (entityType) {
-            'daily_constants' => {'constant': payload},
-            'daily_records' => {'record': payload},
-            'daily_excuses' => {'excuse': payload},
-            'lifecycle_transitions' => {'transition': payload},
-            _ => payload,
-          };
+          if (entityType == 'daily_constants') {
+            structured = {'constant': payload};
+            if (const {
+              'create',
+              'insert',
+              'initial',
+              'schedule',
+              'editFuture',
+              'update',
+            }.contains(opType)) {
+              final criteriaSnap = await _genCol(generation, 'criteria_versions')
+                  .where('constant_id', isEqualTo: docId)
+                  .get(const GetOptions(source: Source.server));
+              if (criteriaSnap.docs.isNotEmpty) {
+                structured['criteriaList'] = [
+                  for (final doc in criteriaSnap.docs) doc.data(),
+                ];
+              }
+            }
+          } else {
+            structured = switch (entityType) {
+              'daily_records' => {'record': payload},
+              'daily_excuses' => {'excuse': payload},
+              'lifecycle_transitions' => {'transition': payload},
+              _ => payload,
+            };
+          }
         }
         results.add(
           CloudChange(
@@ -331,6 +351,89 @@ final class FirestoreCloudRepository implements CloudRepository {
     final entityRef = _genCol(generation, collection).doc(docId);
 
     try {
+      // Idempotency check before any multi-step criteria cancellation commit.
+      final preExisting = await opRef.get(
+        const GetOptions(source: Source.server),
+      );
+      if (preExisting.exists) {
+        return _parseReceipt({
+          ...preExisting.data()!,
+          'entity_key': mutation.entityKey,
+        });
+      }
+
+      // Within TRSP v1 rules, deleting a cancelled future criteria version
+      // (`version_no > 1`) requires its own atomic tombstone + sync_operation.
+      final removedVersion =
+          mutation.entityType == 'daily_constants' &&
+              mutation.operationType == 'cancel'
+          ? mutation.payload['removedVersion']
+          : null;
+      if (removedVersion is int && removedVersion > 1) {
+        final cvOpId = '${mutation.operationId}__cv';
+        final cvDocId = '${docId}__$removedVersion';
+        final cvOpRef = _genCol(generation, 'sync_operations').doc(cvOpId);
+        final cvRef = _genCol(generation, 'criteria_versions').doc(cvDocId);
+        await _firestore.runTransaction((tx) async {
+          final stateSnap = await tx.get(_stateDoc);
+          final stateData = stateSnap.data();
+          if (stateData == null) throw SyncFailure.generationMismatch;
+          final state = _parseState(stateData);
+          if (state.maintenanceState != MaintenanceState.idle) {
+            throw SyncFailure.maintenanceActive;
+          }
+          if (state.activeGeneration != generation) {
+            throw SyncFailure.generationMismatch;
+          }
+          if ((await tx.get(cvOpRef)).exists) return;
+          if (mutation.baseRevision != null) {
+            final parentSnap = await tx.get(entityRef);
+            if (parentSnap.exists) {
+              final remoteRev =
+                  (parentSnap.data()?['entity_revision'] as num?)?.toInt() ?? 0;
+              if (remoteRev > mutation.baseRevision!) {
+                throw SyncFailure.conflict;
+              }
+            }
+          }
+          final cvSnap = await tx.get(cvRef);
+          if (!cvSnap.exists) return;
+          final vNo = (cvSnap.data()?['version_no'] as num?)?.toInt();
+          if (vNo == null || vNo <= 1 || vNo != removedVersion) {
+            throw SyncFailure.validationFailed;
+          }
+          final nextRev = state.cloudRevision + 1;
+          final tId = canonicalTombstoneDocId(
+            entityType: 'criteria_versions',
+            entityKey: cvDocId,
+            deletionRevision: nextRev,
+          );
+          tx.set(_genCol(generation, 'tombstones').doc(tId), {
+            'entity_type': 'criteria_versions',
+            'entity_key': cvDocId,
+            'deletion_revision': nextRev,
+            'operation_id': cvOpId,
+            'deleted_at': mutation.createdAt,
+            'data_generation': generation,
+          });
+          tx.delete(cvRef);
+          tx.set(cvOpRef, {
+            'operation_id': cvOpId,
+            'device_id': mutation.deviceId,
+            'entity_type': 'criteria_versions',
+            'entity_key': cvDocId,
+            'operation_type': 'cancel',
+            'data_generation': generation,
+            'cloud_revision': nextRev,
+            'created_at': mutation.createdAt,
+          });
+          tx.update(_stateDoc, {
+            'cloud_revision': nextRev,
+            'updated_at': mutation.createdAt,
+          });
+        });
+      }
+
       return await _firestore.runTransaction((tx) async {
         final stateSnap = await tx.get(_stateDoc);
         final stateData = stateSnap.data();
