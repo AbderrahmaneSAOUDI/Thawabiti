@@ -24,9 +24,13 @@ final class _LocalHistoryState extends State<LocalHistory> {
     snapshot = widget.service.schedule();
   });
 
-  Future<void> action(ScheduledDay day, String kind) async {
+  Future<void> action(
+    ScheduledDay day,
+    String kind, {
+    String? existingReason,
+  }) async {
     final labels = AppLocalizations.of(context);
-    var reason = '';
+    var reason = existingReason ?? '';
     var id = const Uuid().v4();
     var saving = false;
     var failed = false;
@@ -45,6 +49,7 @@ final class _LocalHistoryState extends State<LocalHistory> {
             children: [
               if (kind == 'excuse')
                 TextFormField(
+                  initialValue: reason,
                   onChanged: (value) {
                     reason = value;
                     id = const Uuid().v4();
@@ -76,9 +81,7 @@ final class _LocalHistoryState extends State<LocalHistory> {
                               operationId: id,
                               id: day.constantId,
                               date: day.date,
-                              reason: reason.trim().isEmpty
-                                  ? null
-                                  : reason.trim(),
+                              reason: reason.isEmpty ? null : reason,
                             );
                           case 'removeExcuse':
                             await widget.service.removeExcuse(
@@ -245,7 +248,11 @@ final class _LocalHistoryState extends State<LocalHistory> {
                                   child: Text(labels.historyRemoveRecord),
                                 ),
                               TextButton(
-                                onPressed: () => action(day, 'excuse'),
+                                onPressed: () => action(
+                                  day,
+                                  'excuse',
+                                  existingReason: entry.excuse?.reason,
+                                ),
                                 child: Text(labels.historyExcuse),
                               ),
                               if (entry.hasSavedExcuse)

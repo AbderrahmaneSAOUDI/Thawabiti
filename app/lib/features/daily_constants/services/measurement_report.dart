@@ -1,5 +1,6 @@
 import '../models/mod_criteria_version.dart';
 import '../models/mod_daily_record.dart';
+import '../models/mod_daily_excuse.dart';
 import 'completion_evaluator.dart';
 import 'weekly_quota_evaluator.dart';
 
@@ -10,13 +11,14 @@ final class MeasurementReportDay {
     required this.criteria,
     required this.record,
     required this.evaluation,
-    required this.hasSavedExcuse,
+    this.excuse,
   });
   final String date;
   final CriteriaVersion criteria;
   final DailyRecord? record;
   final DailyEvaluation evaluation;
-  final bool hasSavedExcuse;
+  final DailyExcuse? excuse;
+  bool get hasSavedExcuse => excuse != null;
 }
 
 final class MeasurementReportWeek {

@@ -59,7 +59,7 @@ extension StatisticsPersistence on DailyConstantsRepository {
                 record: fact,
                 excuse: saved,
               ),
-              hasSavedExcuse: saved != null,
+              excuse: saved,
             ),
           );
         }

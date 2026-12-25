@@ -47,11 +47,20 @@ void main() {
       expect(find.textContaining('Completed'), findsOneWidget);
       await tester.tap(find.text('Save excuse'));
       await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextFormField), 'reason');
+      await tester.enterText(find.byType(TextFormField), ' reason ');
       await tester.tap(find.text('Save').last);
       await tester.pumpAndSettle();
       expect(find.textContaining('Completed'), findsOneWidget);
       expect(find.textContaining('Excuse saved'), findsOneWidget);
+      await tester.tap(find.text('Save excuse'));
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<TextFormField>(find.byType(TextFormField)).initialValue,
+        ' reason ',
+      );
+      await tester.tap(find.text('Save').last);
+      await tester.pumpAndSettle();
+      expect((await repository.excuse(id, date))!.reason, ' reason ');
       await tester.tap(find.text('Statistics').last);
       await tester.pumpAndSettle();
       expect(find.textContaining('100%'), findsWidgets);
