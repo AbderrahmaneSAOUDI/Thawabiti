@@ -120,6 +120,8 @@ final class SyncEngine {
       // 6. Recover in-flight Sending operations before pushing pending ops.
       var pushCursor = cursor;
       final blockedOps = <String>{};
+      final confirmedDeps =
+          <String, ({String entityType, String entityKey, int revision})>{};
       final outbox = await _store.outboxOrdered();
       for (final op in outbox) {
         if (op.status == SyncStatus.conflict.dbValue) {
@@ -134,6 +136,11 @@ final class SyncEngine {
           );
           if (receipt != null) {
             await _store.markConfirmed(receipt);
+            confirmedDeps[receipt.operationId] = (
+              entityType: receipt.entityType,
+              entityKey: receipt.entityKey,
+              revision: receipt.cloudRevision,
+            );
             if (receipt.cloudRevision > pushCursor) {
               pushCursor = receipt.cloudRevision;
             }
@@ -194,6 +201,17 @@ final class SyncEngine {
           conflicts++;
           continue;
         }
+        var effectiveBase = op.baseRevision;
+        for (final depId in deps) {
+          final confirmedDep = confirmedDeps[depId];
+          if (confirmedDep != null &&
+              confirmedDep.entityType == op.entityType &&
+              confirmedDep.entityKey == op.entityKey &&
+              (effectiveBase == null ||
+                  confirmedDep.revision > effectiveBase)) {
+            effectiveBase = confirmedDep.revision;
+          }
+        }
         await _store.markSending(op.operationId);
         try {
           _budget.consumeWrite();
@@ -205,12 +223,17 @@ final class SyncEngine {
               entityKey: op.entityKey,
               operationType: op.operationType,
               dataGeneration: state.activeGeneration,
-              baseRevision: op.baseRevision,
+              baseRevision: effectiveBase,
               payload: jsonDecode(op.payload) as Map<String, Object?>,
               createdAt: op.createdAt,
             ),
           );
           await _store.markConfirmed(receipt);
+          confirmedDeps[receipt.operationId] = (
+            entityType: receipt.entityType,
+            entityKey: receipt.entityKey,
+            revision: receipt.cloudRevision,
+          );
           if (receipt.cloudRevision > pushCursor) {
             pushCursor = receipt.cloudRevision;
           }

@@ -206,6 +206,7 @@ void main() {
         date: date,
         action: RecordingAction.setValue,
         value: 3,
+        unit: 'صفحة',
       ),
       TestClock(now),
     );
@@ -220,9 +221,18 @@ void main() {
       TestClock(now),
     );
     final realSync = await engine.synchronize(approvedOwnerUid: ownerUid);
+    if (realSync.status != SyncCycleStatus.completed) {
+      for (final o in await db.select(db.syncOutbox).get()) {
+        debugPrint(
+          'EMU_OUTBOX ${o.localSequence} ${o.entityType} ${o.operationType} '
+          'base=${o.baseRevision} status=${o.status} err=${o.lastError} '
+          'conflict=${o.conflictData}',
+        );
+      }
+    }
     expect(realSync.status, SyncCycleStatus.completed);
     expect(realSync.conflicts, 0);
-    expect(realSync.confirmed, 4);
+    expect(realSync.confirmed, 5);
 
     final dev = (await store.deviceId())!;
     final cancelReceipt = await cloud.applyMutation(
@@ -238,7 +248,7 @@ void main() {
         createdAt: now,
       ),
     );
-    expect(cancelReceipt.cloudRevision, 6);
+    expect(cancelReceipt.cloudRevision, 7);
 
     // Repeated same-day record delete -> re-record -> delete within 90 days.
     final rec = {
