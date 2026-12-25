@@ -1,5 +1,7 @@
 # Changelog
 
+- 2026-12-25: أُضيف جوهر بروتوكول المزامنة TRSP v1 (`SyncEngine` و`ConflictResolver` و`SyncStore` و`CloudRepository`) مع استرداد عمليات `Sending` وحماية التوليد والميزانية التقديرية والحذف الموزع المتسلسل واختباراته.
+
 - 2026-12-25: أُضيف قالب قواعد Firestore لبروتوكول TRSP v1 (`security/firestore_trsp_v1.rules.template`) مع اختبار محاكي دائم (`scripts/firestore_trsp_rules_emulator_test.py`) وأداة توليد محلية غير طابعة للـ UID (`scripts/prepare_firestore_rules.py`) دون نشر سحابي.
 
 - 2026-12-25: أضيفت `DeviceInitService` و`OwnerBinding` وبوابة التهيئة `deviceInitGateProvider` وربطت `main.dart` بـ `LocalWorkspace` فقط عند تطابق ربط المالك المعتمد وتهيئة الجيل وسلامة الساعة دون تجاوز البوابة.
