@@ -402,4 +402,21 @@
 
 ## AIM-03
 
-**2026-12-24 — قرار المالك المعتمد:** تقديم IMP-09 Local UI بعد IMP-08A، والسماح بالتطوير المحلي المستقل والاختبارات الاصطناعية أثناء انتظار الهاتف أو تفاعل المالك للمصادقة. يتبع التسليم المحلي الآمن تنفيذ IMP-08B ثم IMP-08C وإكمال IMP-09 Cloud Integration. IMP-10 يحتاج تفويضًا منفصلًا. الحزمتان جزء من IMP-09 وليستا مرحلتين جديدتين؛ تحفظ المراحل الأربع عشرة وقواعد المجال والقبول وسياسة عدم الفوترة. لا تُفعّل المزامنة أو تُنسب بيانات محلية إلى حساب غير معتمد، ولا يتاح الحذف النهائي قبل بروتوكوله الموزع. AIM-01 وAIM-02 مستمران ولا يمثل القرار قبول M4 أو M5.
+**2026-12-24 — قرار المالك المعتمد:** تقديم IMP-09 Local UI بعد IMP-08A، والسماح بالتطوير المحلي المستقل والاختبارات الاصطناعية أثناء انتظار الهاتف أو تفاعل المالك للمصادقة. يتبع التسليم المحلي الآمن تنفيذ IMP-08B ثم IMP-08C وإكمال IMP-09 Cloud Integration. IMP-10 يحتاج تفويضًا منفصلًا. الحزمتان جزء من IMP-09 وليستا مرحلتين جديدتين؛ تحفظ المراحل الأربع عشرة وقواعد المجال والقبول وسياسة عدم الفوترة. لا تُفعّل المزامنة أو تُنسب بيانات محلية إلى حساب غير معتمد، ولا يتاح الحذف النهائي قبل بروتوكوله الموزع. AIM-01 وAIM-02 مستمران.
+
+## M4-M5-closure
+
+**2026-12-25 — `IMP-08A` · `IMP-08B` · `IMP-08C` · `AIM-03` · `IMP-09` — COMPLETED — OWNER ACCEPTED.**
+**`M4 — COMPLETED — OWNER ACCEPTED` (3/3)** · **`M5 — COMPLETED — OWNER ACCEPTED` (1/1)**.
+**Authority:** Project Owner. Based on verified commit `b3a4cccb2c5e816d3fdf31f6575e16fd9e384d1e` (`1.30.142+1`), installed in place on Redmi Note 8 Pro (`com.saoudi.thawabiti`, `userId=10841`, `firstInstallTime=2026-12-25 14:02:59`, `APK SHA-256: 0855df0682c9f37234e35ef554d72594cfca21e4eeb2a284602a1f8c91b6ec85`, v2 signature `55787f49...` / `d7803b09...`), and deployed Firestore ruleset `projects/thawabiti-personal/rulesets/6caf19de-52c5-4a14-a0b3-27c1eac445a6` (`security/firestore_trsp_v1.rules.template`, `SHA-256: 1128822c58e0b35eab4586d3f29adb8d3e119bfaeea7796509b97a415e6f5320`, rendered remote match `f330d0e4...`, Spark free plan / unlinked billing, no UID printed or committed).
+
+- **التقدم الفعلي (وفق `Roadmap 1.1.0` / `docs/12_ROADMAP.md` دون احتساب `AIM-03` مرحلة إضافية):** **`13/14` مرحلة (`92.9%`)**. تبقى مرحلة واحدة فقط: **`IMP-10` (M6) — NOT STARTED — NOT AUTHORIZED**. لا يُعد هذا قبولًا نهائيًا لجميع مراحل MVP.
+- **الأدلة المثبتة:**
+  - `flutter analyze`: `0` ملاحظات؛ `flutter test --no-pub`: `+289 ~1`؛ `multidevice_criteria_sync_test.dart` أمام محاكي Firebase الحقيقي (`deviceA`/`deviceB`/`deviceC`): `1/1` (`290/290` مجتمعة)؛ `firestore_trsp_rules_emulator_test.py`: خروج `0`؛ `prepare_firestore_rules_test.py`: `2/2`؛ `final_readiness_phone_test.dart`: `1/1` (`PHONE_EXPORT_ARGON2_MS=3526`)؛ `cloud_firestore_emulator_test.dart`: `1/1` (`ARGON2ID_PROD_MS=851`, `conflicts=0`).
+  - التحقق الحي على `1.30.142+1`: `Sync completed.` (`Pending operations: 0`, `Conflicts: 0`, `Last pulled revision: 16`)، وتطابق SQLite ↔ Firestore (`daily_constants=2`, `criteria_versions=3`, `daily_records=1`, `daily_excuses=1`, `lifecycle_transitions=7`, `time_checkpoint=1`, `sync_outbox=0`, `sync_operations=16`, `tombstones=0`, `last_version_no_invariants_broken=0`)، وصفر استثناءات للتطبيق.
+  - النسخ والتصدير المشفر: `3` نسخ سحابية `Complete` (`1 weekly` + `2 manual`) وتصدير SAF حقيقي `thawabiti-2026-12-25-1811.thawabiti` (`Argon2id` + `AES-256-GCM`, `4734` bytes, `PLAINTEXT_LEAKS: []`).
+- **الحدود والبنود المؤجلة رسميًا:**
+  - **`IMP03-D01 — PENDING — DEFERRED TO IMP-10`** (لم يُجرَ فحص الانقطاع الفيزيائي دون اتصال على الهاتف؛ لا يُعتبر ناجحًا أو waived).
+  - اختبار تعدد الأجهزة أُجري على محاكي Firebase لا على هاتفين فيزيائيين؛ لم تُنفَّذ استعادة مدمرة على قاعدة الإنتاج؛ الفحص البصري اليدوي لكل 12 تركيبة زجاج + `2×` text scale وأنواع القياس الستة مغطى آليًا فقط؛ تقدير Spark `1 GiB` محلي تقريبي؛ توقيع `release` لا يزال بمفتاح debug محلي قبل أي توزيع غير محلي؛ تحذيرا المترجم `1047`/`1057` و`Phenotype.API` و`CtaUtils` وملاحظتا UX/TalkBack غير معيقة.
+  - حوفظ على `Specification 4.0.0`، `Detailed Design 1.0.1`، `Roadmap 1.1.0`، `Schema 1`، و`Zero-Cost & No-Billing`.
+  - إصدار الهاتف المثبّت: **`1.30.142+1`** (`b3a4cccb2c5e816d3fdf31f6575e16fd9e384d1e`). نقطة حفظ التوثيق: **`1.30.143+1`**.

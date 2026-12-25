@@ -84,10 +84,10 @@
 
 - [x] [IMP-02 — COMPLETED](99_COMPLETED.md#imp-02-closure). Domain and logical time implemented. Owner confirmed 4/4 Android shell checks on 1.27.49+1.
 - [x] IMP-03 — COMPLETED. M1 — COMPLETED. Owner accepted 6/7 on Android under [IMP03-D01](99_COMPLETED.md#imp03-d01). The [mandatory offline check](06_TESTING.md#imp-10) remains pending for IMP-10.
-- [ ] [IMP-08A](01_SETUP.md#imp-08a) — Recheck ownership and no billing on Spark, create and verify Firestore Standard, register and configure Android, verify initialization and implement authentication and security.
+- [x] [IMP-08A](01_SETUP.md#imp-08a) — COMPLETED — OWNER ACCEPTED ([M4-M5-closure](99_COMPLETED.md#m4-m5-closure)). Spark / no billing confirmed, `(default)` Firestore Standard verified, `com.saoudi.thawabiti` registered and bound, TRSP v1 rules deployed, live Google Sign-In verified.
 - [x] Implement local persistence in IMP-03.
 - [x] [IMP-04 local management](../docs/09_ARCHITECTURE.md#imp-04) implemented and tested.
-- [x] [Owner accepted IMP-04 and IMP04-R01](99_COMPLETED.md#imp04-closure). M3, IMP-07 and IMP-08 are owner accepted; 9/14 phases are complete. AIM-03 authorizes early IMP-09 local UI alongside the stated IMP-08A dependency; IMP-10 requires separate authorization.
+- [x] [Owner accepted IMP-04 and IMP04-R01](99_COMPLETED.md#imp04-closure). M1–M5 (`IMP-00`–`IMP-09`, incl. `IMP-08A/B/C` and `AIM-03` not counted separately) are owner accepted: **13/14 phases (92.9%)**. `IMP-10` (M6) is not started and not authorized; `IMP03-D01 — PENDING — DEFERRED TO IMP-10`. See [M4-M5-closure](99_COMPLETED.md#m4-m5-closure).
 - [ ] Implement the Daily Constants MVP through its [pending development stages](03_CORE_FEATURES.md).
 - [ ] Implement SMART goals.
 - [ ] Implement the capsule system.
