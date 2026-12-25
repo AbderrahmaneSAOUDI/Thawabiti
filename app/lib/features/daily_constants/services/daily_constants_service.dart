@@ -19,6 +19,9 @@ final class DailyConstantsService {
   Future<ConstantStatistics> statistics(String id) =>
       _repository.statistics(id, _clock);
 
+  Future<List<({String name, ConstantStatistics statistics})>>
+  statisticsSnapshot() => _repository.statisticsSnapshot(_clock);
+
   Future<OverallStatistics> overallStatistics() =>
       _repository.overallStatistics(_clock);
 

@@ -104,6 +104,24 @@ extension StatisticsPersistence on DailyConstantsRepository {
     }),
   );
 
+  /// One clock observation and one SQLite snapshot for the full UI report.
+  Future<List<({String name, ConstantStatistics statistics})>>
+  statisticsSnapshot(Clock clock) => _guard(
+    StorageFailure.read,
+    () => _db.transaction(() async {
+      final time = await observe(clock);
+      if (time.trustedNow == null) throw ChangeFailure.untrustedTime;
+      final entries = <({String name, ConstantStatistics statistics})>[];
+      for (final parent in await constants()) {
+        entries.add((
+          name: parent.name,
+          statistics: await _statisticsFor(parent, time),
+        ));
+      }
+      return entries;
+    }),
+  );
+
   Future<ConstantStatistics> _statisticsFor(
     DailyConstant parent,
     TimeGuard time,

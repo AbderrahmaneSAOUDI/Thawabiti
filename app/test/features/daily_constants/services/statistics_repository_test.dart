@@ -13,6 +13,19 @@ import 'package:flutter_test/flutter_test.dart';
 import '../repositories/fixtures.dart';
 
 void main() {
+  test('statistics snapshot observes one clock for all constants', () async {
+    final db = await LocalDatabase.open(NativeDatabase.memory());
+    addTearDown(db.close);
+    final repo = DailyConstantsRepository(db);
+    await repo.insertConstant(fixture(), LocalOperation('one'));
+    await repo.insertConstant(fixture(key: otherId), LocalOperation('two'));
+    final clock = TestClock(now + Duration.millisecondsPerDay);
+    final service = DailyConstantsService(repo, clock);
+    final values = await service.statisticsSnapshot();
+    expect(clock.readings, 1);
+    expect(values, hasLength(2));
+    expect(values.map((e) => e.statistics.missed), [1, 1]);
+  });
   test('AC11: excuse, pause and archive preserve streak; failure and correction recalculate', () async {
     final db = await LocalDatabase.open(NativeDatabase.memory());
     addTearDown(db.close);

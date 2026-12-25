@@ -106,7 +106,7 @@ Callers must supply the original criteria. The constructors check individual fac
 
 ### Local UI integration (AIM-03)
 
-`LocalWorkspace` composes the local service-backed today, management, dated history and derived statistics screens. `LocalHistory` resolves eligibility and reads each selected date using the original criteria, then delegates corrections, excuses and final abstinence confirmation to existing transactional service methods. The separate `local_synthetic.dart` debug-only Android entry opens an in-memory database; it does not open the personal database, enable Firebase or bypass the production initialization gate. Data in that preview is temporary. Production Android integration remains pending.
+`LocalWorkspace` composes the local service-backed today, management, dated history and derived statistics screens. Its statistics use one clock observation and one SQLite transaction for all constants. `LocalHistory` resolves eligibility and reads each selected date using the original criteria, then delegates corrections, excuses and final abstinence confirmation to existing transactional service methods. The separate `local_synthetic.dart` debug-only Android entry opens an in-memory database; it does not open the personal database, enable Firebase or bypass the production initialization gate. Data in that preview is temporary. Production Android integration remains pending.
 
 ### Launcher and preview assets
 

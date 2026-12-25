@@ -24,17 +24,10 @@ final class LocalWorkspace extends StatefulWidget {
 final class _LocalWorkspaceState extends State<LocalWorkspace> {
   int selected = 0;
   Future<List<StatisticsEntry>> statistics() async {
-    final constants = await widget.service.constants();
-    final entries = <StatisticsEntry>[];
-    for (final constant in constants) {
-      entries.add(
-        StatisticsEntry(
-          constant.name,
-          await widget.service.statistics(constant.id),
-        ),
-      );
-    }
-    return entries;
+    final values = await widget.service.statisticsSnapshot();
+    return [
+      for (final value in values) StatisticsEntry(value.name, value.statistics),
+    ];
   }
 
   @override
