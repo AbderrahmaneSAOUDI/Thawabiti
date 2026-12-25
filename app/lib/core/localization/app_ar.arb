@@ -140,5 +140,17 @@
   "historyNoViolation": "لا توجد مخالفة مسجلة",
   "recordInputUnit": "وحدة الإدخال",
   "adjustSavedTotal": "تعديل الإجمالي المحفوظ (وحدة واحدة)",
-  "syntheticTemporaryWarning": "معاينة مؤقتة: تُحذف الثوابت والتسجيلات عند إغلاق التطبيق. لا تُدخل بياناتك الشخصية."
+  "syntheticTemporaryWarning": "معاينة مؤقتة: تُحذف الثوابت والتسجيلات عند إغلاق التطبيق. لا تُدخل بياناتك الشخصية.",
+  "constantColor": "اللون",
+  "constantIcon": "الأيقونة",
+  "constantDefault": "الافتراضي",
+  "colorEmerald": "زمردي",
+  "colorBlue": "أزرق",
+  "colorAmber": "كهرماني",
+  "colorRed": "أحمر",
+  "iconBook": "كتاب",
+  "iconHeart": "قلب",
+  "iconFitness": "رياضة",
+  "iconWater": "ماء",
+  "iconStar": "نجمة"
 }

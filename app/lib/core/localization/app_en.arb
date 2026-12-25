@@ -140,5 +140,17 @@
   "historyNoViolation": "No violation recorded",
   "recordInputUnit": "Input unit",
   "adjustSavedTotal": "Adjust saved total (one unit)",
-  "syntheticTemporaryWarning": "Temporary preview: constants and records are erased when the app closes. Do not enter personal data."
+  "syntheticTemporaryWarning": "Temporary preview: constants and records are erased when the app closes. Do not enter personal data.",
+  "constantColor": "Color",
+  "constantIcon": "Icon",
+  "constantDefault": "Default",
+  "colorEmerald": "Emerald",
+  "colorBlue": "Blue",
+  "colorAmber": "Amber",
+  "colorRed": "Red",
+  "iconBook": "Book",
+  "iconHeart": "Heart",
+  "iconFitness": "Fitness",
+  "iconWater": "Water",
+  "iconStar": "Star"
 }

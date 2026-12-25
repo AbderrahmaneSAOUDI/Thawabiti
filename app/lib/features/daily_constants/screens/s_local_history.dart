@@ -9,6 +9,7 @@ import '../services/daily_constants_service.dart';
 import '../services/measurement_report.dart';
 import '../services/schedule_resolver.dart';
 import 's_local_today.dart';
+import '../widgets/c_constant_icon.dart';
 
 /// History remains isolated from production until device initialization is complete.
 final class LocalHistory extends StatefulWidget {
@@ -237,6 +238,10 @@ final class _LocalHistoryState extends State<LocalHistory> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           ListTile(
+                            leading: ConstantIcon(
+                              iconKey: schedule.constant.iconKey,
+                              colorKey: schedule.constant.colorKey,
+                            ),
                             title: Text(schedule.constant.name),
                             subtitle: Text(
                               '$status${actual == null ? '' : '\n${labels.historyActual}: $actual'}${entry.hasSavedExcuse ? '\n${labels.historyExcuseSaved}' : ''}',

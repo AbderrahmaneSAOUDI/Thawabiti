@@ -3,6 +3,7 @@ import 'package:intl/intl.dart' show NumberFormat;
 
 import '../../../core/localization/generated/app_localizations.dart';
 import '../services/schedule_resolver.dart';
+import '../widgets/c_constant_icon.dart';
 import '../services/completion_evaluator.dart';
 import '../services/weekly_quota_evaluator.dart';
 import '../models/mod_daily_record.dart';
@@ -34,6 +35,8 @@ final class TodayOverview extends StatelessWidget {
       if (!day.structurallyEligible || day.isProjection) continue;
       final item = _TodayItem(
         schedule.constant.name,
+        schedule.constant.iconKey,
+        schedule.constant.colorKey,
         day,
         [
               MeasurementType.boolean,
@@ -102,6 +105,8 @@ final class _Section extends StatelessWidget {
 final class _TodayItem {
   const _TodayItem(
     this.name,
+    this.iconKey,
+    this.colorKey,
     this.day,
     this.onRecord,
     this.measurementType,
@@ -111,6 +116,7 @@ final class _TodayItem {
   final ScheduledDay day;
   final void Function(ScheduledDay)? onRecord;
   final String name;
+  final String? iconKey, colorKey;
   final MeasurementType? measurementType;
   final DailyEvaluation? daily;
   final WeeklyQuotaEvaluation? weekly;
@@ -165,6 +171,7 @@ final class _ResultCard extends StatelessWidget {
     ];
     return Card(
       child: ListTile(
+        leading: ConstantIcon(iconKey: item.iconKey, colorKey: item.colorKey),
         title: Text(item.name),
         onTap: item.onRecord == null ? null : () => item.onRecord!(item.day),
         subtitle: lines.isEmpty ? null : Text(lines.join('\n')),

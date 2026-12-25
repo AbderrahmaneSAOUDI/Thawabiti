@@ -246,7 +246,7 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await db.close();
   });
-  testWidgets('edits name and description without replacing criteria', (
+  testWidgets('edits details and appearance without replacing criteria', (
     tester,
   ) async {
     final db = await LocalDatabase.open(NativeDatabase.memory());
@@ -271,12 +271,80 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).first, 'Renamed');
     await tester.enterText(find.byType(TextField).at(1), 'Details');
+    await tester.ensureVisible(
+      find.byType(DropdownButtonFormField<String>).first,
+    );
+    await tester.tap(find.byType(DropdownButtonFormField<String>).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Blue').last);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(
+      find.byType(DropdownButtonFormField<String>).last,
+    );
+    await tester.tap(find.byType(DropdownButtonFormField<String>).last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Book').last);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     final saved = (await repository.constants()).single;
     expect(saved.name, 'Renamed');
     expect(saved.description, 'Details');
+    expect(saved.colorKey, 'blue');
+    expect(saved.iconKey, 'book');
     expect(saved.criteriaVersions, hasLength(1));
+    await tester.pumpWidget(const SizedBox());
+    await db.close();
+  });
+  testWidgets('creates a constant with selected color and icon in Arabic RTL', (
+    tester,
+  ) async {
+    final db = await LocalDatabase.open(NativeDatabase.memory());
+    final repository = DailyConstantsRepository(db);
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('ar'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: ConstantsManagement(
+          service: DailyConstantsService(repository, TestClock(now)),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('إضافة ثابت'));
+    await tester.pumpAndSettle();
+    expect(
+      Directionality.of(tester.element(find.text('إضافة ثابت').first)),
+      TextDirection.rtl,
+    );
+    await tester.enterText(find.byType(TextField).first, 'رياضة');
+    final colorField = find.widgetWithText(
+      DropdownButtonFormField<String>,
+      'اللون',
+    );
+    await tester.ensureVisible(colorField);
+    await tester.tap(colorField);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('زمردي').last);
+    await tester.pumpAndSettle();
+    final iconField = find.widgetWithText(
+      DropdownButtonFormField<String>,
+      'الأيقونة',
+    );
+    await tester.ensureVisible(iconField);
+    await tester.tap(iconField);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('رياضة').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('حفظ'));
+    await tester.pumpAndSettle();
+    final saved = (await repository.constants()).single;
+    expect(saved.name, 'رياضة');
+    expect(saved.colorKey, 'emerald');
+    expect(saved.iconKey, 'fitness');
+    final icon = tester.widget<Icon>(find.byIcon(Icons.fitness_center));
+    expect(icon.color, const Color(0xff008b68));
     await tester.pumpWidget(const SizedBox());
     await db.close();
   });

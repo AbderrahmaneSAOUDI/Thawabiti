@@ -11,6 +11,7 @@ import '../models/mod_measurement.dart';
 import '../models/mod_lifecycle_transition.dart';
 import '../services/schedule_resolver.dart';
 import '../services/daily_constants_service.dart';
+import '../widgets/c_constant_icon.dart';
 
 /// Local management screen. Its caller must enforce device initialization.
 final class ConstantsManagement extends StatefulWidget {
@@ -35,7 +36,7 @@ final class _ConstantsManagementState extends State<ConstantsManagement> {
 
   Future<void> create() async {
     final labels = AppLocalizations.of(context);
-    final input = await showDialog<(String, Criteria, Start)>(
+    final input = await showDialog<(String, Criteria, Start, String?, String?)>(
       context: context,
       builder: (context) => _CreateDialog(labels: labels),
     );
@@ -46,6 +47,8 @@ final class _ConstantsManagementState extends State<ConstantsManagement> {
         const Uuid().v4(),
         input.$1,
         input.$2,
+        colorKey: input.$4,
+        iconKey: input.$5,
         start: input.$3,
       );
       ChangePreview? confirmed;
@@ -90,7 +93,7 @@ final class _ConstantsManagementState extends State<ConstantsManagement> {
 
   Future<void> editDetails(DailyConstant constant) async {
     final labels = AppLocalizations.of(context);
-    final result = await showDialog<(String, String)>(
+    final result = await showDialog<(String, String, String?, String?)>(
       context: context,
       builder: (context) => _DetailsDialog(constant: constant, labels: labels),
     );
@@ -104,6 +107,8 @@ final class _ConstantsManagementState extends State<ConstantsManagement> {
           constant.id,
           name: result.$1.trim(),
           description: Field(optional(result.$2)),
+          colorKey: Field(result.$3),
+          iconKey: Field(result.$4),
         ),
       );
       if (mounted) setState(() => constants = widget.service.schedule());
@@ -189,14 +194,15 @@ final class _ConstantsManagementState extends State<ConstantsManagement> {
       }
       final initial = constant.effectiveAt(probe.now) == null;
       final baseline = pending ?? constant.criteriaVersions.last;
-      final result = await showDialog<(String, Criteria, Start)>(
-        context: context,
-        builder: (context) => _CreateDialog(
-          labels: labels,
-          initial: Criteria.from(baseline),
-          existingName: constant.name,
-        ),
-      );
+      final result =
+          await showDialog<(String, Criteria, Start, String?, String?)>(
+            context: context,
+            builder: (context) => _CreateDialog(
+              labels: labels,
+              initial: Criteria.from(baseline),
+              existingName: constant.name,
+            ),
+          );
       if (result == null || !mounted) return;
       final id = const Uuid().v4();
       final ConstantChange request = initial
@@ -345,6 +351,10 @@ final class _ConstantsManagementState extends State<ConstantsManagement> {
                   ? null
                   : schedule.resolveLifecycle(instant);
               return ListTile(
+                leading: ConstantIcon(
+                  iconKey: constant.iconKey,
+                  colorKey: constant.colorKey,
+                ),
                 title: Text(constant.name),
                 subtitle: Text(switch (state) {
                   LifecycleState.active => labels.lifecycleActive,
@@ -461,6 +471,8 @@ final class _DetailsDialogState extends State<_DetailsDialog> {
   late final description = TextEditingController(
     text: widget.constant.description ?? '',
   );
+  late String colorKey = widget.constant.colorKey ?? '';
+  late String iconKey = widget.constant.iconKey ?? '';
   bool invalid = false;
   @override
   void dispose() {
@@ -486,6 +498,13 @@ final class _DetailsDialogState extends State<_DetailsDialog> {
               labelText: widget.labels.constantDescription,
             ),
           ),
+          ConstantAppearanceFields(
+            colorKey: colorKey,
+            iconKey: iconKey,
+            labels: widget.labels,
+            onColorChanged: (value) => setState(() => colorKey = value),
+            onIconChanged: (value) => setState(() => iconKey = value),
+          ),
           if (invalid) Text(widget.labels.invalidConstantInput),
         ],
       ),
@@ -501,7 +520,12 @@ final class _DetailsDialogState extends State<_DetailsDialog> {
             setState(() => invalid = true);
             return;
           }
-          Navigator.pop(context, (name.text, description.text));
+          Navigator.pop(context, (
+            name.text,
+            description.text,
+            colorKey.isEmpty ? null : colorKey,
+            iconKey.isEmpty ? null : iconKey,
+          ));
         },
         child: Text(widget.labels.save),
       ),
@@ -538,6 +562,8 @@ final class _CreateDialogState extends State<_CreateDialog> {
   bool invalid = false;
   RecurrenceType recurrence = RecurrenceType.daily;
   MeasurementType measurement = MeasurementType.boolean;
+  String colorKey = '';
+  String iconKey = '';
   int weekdays = 0;
   int quota = 1;
 
@@ -767,6 +793,14 @@ final class _CreateDialogState extends State<_CreateDialog> {
               ],
               onChanged: (value) => setState(() => quota = value!),
             ),
+          if (widget.initial == null)
+            ConstantAppearanceFields(
+              colorKey: colorKey,
+              iconKey: iconKey,
+              labels: widget.labels,
+              onColorChanged: (value) => setState(() => colorKey = value),
+              onIconChanged: (value) => setState(() => iconKey = value),
+            ),
         ],
       ),
     ),
@@ -836,7 +870,13 @@ final class _CreateDialogState extends State<_CreateDialog> {
               ),
             };
             if (start.date != null) LogicalCalendar.dayStart(start.date!);
-            Navigator.pop(context, (value, Criteria(kind, schedule), start));
+            Navigator.pop(context, (
+              value,
+              Criteria(kind, schedule),
+              start,
+              colorKey.isEmpty ? null : colorKey,
+              iconKey.isEmpty ? null : iconKey,
+            ));
           } on ArgumentError {
             setState(() => invalid = true);
           } on FormatException {
