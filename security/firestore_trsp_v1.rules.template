@@ -1,0 +1,1100 @@
+// ===============================================================
+// Thawabiti TRSP v1 — Cloud Firestore Security Rules Template
+// ===============================================================
+// Prototype template for Firebase Spark (single owner, zero Cloud Functions).
+// Do NOT deploy until `__APPROVED_OWNER_UID__` is replaced with the approved
+// Firebase Auth UID (JSON-quoted string literal, matching
+// firestore_owner_readonly.rules.template) and verified against the local
+// Firestore Emulator Suite.
+//
+// ===============================================================
+// Assumed Data Model & Canonical Document IDs
+// ===============================================================
+//
+// Path: owners/{owner}/sync_state/current
+//   Document ID: "current"
+//   Fields:
+//     - active_generation: string (required, 1..128, [A-Za-z0-9._-], not . / .. / __*__)
+//     - staging_generation: string | null (optional, 1..128, same pattern, != active_generation)
+//     - cloud_revision: int (required, 0..9007199254740991, monotonic)
+//     - min_available_revision: int (required, 0..cloud_revision, monotonic)
+//     - cloud_schema_version: int (required, == 1)
+//     - sync_protocol_version: int (required, == 1)
+//     - maintenance_state: string (required, 'Idle' | 'Restoring' | 'Switching')
+//     - updated_at: int (UTC ms -62135600400000..253402297199999) | timestamp (required, informational)
+//
+// Path: owners/{owner}/generations/{generation}/{collection}/{docId}
+//   Allowed collections (8):
+//     constants, criteria_versions, daily_records, daily_excuses,
+//     lifecycle_transitions, time_checkpoint, sync_operations, tombstones
+//   Active write contract (maintenance_state == 'Idle' && generation == active_generation):
+//     Every domain create/update must be committed atomically in the same batch/transaction as:
+//       1) a NEW sync_operations/{last_operation_id} document (!exists before, existsAfter after)
+//          with matching data_generation, cloud_revision == old + 1, operation_type != 'delete',
+//          and matching (entity_type, entity_key) (or parent daily_constants for
+//          criteria_versions / lifecycle_transitions created/edited with their constant);
+//       2) an update to sync_state/current setting cloud_revision = old + 1;
+//       3) no daily_constants tombstone at tombstones/daily_constants__{constant_id} after commit.
+//   Staging write contract (maintenance_state == 'Restoring' && generation == staging_generation
+//     && generation != active_generation):
+//     Allows create/update of schema-valid domain docs, sync_operations, and tombstones without
+//     active-generation revision ticks. No deletes in staging or switching.
+//   Inactive generation cleanup (maintenance_state == 'Idle' && generation != active_generation
+//     && generation != staging_generation):
+//     Delete-only (read, create, and update denied).
+//
+// Collection: constants
+//   Document ID: {constant_id} (36-char UUID, matches id)
+//   Entity type / key: 'daily_constants' / {constant_id}
+//   Fields:
+//     - id: string UUID (required, immutable)
+//     - name: string (required, trimmed non-empty, <= 200)
+//     - description: string | null (optional, <= 2000)
+//     - color_key: string | null (optional, trimmed non-empty, <= 64)
+//     - icon_key: string | null (optional, trimmed non-empty, <= 64)
+//     - activation_at: int UTC ms (required, created_at..253402297199999)
+//     - last_version_no: int (required, 1..9007199254740991, monotonic on update)
+//     - created_at: int UTC ms (required, immutable)
+//     - updated_at: int UTC ms (required)
+//     - last_operation_id: string (required, 1..128)
+//     - entity_revision: int | null (optional, 0..9007199254740991, monotonic on update)
+//
+// Collection: criteria_versions
+//   Document ID: {constant_id}__{version_no}
+//   Entity type / key: 'criteria_versions' / {constant_id}__{version_no}
+//   Fields (matching schema.drift cross-field constraints):
+//     - constant_id: string UUID (required, immutable)
+//     - version_no: int (required, 1..9007199254740991, immutable)
+//     - measurement_type: 'boolean'|'abstinence'|'count'|'duration'|'quantity'|'time' (required)
+//     - comparison_type: 'atLeast'|'atMost'|'exactly' | 'before'|'at'|'after' | null (conditional)
+//     - target_value: int 0..9007199254740991 | null (conditional; > 0 when atLeast)
+//     - target_minute: int 0..1439 | null (conditional; > 0 before, < 1439 after)
+//     - unit: string 1..64 | null (required for count/quantity, null for others)
+//     - recurrence_type: 'daily'|'specificDays'|'weeklyQuota' (required)
+//     - weekdays_mask: int 1..127 | null (required for specificDays, null for others)
+//     - weekly_quota: int 1..7 | null (required for weeklyQuota, null for others)
+//     - effective_at: int UTC ms (required)
+//     - created_at: int UTC ms (required, immutable)
+//     - updated_at: int UTC ms (required)
+//     - last_operation_id: string (required, 1..128)
+//     - entity_revision: int | null (optional, 0..9007199254740991, monotonic on update)
+//
+// Collection: daily_records
+//   Document ID: {constant_id}__{logical_date} (YYYY-MM-DD >= 0001-01-01)
+//   Entity type / key: 'daily_records' / {constant_id}__{logical_date}
+//   Fields (matching schema.drift; UTC+01:00 day bounds via timestamp.date()):
+//     - constant_id: string UUID (required, immutable)
+//     - logical_date: string YYYY-MM-DD (required, immutable)
+//     - measurement_type: enum (required, immutable)
+//     - actual_value: int (0|1 for boolean; 0..9007199254740991 for count/duration/quantity; else null)
+//     - occurred_at: int UTC ms (required for time in [dayStart, dayEnd) and <= updated_at; else null)
+//     - violation_recorded: int (0|1 for abstinence; else null)
+//     - abstinence_confirmed_at: int UTC ms | null (abstinence only: in [dayEnd, updated_at])
+//     - recorded_at: int UTC ms (required, immutable, >= dayStart)
+//     - updated_at: int UTC ms (required)
+//     - last_operation_id: string (required, 1..128)
+//     - entity_revision: int | null (optional, 0..9007199254740991, monotonic on update)
+//   Delete (active): allowed when tombstones/daily_constants__{constant_id} existsAfter, OR
+//     atomically with a NEW tombstones/daily_records__{docId} + NEW sync_operations/{opId}
+//     (operation_type == 'delete') + sync_state/current cloud_revision + 1.
+//
+// Collection: daily_excuses
+//   Document ID: {constant_id}__{logical_date}
+//   Entity type / key: 'daily_excuses' / {constant_id}__{logical_date}
+//   Fields:
+//     - constant_id: string UUID (required, immutable)
+//     - logical_date: string YYYY-MM-DD (required, immutable)
+//     - reason: string | null (optional, <= 1000)
+//     - recorded_at: int UTC ms (required, immutable, >= dayStart)
+//     - updated_at: int UTC ms (required)
+//     - last_operation_id: string (required, 1..128)
+//     - entity_revision: int | null (optional, 0..9007199254740991, monotonic on update)
+//   Delete (active): same constant-tombstone or atomic delete-tombstone contract as daily_records.
+//
+// Collection: lifecycle_transitions
+//   Document ID: {constant_id}__{transition_no}
+//   Entity type / key: 'lifecycle_transitions' / {constant_id}__{transition_no}
+//   Fields:
+//     - constant_id: string UUID (required, immutable)
+//     - transition_no: int 1..9007199254740991 (required, immutable)
+//     - target_state: 'active'|'paused'|'archived' (required, immutable)
+//     - occurred_at: int UTC ms (required, immutable)
+//     - reason: string | null (optional, <= 1000)
+//     - last_operation_id: string (required, 1..128)
+//     - entity_revision: int | null (optional, 0..9007199254740991, monotonic on update)
+//
+// Collection: time_checkpoint
+//   Document ID: "1" (singleton)
+//   Entity type / key: 'time_checkpoint' / '1'
+//   Fields:
+//     - id: int == 1 (required, immutable)
+//     - accepted_through: int UTC ms (required, UTC+01:00 midnight aligned, monotonic on update)
+//     - last_operation_id: string (required, 1..128)
+//     - entity_revision: int | null (optional, 0..9007199254740991, monotonic on update)
+//   Delete: forbidden in active and staging generations; allowed only in inactive generation cleanup.
+//
+// Collection: sync_operations
+//   Document ID: {operation_id}
+//   Fields:
+//     - operation_id: string (required, 1..128, == docId)
+//     - device_id: string (required, 1..128)
+//     - entity_type: 'daily_constants'|'criteria_versions'|'daily_records'|'daily_excuses'|
+//                    'lifecycle_transitions'|'time_checkpoint' (required)
+//     - entity_key: string matching entity_type canonical ID format (required)
+//     - operation_type: 'insert'|'put'|'update'|'delete'|'create'|'details'|'initial'|
+//                       'schedule'|'editFuture'|'cancel' (required)
+//     - data_generation: string (required, == generation)
+//     - cloud_revision: int (required, 0..9007199254740991; active: == old + 1)
+//     - created_at: int UTC ms (required)
+//     - base_revision: int | null (optional, 0..9007199254740991)
+//     - local_sequence: int | null (optional, 1..9007199254740991)
+//   Update: forbidden (immutable confirmation).
+//   Delete (active): only when resource.data.cloud_revision < sync_state.min_available_revision.
+//
+// Collection: tombstones
+//   Document ID: {entity_type}__{entity_key}
+//     (e.g., daily_constants__{constant_id}, daily_records__{constant_id}__{logical_date},
+//      daily_excuses__{constant_id}__{logical_date})
+//   Fields:
+//     - entity_type: 'daily_constants'|'daily_records'|'daily_excuses' (required)
+//     - entity_key: string matching entity_type canonical ID format (required)
+//     - deletion_revision: int (required, 0..9007199254740991; active: == old + 1)
+//     - operation_id: string (required, 1..128; active: NEW sync_operations doc with type 'delete')
+//     - deleted_at: int UTC ms (required)
+//     - data_generation: string (required, == generation)
+//   Update: forbidden.
+//   Delete (active): forbidden for daily_constants; for daily_records/daily_excuses only when
+//     deletion_revision < sync_state.min_available_revision OR parent daily_constants tombstone exists.
+//
+// Path: owners/{owner}/backups/{backupId}
+//   Fields:
+//     - backup_id: string (required, 1..128, == backupId, immutable)
+//     - backup_type: 'weekly'|'manual'|'preRestore' (required, immutable)
+//     - backup_format_version: int == 1 (required, immutable)
+//     - schema_version: int == 1 (required, immutable)
+//     - specification_version: string | null (optional, 1..64, immutable)
+//     - app_version: string | null (optional, 1..64, immutable)
+//     - source_generation: string (required, 1..128, immutable)
+//     - source_revision: int (required, 0..9007199254740991, immutable)
+//     - created_at: int UTC ms | timestamp (required, immutable)
+//     - completed_at: int UTC ms | timestamp | null (required non-null when Complete)
+//     - chunk_count: int (required, 0..9007199254740991, locked once Complete/Failed/Deleting)
+//     - total_bytes: int (required, 0..9007199254740991, locked once Complete/Failed/Deleting)
+//     - checksum: string | null (optional 1..128; required non-null when Complete, locked once set at Complete+)
+//     - status: 'Preparing'|'Uploading'|'Verifying'|'Complete'|'Failed'|'Deleting' (required)
+//   Create: status must be 'Preparing', completed_at null/absent.
+//   Delete: only when status in ['Deleting', 'Failed']. Client MUST delete chunks first
+//     (Firestore Security Rules cannot count subcollection documents).
+//
+// Path: owners/{owner}/backups/{backupId}/chunks/{chunkId}
+//   Fields:
+//     - chunk_index: int (required, 0..9007199254740991, immutable on update)
+//     - data: string (required, <= 350000 chars, conservative base64 of <= 256 KiB)
+//     - checksum: string (required, trimmed non-empty, <= 128)
+//     - byte_length: int (required, 0..262144)
+//   Create/Update: parent backup must exist with status == 'Uploading'.
+//   Delete: parent backup must be missing or have status in ['Deleting', 'Failed'].
+//
+// Path: owners/{owner}/clock_probe/{probeId}
+//   Fields:
+//     - server_time: timestamp (required, == request.time)
+//
+// Notes / Known Boundaries:
+//   - logical_date day bounds rely on timestamp.date() and UTC+01:00 (-3600000 ms offset).
+//   - Regex checks cannot replace full client domain logic (e.g., cross-row uniqueness of
+//     (constant_id, effective_at), future-only criteria edits, or active-period conflict rules).
+//   - Lookup budget: single-doc evaluations stay <= 7 lookups; atomic 4-doc batches stay
+//     <= 7 unique lookups (<= 13 even without cross-rule deduplication), under Firestore's
+//     limits (10 per single doc eval, 20 per transaction/batch).
+//   - Re-deleting the same daily_record/daily_excuse before its prior tombstone is pruned past
+//     min_available_revision collides on canonical ID {entity_type}__{entity_key} because
+//     tombstones disallow overwrite and update.
+//   - Deleting a cancelled future criteria_version outside constant-cascade cleanup is not
+//     enabled here; add an explicit tombstone/op contract if future cancellation sync needs it.
+// ===============================================================
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Core Identity & Primitive Helpers
+    // ===============================================================
+
+    function isOwner(owner) {
+      return request.auth != null
+        && request.auth.uid == __APPROVED_OWNER_UID__
+        && owner == __APPROVED_OWNER_UID__;
+    }
+
+    function maxSafeInt() {
+      return 9007199254740991;
+    }
+
+    function minTimestampMs() {
+      return -62135600400000;
+    }
+
+    function maxTimestampMs() {
+      return 253402297199999;
+    }
+
+    function isBoundedInt(v, minVal, maxVal) {
+      return v is int && v >= minVal && v <= maxVal;
+    }
+
+    function isSafeNonNegInt(v) {
+      return isBoundedInt(v, 0, maxSafeInt());
+    }
+
+    function isSafePosInt(v) {
+      return isBoundedInt(v, 1, maxSafeInt());
+    }
+
+    function isUtcMs(v) {
+      return isBoundedInt(v, minTimestampMs(), maxTimestampMs());
+    }
+
+    function isUtcMsOrTimestamp(v) {
+      return isUtcMs(v) || v is timestamp;
+    }
+
+    function isNullOrAbsent(data, field) {
+      return !(field in data) || data[field] == null;
+    }
+
+    function isNonEmptyTrimmedString(v, maxLen) {
+      return v is string && v.size() >= 1 && v.size() <= maxLen && v.trim().size() > 0;
+    }
+
+    function isOptionalString(data, field, maxLen) {
+      return isNullOrAbsent(data, field)
+        || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isOptionalNonEmptyTrimmedString(data, field, maxLen) {
+      return isNullOrAbsent(data, field)
+        || isNonEmptyTrimmedString(data[field], maxLen);
+    }
+
+    function isValidId(v, maxLen) {
+      return isNonEmptyTrimmedString(v, maxLen)
+        && !v.matches('.*/.*')
+        && !v.matches('^__.*__$');
+    }
+
+    function isValidGenerationId(v) {
+      return isValidId(v, 128)
+        && v.matches('^[A-Za-z0-9._-]+$')
+        && !(v in ['.', '..']);
+    }
+
+    function isUuid(v) {
+      return v is string
+        && v.size() == 36
+        && v.matches('^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$');
+    }
+
+    function isLogicalDate(v) {
+      return v is string
+        && v.size() == 10
+        && v.matches('^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$')
+        && v >= '0001-01-01'
+        && v <= '9999-12-31';
+    }
+
+    // UTC+01:00 day start in UTC milliseconds. timestamp.date() rejects impossible dates (e.g. Feb 30).
+    function logicalDateStartMs(d) {
+      return timestamp.date(int(d[0:4]), int(d[5:7]), int(d[8:10])).toMillis() - 3600000;
+    }
+
+    function hasExactSchema(data, requiredFields, allowedFields) {
+      return data.keys().hasAll(requiredFields) && data.keys().hasOnly(allowedFields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isOptionalEntityRevisionValid(data) {
+      return isNullOrAbsent(data, 'entity_revision') || isSafeNonNegInt(data.entity_revision);
+    }
+
+    function isEntityRevisionMonotonic() {
+      let oldRev = resource.data.get('entity_revision', null);
+      let newRev = request.resource.data.get('entity_revision', null);
+      return oldRev == null
+        || (newRev != null && newRev >= oldRev);
+    }
+
+    function isValidEntityKey(entityType, entityKey) {
+      return (entityType == 'daily_constants' && isUuid(entityKey))
+        || (entityType == 'time_checkpoint' && entityKey == '1')
+        || (entityType in ['daily_records', 'daily_excuses']
+            && entityKey is string
+            && entityKey.size() == 48
+            && isUuid(entityKey[0:36])
+            && entityKey[36:38] == '__'
+            && isLogicalDate(entityKey[38:48]))
+        || (entityType in ['criteria_versions', 'lifecycle_transitions']
+            && entityKey is string
+            && entityKey.size() >= 39
+            && entityKey.size() <= 54
+            && isUuid(entityKey[0:36])
+            && entityKey[36:38] == '__'
+            && entityKey[38:entityKey.size()].matches('^[1-9][0-9]{0,15}$')
+            && isSafePosInt(int(entityKey[38:entityKey.size()])));
+    }
+
+    // ===============================================================
+    // Document Path Helpers
+    // ===============================================================
+
+    function syncStatePath(owner) {
+      return /databases/$(database)/documents/owners/$(owner)/sync_state/current;
+    }
+
+    function constantPath(owner, generation, constantId) {
+      return /databases/$(database)/documents/owners/$(owner)/generations/$(generation)/constants/$(constantId);
+    }
+
+    function operationPath(owner, generation, opId) {
+      return /databases/$(database)/documents/owners/$(owner)/generations/$(generation)/sync_operations/$(opId);
+    }
+
+    function tombstonePath(owner, generation, entityType, entityKey) {
+      return /databases/$(database)/documents/owners/$(owner)/generations/$(generation)/tombstones/$(entityType + '__' + entityKey);
+    }
+
+    function backupPath(owner, backupId) {
+      return /databases/$(database)/documents/owners/$(owner)/backups/$(backupId);
+    }
+
+    // ===============================================================
+    // Generation & Protocol State Helpers
+    // ===============================================================
+
+    function canReadGeneration(owner, generation) {
+      let s = get(syncStatePath(owner));
+      return s != null && (
+        s.data.active_generation == generation
+        || (s.data.maintenance_state in ['Restoring', 'Switching']
+            && s.data.get('staging_generation', null) == generation)
+      );
+    }
+
+    function isActiveIdle(owner, generation) {
+      let s = get(syncStatePath(owner));
+      return s != null
+        && s.data.maintenance_state == 'Idle'
+        && s.data.active_generation == generation;
+    }
+
+    function canWriteStaging(owner, generation) {
+      let s = get(syncStatePath(owner));
+      return s != null
+        && s.data.maintenance_state == 'Restoring'
+        && s.data.get('staging_generation', null) == generation
+        && s.data.active_generation != generation;
+    }
+
+    function canDeleteInactiveGeneration(owner, generation) {
+      let s = get(syncStatePath(owner));
+      return s != null
+        && s.data.maintenance_state == 'Idle'
+        && s.data.active_generation != generation
+        && s.data.get('staging_generation', null) != generation;
+    }
+
+    function hasRevisionTick(owner, generation) {
+      let pre = get(syncStatePath(owner));
+      let post = getAfter(syncStatePath(owner));
+      return pre != null
+        && post != null
+        && pre.data.maintenance_state == 'Idle'
+        && post.data.maintenance_state == 'Idle'
+        && pre.data.active_generation == generation
+        && post.data.active_generation == generation
+        && post.data.cloud_revision == pre.data.cloud_revision + 1;
+    }
+
+    function constantTombstoneExistsAfter(owner, generation, constantId) {
+      return existsAfter(tombstonePath(owner, generation, 'daily_constants', constantId));
+    }
+
+    function hasNewOperation(owner, generation, opId, entityType, entityKey, parentConstantId, mustBeDelete) {
+      let opRef = operationPath(owner, generation, opId);
+      let postState = getAfter(syncStatePath(owner));
+      let op = getAfter(opRef);
+      return isValidId(opId, 128)
+        && !exists(opRef)
+        && existsAfter(opRef)
+        && op != null
+        && postState != null
+        && op.data.operation_id == opId
+        && op.data.data_generation == generation
+        && op.data.cloud_revision == postState.data.cloud_revision
+        && (mustBeDelete ? op.data.operation_type == 'delete' : op.data.operation_type != 'delete')
+        && (
+          (op.data.entity_type == entityType && op.data.entity_key == entityKey)
+          || (parentConstantId != null
+              && !mustBeDelete
+              && op.data.entity_type == 'daily_constants'
+              && op.data.entity_key == parentConstantId)
+        );
+    }
+
+    function hasActiveWriteCommit(owner, generation, opId, entityType, entityKey, parentConstantId, constantIdForTombstoneCheck) {
+      return isActiveIdle(owner, generation)
+        && hasRevisionTick(owner, generation)
+        && (constantIdForTombstoneCheck == null
+            || !constantTombstoneExistsAfter(owner, generation, constantIdForTombstoneCheck))
+        && (parentConstantId == null
+            || existsAfter(constantPath(owner, generation, parentConstantId)))
+        && hasNewOperation(owner, generation, opId, entityType, entityKey, parentConstantId, false);
+    }
+
+    function hasAtomicDeleteCommit(owner, generation, entityType, entityKey) {
+      let tombRef = tombstonePath(owner, generation, entityType, entityKey);
+      let tomb = getAfter(tombRef);
+      let postState = getAfter(syncStatePath(owner));
+      return hasRevisionTick(owner, generation)
+        && !exists(tombRef)
+        && existsAfter(tombRef)
+        && tomb != null
+        && postState != null
+        && tomb.data.entity_type == entityType
+        && tomb.data.entity_key == entityKey
+        && tomb.data.data_generation == generation
+        && tomb.data.deletion_revision == postState.data.cloud_revision
+        && hasNewOperation(owner, generation, tomb.data.operation_id, entityType, entityKey, null, true);
+    }
+
+    // ===============================================================
+    // Domain Validators (called in both create and update)
+    // ===============================================================
+
+    function isValidSyncState(data) {
+      let required = [
+        'active_generation', 'cloud_revision', 'min_available_revision',
+        'cloud_schema_version', 'sync_protocol_version', 'maintenance_state', 'updated_at'
+      ];
+      let allowed = [
+        'active_generation', 'staging_generation', 'cloud_revision', 'min_available_revision',
+        'cloud_schema_version', 'sync_protocol_version', 'maintenance_state', 'updated_at'
+      ];
+      let staging = data.get('staging_generation', null);
+      return hasExactSchema(data, required, allowed)
+        && isValidGenerationId(data.active_generation)
+        && (staging == null || (isValidGenerationId(staging) && staging != data.active_generation))
+        && isSafeNonNegInt(data.cloud_revision)
+        && isSafeNonNegInt(data.min_available_revision)
+        && data.min_available_revision <= data.cloud_revision
+        && data.cloud_schema_version is int && data.cloud_schema_version == 1
+        && data.sync_protocol_version is int && data.sync_protocol_version == 1
+        && data.maintenance_state in ['Idle', 'Restoring', 'Switching']
+        && isUtcMsOrTimestamp(data.updated_at);
+    }
+
+    function isValidSyncStateTransition() {
+      let oldData = resource.data;
+      let newData = request.resource.data;
+      let oldState = oldData.maintenance_state;
+      let newState = newData.maintenance_state;
+      let oldStaging = oldData.get('staging_generation', null);
+      let newStaging = newData.get('staging_generation', null);
+      let sameRevisions = newData.cloud_revision == oldData.cloud_revision
+        && newData.min_available_revision == oldData.min_available_revision;
+      return newData.cloud_revision >= oldData.cloud_revision
+        && newData.min_available_revision >= oldData.min_available_revision
+        && (
+          // Normal sync tick or upward min_available_revision bump while Idle
+          (oldState == 'Idle' && newState == 'Idle'
+            && newData.active_generation == oldData.active_generation
+            && newStaging == null
+            && (newData.cloud_revision == oldData.cloud_revision + 1
+                || (newData.cloud_revision == oldData.cloud_revision
+                    && newData.min_available_revision > oldData.min_available_revision)))
+          // Enter restore mode
+          || (oldState == 'Idle' && newState == 'Restoring'
+            && newStaging is string
+            && newData.active_generation == oldData.active_generation
+            && sameRevisions)
+          // Prepare atomic switch
+          || (oldState == 'Restoring' && newState == 'Switching'
+            && oldStaging is string
+            && newStaging == oldStaging
+            && newData.active_generation == oldData.active_generation
+            && sameRevisions)
+          // Commit generation switch (atomic promotion)
+          || (oldState in ['Restoring', 'Switching'] && newState == 'Idle'
+            && oldStaging is string
+            && oldStaging != oldData.active_generation
+            && newData.active_generation == oldStaging
+            && newStaging == null
+            && (newData.cloud_revision == oldData.cloud_revision + 1
+                || newData.cloud_revision == oldData.cloud_revision))
+          // Abort restore (keep active generation unchanged)
+          || (oldState in ['Restoring', 'Switching'] && newState == 'Idle'
+            && newData.active_generation == oldData.active_generation
+            && newStaging == null
+            && sameRevisions)
+        );
+    }
+
+    function isValidConstant(docId, data) {
+      let required = [
+        'id', 'name', 'activation_at', 'last_version_no',
+        'created_at', 'updated_at', 'last_operation_id'
+      ];
+      let allowed = [
+        'id', 'name', 'description', 'color_key', 'icon_key',
+        'activation_at', 'last_version_no', 'created_at', 'updated_at',
+        'last_operation_id', 'entity_revision'
+      ];
+      return hasExactSchema(data, required, allowed)
+        && isUuid(data.id) && data.id == docId
+        && isNonEmptyTrimmedString(data.name, 200)
+        && isOptionalString(data, 'description', 2000)
+        && isOptionalNonEmptyTrimmedString(data, 'color_key', 64)
+        && isOptionalNonEmptyTrimmedString(data, 'icon_key', 64)
+        && isUtcMs(data.created_at)
+        && isUtcMs(data.updated_at)
+        && isBoundedInt(data.activation_at, data.created_at, maxTimestampMs())
+        && isSafePosInt(data.last_version_no)
+        && isValidId(data.last_operation_id, 128)
+        && isOptionalEntityRevisionValid(data);
+    }
+
+    function isValidCriteriaMeasurement(data) {
+      let m = data.measurement_type;
+      let cmp = data.get('comparison_type', null);
+      let tv = data.get('target_value', null);
+      let tm = data.get('target_minute', null);
+      let unit = data.get('unit', null);
+      return (m in ['boolean', 'abstinence']
+          && cmp == null && tv == null && tm == null && unit == null)
+        || (m in ['count', 'duration', 'quantity']
+          && cmp in ['atLeast', 'atMost', 'exactly']
+          && isSafeNonNegInt(tv)
+          && (cmp != 'atLeast' || tv > 0)
+          && tm == null
+          && ((m == 'duration' && unit == null)
+              || (m != 'duration' && isNonEmptyTrimmedString(unit, 64))))
+        || (m == 'time'
+          && cmp in ['before', 'at', 'after']
+          && isBoundedInt(tm, 0, 1439)
+          && (cmp != 'before' || tm > 0)
+          && (cmp != 'after' || tm < 1439)
+          && tv == null && unit == null);
+    }
+
+    function isValidCriteriaRecurrence(data) {
+      let r = data.recurrence_type;
+      let mask = data.get('weekdays_mask', null);
+      let quota = data.get('weekly_quota', null);
+      return (r == 'daily' && mask == null && quota == null)
+        || (r == 'specificDays' && isBoundedInt(mask, 1, 127) && quota == null)
+        || (r == 'weeklyQuota' && mask == null && isBoundedInt(quota, 1, 7));
+    }
+
+    function isValidCriteriaVersion(docId, data) {
+      let required = [
+        'constant_id', 'version_no', 'measurement_type', 'recurrence_type',
+        'effective_at', 'created_at', 'updated_at', 'last_operation_id'
+      ];
+      let allowed = [
+        'constant_id', 'version_no', 'measurement_type', 'comparison_type',
+        'target_value', 'target_minute', 'unit', 'recurrence_type',
+        'weekdays_mask', 'weekly_quota', 'effective_at', 'created_at',
+        'updated_at', 'last_operation_id', 'entity_revision'
+      ];
+      return hasExactSchema(data, required, allowed)
+        && isUuid(data.constant_id)
+        && isSafePosInt(data.version_no)
+        && docId == data.constant_id + '__' + string(data.version_no)
+        && isValidCriteriaMeasurement(data)
+        && isValidCriteriaRecurrence(data)
+        && isUtcMs(data.effective_at)
+        && isUtcMs(data.created_at)
+        && isUtcMs(data.updated_at)
+        && isValidId(data.last_operation_id, 128)
+        && isOptionalEntityRevisionValid(data);
+    }
+
+    function isValidDailyRecordMeasurement(data, dayStart) {
+      let m = data.measurement_type;
+      let dayEnd = dayStart + 86400000;
+      let av = data.get('actual_value', null);
+      let oa = data.get('occurred_at', null);
+      let vr = data.get('violation_recorded', null);
+      let ac = data.get('abstinence_confirmed_at', null);
+      return (((m == 'boolean' && av is int && av in [0, 1])
+            || (m in ['count', 'duration', 'quantity'] && isSafeNonNegInt(av)))
+          && oa == null && vr == null && ac == null)
+        || (m == 'time'
+          && isUtcMs(oa)
+          && oa >= dayStart && oa < dayEnd && oa <= data.updated_at
+          && av == null && vr == null && ac == null)
+        || (m == 'abstinence'
+          && vr is int && vr in [0, 1]
+          && av == null && oa == null
+          && (ac == null || (isUtcMs(ac) && ac >= dayEnd && ac <= data.updated_at)));
+    }
+
+    function isValidDailyRecord(docId, data) {
+      let required = [
+        'constant_id', 'logical_date', 'measurement_type',
+        'recorded_at', 'updated_at', 'last_operation_id'
+      ];
+      let allowed = [
+        'constant_id', 'logical_date', 'measurement_type', 'actual_value',
+        'occurred_at', 'violation_recorded', 'abstinence_confirmed_at',
+        'recorded_at', 'updated_at', 'last_operation_id', 'entity_revision'
+      ];
+      let dayStart = isLogicalDate(data.logical_date) ? logicalDateStartMs(data.logical_date) : minTimestampMs();
+      return hasExactSchema(data, required, allowed)
+        && isUuid(data.constant_id)
+        && isLogicalDate(data.logical_date)
+        && docId == data.constant_id + '__' + data.logical_date
+        && isUtcMs(data.updated_at)
+        && isBoundedInt(data.recorded_at, dayStart, maxTimestampMs())
+        && isValidDailyRecordMeasurement(data, dayStart)
+        && isValidId(data.last_operation_id, 128)
+        && isOptionalEntityRevisionValid(data);
+    }
+
+    function isValidDailyExcuse(docId, data) {
+      let required = [
+        'constant_id', 'logical_date', 'recorded_at', 'updated_at', 'last_operation_id'
+      ];
+      let allowed = [
+        'constant_id', 'logical_date', 'reason', 'recorded_at',
+        'updated_at', 'last_operation_id', 'entity_revision'
+      ];
+      let dayStart = isLogicalDate(data.logical_date) ? logicalDateStartMs(data.logical_date) : minTimestampMs();
+      return hasExactSchema(data, required, allowed)
+        && isUuid(data.constant_id)
+        && isLogicalDate(data.logical_date)
+        && docId == data.constant_id + '__' + data.logical_date
+        && isOptionalString(data, 'reason', 1000)
+        && isUtcMs(data.updated_at)
+        && isBoundedInt(data.recorded_at, dayStart, maxTimestampMs())
+        && isValidId(data.last_operation_id, 128)
+        && isOptionalEntityRevisionValid(data);
+    }
+
+    function isValidLifecycleTransition(docId, data) {
+      let required = [
+        'constant_id', 'transition_no', 'target_state', 'occurred_at', 'last_operation_id'
+      ];
+      let allowed = [
+        'constant_id', 'transition_no', 'target_state', 'occurred_at',
+        'reason', 'last_operation_id', 'entity_revision'
+      ];
+      return hasExactSchema(data, required, allowed)
+        && isUuid(data.constant_id)
+        && isSafePosInt(data.transition_no)
+        && docId == data.constant_id + '__' + string(data.transition_no)
+        && data.target_state in ['active', 'paused', 'archived']
+        && isUtcMs(data.occurred_at)
+        && isOptionalString(data, 'reason', 1000)
+        && isValidId(data.last_operation_id, 128)
+        && isOptionalEntityRevisionValid(data);
+    }
+
+    function isValidTimeCheckpoint(docId, data) {
+      let required = ['id', 'accepted_through', 'last_operation_id'];
+      let allowed = ['id', 'accepted_through', 'last_operation_id', 'entity_revision'];
+      return docId == '1'
+        && hasExactSchema(data, required, allowed)
+        && data.id is int && data.id == 1
+        && isUtcMs(data.accepted_through)
+        && (data.accepted_through + 3600000) % 86400000 == 0
+        && isValidId(data.last_operation_id, 128)
+        && isOptionalEntityRevisionValid(data);
+    }
+
+    function isValidSyncOperation(opId, data, generation) {
+      let required = [
+        'operation_id', 'device_id', 'entity_type', 'entity_key',
+        'operation_type', 'data_generation', 'cloud_revision', 'created_at'
+      ];
+      let allowed = [
+        'operation_id', 'device_id', 'entity_type', 'entity_key',
+        'operation_type', 'data_generation', 'cloud_revision', 'created_at',
+        'base_revision', 'local_sequence'
+      ];
+      return hasExactSchema(data, required, allowed)
+        && isValidId(data.operation_id, 128) && data.operation_id == opId
+        && isValidId(data.device_id, 128)
+        && data.entity_type in [
+          'daily_constants', 'criteria_versions', 'daily_records',
+          'daily_excuses', 'lifecycle_transitions', 'time_checkpoint'
+        ]
+        && isValidEntityKey(data.entity_type, data.entity_key)
+        && data.operation_type in [
+          'insert', 'put', 'update', 'delete', 'create',
+          'details', 'initial', 'schedule', 'editFuture', 'cancel'
+        ]
+        && isValidGenerationId(data.data_generation) && data.data_generation == generation
+        && isSafeNonNegInt(data.cloud_revision)
+        && isUtcMs(data.created_at)
+        && (isNullOrAbsent(data, 'base_revision') || isSafeNonNegInt(data.base_revision))
+        && (isNullOrAbsent(data, 'local_sequence') || isSafePosInt(data.local_sequence));
+    }
+
+    function isValidTombstone(tombstoneId, data, generation) {
+      let required = [
+        'entity_type', 'entity_key', 'deletion_revision',
+        'operation_id', 'deleted_at', 'data_generation'
+      ];
+      return hasExactSchema(data, required, required)
+        && data.entity_type in ['daily_constants', 'daily_records', 'daily_excuses']
+        && isValidEntityKey(data.entity_type, data.entity_key)
+        && tombstoneId == data.entity_type + '__' + data.entity_key
+        && isSafeNonNegInt(data.deletion_revision)
+        && isValidId(data.operation_id, 128)
+        && isUtcMs(data.deleted_at)
+        && isValidGenerationId(data.data_generation) && data.data_generation == generation;
+    }
+
+    function isValidBackupManifest(backupId, data) {
+      let required = [
+        'backup_id', 'backup_type', 'backup_format_version', 'schema_version',
+        'source_generation', 'source_revision', 'created_at',
+        'chunk_count', 'total_bytes', 'status'
+      ];
+      let allowed = [
+        'backup_id', 'backup_type', 'backup_format_version', 'schema_version',
+        'specification_version', 'app_version', 'source_generation', 'source_revision',
+        'created_at', 'completed_at', 'chunk_count', 'total_bytes', 'checksum', 'status'
+      ];
+      let status = data.status;
+      return hasExactSchema(data, required, allowed)
+        && isValidGenerationId(data.backup_id) && data.backup_id == backupId
+        && data.backup_type in ['weekly', 'manual', 'preRestore']
+        && data.backup_format_version is int && data.backup_format_version == 1
+        && data.schema_version is int && data.schema_version == 1
+        && isOptionalNonEmptyTrimmedString(data, 'specification_version', 64)
+        && isOptionalNonEmptyTrimmedString(data, 'app_version', 64)
+        && isValidGenerationId(data.source_generation)
+        && isSafeNonNegInt(data.source_revision)
+        && isUtcMsOrTimestamp(data.created_at)
+        && (isNullOrAbsent(data, 'completed_at') || isUtcMsOrTimestamp(data.completed_at))
+        && isSafeNonNegInt(data.chunk_count)
+        && isSafeNonNegInt(data.total_bytes)
+        && isOptionalNonEmptyTrimmedString(data, 'checksum', 128)
+        && status in ['Preparing', 'Uploading', 'Verifying', 'Complete', 'Failed', 'Deleting']
+        && (status != 'Complete'
+            || (data.get('completed_at', null) != null && data.get('checksum', null) != null));
+    }
+
+    function isValidBackupTransition() {
+      let oldData = resource.data;
+      let newData = request.resource.data;
+      let oldStatus = oldData.status;
+      let newStatus = newData.status;
+      let coreImmutable = [
+        'backup_id', 'backup_type', 'backup_format_version', 'schema_version',
+        'specification_version', 'app_version', 'source_generation',
+        'source_revision', 'created_at'
+      ];
+      let finalizeImmutable = ['checksum', 'chunk_count', 'total_bytes', 'completed_at'];
+      let oldChecksum = oldData.get('checksum', null);
+      return areImmutableFieldsUnchanged(coreImmutable)
+        && (
+          (oldStatus == 'Preparing' && newStatus == 'Uploading'
+            && areImmutableFieldsUnchanged(finalizeImmutable))
+          || (oldStatus == 'Uploading' && newStatus == 'Uploading'
+            && newData.diff(oldData).affectedKeys().hasOnly(['chunk_count', 'total_bytes', 'checksum'])
+            && newData.chunk_count >= oldData.chunk_count
+            && newData.total_bytes >= oldData.total_bytes)
+          || (oldStatus == 'Uploading' && newStatus == 'Verifying'
+            && newData.chunk_count >= oldData.chunk_count
+            && newData.total_bytes >= oldData.total_bytes
+            && isNullOrAbsent(newData, 'completed_at'))
+          || (oldStatus == 'Verifying' && newStatus == 'Complete'
+            && areImmutableFieldsUnchanged(['chunk_count', 'total_bytes'])
+            && (oldChecksum == null || newData.checksum == oldChecksum))
+          || (oldStatus in ['Preparing', 'Uploading', 'Verifying'] && newStatus == 'Failed'
+            && areImmutableFieldsUnchanged(finalizeImmutable))
+          || (oldStatus in ['Complete', 'Failed'] && newStatus == 'Deleting'
+            && areImmutableFieldsUnchanged(finalizeImmutable))
+        );
+    }
+
+    function isValidBackupChunk(data) {
+      let required = ['chunk_index', 'data', 'checksum', 'byte_length'];
+      return hasExactSchema(data, required, required)
+        && isSafeNonNegInt(data.chunk_index)
+        && data.data is string && data.data.size() <= 350000
+        && isNonEmptyTrimmedString(data.checksum, 128)
+        && isBoundedInt(data.byte_length, 0, 262144);
+    }
+
+    // ===============================================================
+    // Match Rules
+    // ===============================================================
+
+    match /owners/{owner}/sync_state/current {
+      allow read: if isOwner(owner);
+      allow create: if isOwner(owner)
+        && isValidSyncState(request.resource.data)
+        && request.resource.data.cloud_revision == 0
+        && request.resource.data.min_available_revision == 0
+        && request.resource.data.maintenance_state == 'Idle'
+        && request.resource.data.get('staging_generation', null) == null;
+      allow update: if isOwner(owner)
+        && isValidSyncState(request.resource.data)
+        && isValidSyncStateTransition();
+      allow delete: if false;
+    }
+
+    match /owners/{owner}/generations/{generation} {
+
+      match /constants/{docId} {
+        allow read: if isOwner(owner) && canReadGeneration(owner, generation);
+        allow create: if isOwner(owner)
+          && isValidConstant(docId, request.resource.data)
+          && (
+            canWriteStaging(owner, generation)
+            || hasActiveWriteCommit(owner, generation, request.resource.data.last_operation_id,
+                 'daily_constants', docId, null, docId)
+          );
+        allow update: if isOwner(owner)
+          && isValidConstant(docId, request.resource.data)
+          && areImmutableFieldsUnchanged(['id', 'created_at'])
+          && request.resource.data.last_version_no >= resource.data.last_version_no
+          && isEntityRevisionMonotonic()
+          && (
+            canWriteStaging(owner, generation)
+            || hasActiveWriteCommit(owner, generation, request.resource.data.last_operation_id,
+                 'daily_constants', docId, null, docId)
+          );
+        allow delete: if isOwner(owner) && (
+          canDeleteInactiveGeneration(owner, generation)
+          || (isActiveIdle(owner, generation)
+              && constantTombstoneExistsAfter(owner, generation, docId))
+        );
+      }
+
+      match /criteria_versions/{docId} {
+        allow read: if isOwner(owner) && canReadGeneration(owner, generation);
+        allow create: if isOwner(owner)
+          && isValidCriteriaVersion(docId, request.resource.data)
+          && (
+            canWriteStaging(owner, generation)
+            || hasActiveWriteCommit(owner, generation, request.resource.data.last_operation_id,
+                 'criteria_versions', docId, request.resource.data.constant_id,
+                 request.resource.data.constant_id)
+          );
+        allow update: if isOwner(owner)
+          && isValidCriteriaVersion(docId, request.resource.data)
+          && areImmutableFieldsUnchanged(['constant_id', 'version_no', 'created_at'])
+          && isEntityRevisionMonotonic()
+          && (
+            canWriteStaging(owner, generation)
+            || hasActiveWriteCommit(owner, generation, request.resource.data.last_operation_id,
+                 'criteria_versions', docId, request.resource.data.constant_id,
+                 request.resource.data.constant_id)
+          );
+        allow delete: if isOwner(owner) && (
+          canDeleteInactiveGeneration(owner, generation)
+          || (isActiveIdle(owner, generation)
+              && constantTombstoneExistsAfter(owner, generation, resource.data.constant_id))
+        );
+      }
+
+      match /daily_records/{docId} {
+        allow read: if isOwner(owner) && canReadGeneration(owner, generation);
+        allow create: if isOwner(owner)
+          && isValidDailyRecord(docId, request.resource.data)
+          && (
+            canWriteStaging(owner, generation)
+            || (hasActiveWriteCommit(owner, generation, request.resource.data.last_operation_id,
+                  'daily_records', docId, null, request.resource.data.constant_id)
+                && existsAfter(constantPath(owner, generation, request.resource.data.constant_id)))
+          );
+        allow update: if isOwner(owner)
+          && isValidDailyRecord(docId, request.resource.data)
+          && areImmutableFieldsUnchanged(['constant_id', 'logical_date', 'measurement_type', 'recorded_at'])
+          && isEntityRevisionMonotonic()
+          && (
+            canWriteStaging(owner, generation)
+            || (hasActiveWriteCommit(owner, generation, request.resource.data.last_operation_id,
+                  'daily_records', docId, null, request.resource.data.constant_id)
+                && existsAfter(constantPath(owner, generation, request.resource.data.constant_id)))
+          );
+        allow delete: if isOwner(owner) && (
+          canDeleteInactiveGeneration(owner, generation)
+          || (isActiveIdle(owner, generation)
+              && (constantTombstoneExistsAfter(owner, generation, resource.data.constant_id)
+                  || hasAtomicDeleteCommit(owner, generation, 'daily_records', docId)))
+        );
+      }
+
+      match /daily_excuses/{docId} {
+        allow read: if isOwner(owner) && canReadGeneration(owner, generation);
+        allow create: if isOwner(owner)
+          && isValidDailyExcuse(docId, request.resource.data)
+          && (
+            canWriteStaging(owner, generation)
+            || (hasActiveWriteCommit(owner, generation, request.resource.data.last_operation_id,
+                  'daily_excuses', docId, null, request.resource.data.constant_id)
+                && existsAfter(constantPath(owner, generation, request.resource.data.constant_id)))
+          );
+        allow update: if isOwner(owner)
+          && isValidDailyExcuse(docId, request.resource.data)
+          && areImmutableFieldsUnchanged(['constant_id', 'logical_date', 'recorded_at'])
+          && isEntityRevisionMonotonic()
+          && (
+            canWriteStaging(owner, generation)
+            || (hasActiveWriteCommit(owner, generation, request.resource.data.last_operation_id,
+                  'daily_excuses', docId, null, request.resource.data.constant_id)
+                && existsAfter(constantPath(owner, generation, request.resource.data.constant_id)))
+          );
+        allow delete: if isOwner(owner) && (
+          canDeleteInactiveGeneration(owner, generation)
+          || (isActiveIdle(owner, generation)
+              && (constantTombstoneExistsAfter(owner, generation, resource.data.constant_id)
+                  || hasAtomicDeleteCommit(owner, generation, 'daily_excuses', docId)))
+        );
+      }
+
+      match /lifecycle_transitions/{docId} {
+        allow read: if isOwner(owner) && canReadGeneration(owner, generation);
+        allow create: if isOwner(owner)
+          && isValidLifecycleTransition(docId, request.resource.data)
+          && (
+            canWriteStaging(owner, generation)
+            || hasActiveWriteCommit(owner, generation, request.resource.data.last_operation_id,
+                 'lifecycle_transitions', docId, request.resource.data.constant_id,
+                 request.resource.data.constant_id)
+          );
+        allow update: if isOwner(owner)
+          && isValidLifecycleTransition(docId, request.resource.data)
+          && areImmutableFieldsUnchanged(['constant_id', 'transition_no', 'target_state', 'occurred_at'])
+          && isEntityRevisionMonotonic()
+          && (
+            canWriteStaging(owner, generation)
+            || hasActiveWriteCommit(owner, generation, request.resource.data.last_operation_id,
+                 'lifecycle_transitions', docId, request.resource.data.constant_id,
+                 request.resource.data.constant_id)
+          );
+        allow delete: if isOwner(owner) && (
+          canDeleteInactiveGeneration(owner, generation)
+          || (isActiveIdle(owner, generation)
+              && constantTombstoneExistsAfter(owner, generation, resource.data.constant_id))
+        );
+      }
+
+      match /time_checkpoint/{docId} {
+        allow read: if isOwner(owner) && canReadGeneration(owner, generation);
+        allow create: if isOwner(owner)
+          && isValidTimeCheckpoint(docId, request.resource.data)
+          && (
+            canWriteStaging(owner, generation)
+            || hasActiveWriteCommit(owner, generation, request.resource.data.last_operation_id,
+                 'time_checkpoint', '1', null, null)
+          );
+        allow update: if isOwner(owner)
+          && isValidTimeCheckpoint(docId, request.resource.data)
+          && areImmutableFieldsUnchanged(['id'])
+          && request.resource.data.accepted_through >= resource.data.accepted_through
+          && isEntityRevisionMonotonic()
+          && (
+            canWriteStaging(owner, generation)
+            || hasActiveWriteCommit(owner, generation, request.resource.data.last_operation_id,
+                 'time_checkpoint', '1', null, null)
+          );
+        allow delete: if isOwner(owner) && canDeleteInactiveGeneration(owner, generation);
+      }
+
+      match /sync_operations/{opId} {
+        allow read: if isOwner(owner) && canReadGeneration(owner, generation);
+        allow create: if isOwner(owner)
+          && isValidSyncOperation(opId, request.resource.data, generation)
+          && (
+            canWriteStaging(owner, generation)
+            || (hasRevisionTick(owner, generation)
+                && request.resource.data.cloud_revision == getAfter(syncStatePath(owner)).data.cloud_revision)
+          );
+        allow update: if false;
+        allow delete: if isOwner(owner) && (
+          canDeleteInactiveGeneration(owner, generation)
+          || (isActiveIdle(owner, generation)
+              && resource.data.cloud_revision < get(syncStatePath(owner)).data.min_available_revision)
+        );
+      }
+
+      match /tombstones/{tombstoneId} {
+        allow read: if isOwner(owner) && canReadGeneration(owner, generation);
+        allow create: if isOwner(owner)
+          && isValidTombstone(tombstoneId, request.resource.data, generation)
+          && (
+            canWriteStaging(owner, generation)
+            || (hasRevisionTick(owner, generation)
+                && request.resource.data.deletion_revision == getAfter(syncStatePath(owner)).data.cloud_revision
+                && hasNewOperation(owner, generation, request.resource.data.operation_id,
+                     request.resource.data.entity_type, request.resource.data.entity_key, null, true))
+          );
+        allow update: if false;
+        allow delete: if isOwner(owner) && (
+          canDeleteInactiveGeneration(owner, generation)
+          || (isActiveIdle(owner, generation)
+              && resource.data.entity_type in ['daily_records', 'daily_excuses']
+              && (resource.data.deletion_revision < get(syncStatePath(owner)).data.min_available_revision
+                  || exists(tombstonePath(owner, generation, 'daily_constants',
+                       resource.data.entity_key[0:36]))))
+        );
+      }
+    }
+
+    match /owners/{owner}/backups/{backupId} {
+      allow read: if isOwner(owner);
+      allow create: if isOwner(owner)
+        && isValidBackupManifest(backupId, request.resource.data)
+        && request.resource.data.status == 'Preparing'
+        && isNullOrAbsent(request.resource.data, 'completed_at');
+      allow update: if isOwner(owner)
+        && isValidBackupManifest(backupId, request.resource.data)
+        && isValidBackupTransition();
+      // Client must delete all chunks subcollection docs before deleting the manifest.
+      allow delete: if isOwner(owner)
+        && resource.data.status in ['Deleting', 'Failed'];
+
+      match /chunks/{chunkId} {
+        allow read: if isOwner(owner);
+        allow create: if isOwner(owner)
+          && isValidId(chunkId, 128)
+          && get(backupPath(owner, backupId)) != null
+          && get(backupPath(owner, backupId)).data.status == 'Uploading'
+          && isValidBackupChunk(request.resource.data);
+        allow update: if isOwner(owner)
+          && isValidId(chunkId, 128)
+          && get(backupPath(owner, backupId)) != null
+          && get(backupPath(owner, backupId)).data.status == 'Uploading'
+          && isValidBackupChunk(request.resource.data)
+          && request.resource.data.chunk_index == resource.data.chunk_index;
+        allow delete: if isOwner(owner) && (
+          get(backupPath(owner, backupId)) == null
+          || get(backupPath(owner, backupId)).data.status in ['Deleting', 'Failed']
+        );
+      }
+    }
+
+    match /owners/{owner}/clock_probe/{probeId} {
+      allow read: if isOwner(owner);
+      allow create, update: if isOwner(owner)
+        && isValidId(probeId, 128)
+        && hasExactSchema(request.resource.data, ['server_time'], ['server_time'])
+        && request.resource.data.server_time == request.time;
+      allow delete: if isOwner(owner);
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

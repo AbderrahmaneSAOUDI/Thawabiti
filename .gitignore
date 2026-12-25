@@ -33,6 +33,7 @@ doc/api/
 /.agents/state/
 /app/android/app/src/prod/res/values/firebase_local_config.xml
 /google-services.json
+/security/firestore.rules.local
 __pycache__/
 
 # Private SQLite files, journals and sidecars
