@@ -2,6 +2,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/localization/generated/app_localizations.dart';
+import '../../../shared/widgets/c_glass_surface.dart';
 import '../services/statistics.dart';
 
 /// Presentation data comes from existing derived statistics, not stored totals.
@@ -26,14 +27,14 @@ final class StatisticsOverview extends StatelessWidget {
     String rate(double? value) =>
         value == null ? labels.statisticsNoRate : percent.format(value / 100);
     return ListView(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsetsDirectional.all(20),
       children: [
         Text(
           labels.statisticsTitle,
           style: Theme.of(context).textTheme.headlineMedium,
         ),
         const SizedBox(height: 16),
-        Card(
+        GlassCard(
           child: ListTile(
             title: Text(labels.overallRate),
             subtitle: Text(
@@ -43,9 +44,9 @@ final class StatisticsOverview extends StatelessWidget {
         ),
         if (entries.isEmpty) Text(labels.statisticsNoData),
         for (final entry in entries)
-          Card(
+          GlassCard(
             child: Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsetsDirectional.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

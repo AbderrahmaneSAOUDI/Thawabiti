@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/localization/generated/app_localizations.dart';
+import '../../../shared/widgets/c_glass_surface.dart';
 import '../services/schedule_resolver.dart';
 import '../services/completion_evaluator.dart';
 import '../services/weekly_quota_evaluator.dart';
@@ -35,6 +36,7 @@ final class _LocalPreviewShellState extends State<LocalPreviewShell> {
   Widget build(BuildContext context) {
     final labels = AppLocalizations.of(context);
     final scaler = MediaQuery.textScalerOf(context);
+    final noticeStyle = Theme.of(context).textTheme.bodySmall;
     final schedules = widget.snapshot.schedules.values;
     final page = switch (selected) {
       0 => TodayOverview(
@@ -43,7 +45,7 @@ final class _LocalPreviewShellState extends State<LocalPreviewShell> {
         weeklyResults: widget.weeklyResults,
       ),
       1 => ListView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsetsDirectional.all(20),
         children: [
           Text(
             labels.constantsTitle,
@@ -51,7 +53,7 @@ final class _LocalPreviewShellState extends State<LocalPreviewShell> {
           ),
           if (schedules.isEmpty) Text(labels.noConstants),
           for (final schedule in schedules)
-            Card(
+            GlassCard(
               child: ListTile(
                 title: Text(schedule.constant.name),
                 subtitle: Text(switch (widget.snapshot.time.trustedNow == null
@@ -71,39 +73,63 @@ final class _LocalPreviewShellState extends State<LocalPreviewShell> {
       3 => StatisticsOverview(entries: widget.statistics),
       _ => Center(child: Text(labels.sectionInProgress)),
     };
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(labels.appTitle),
-        actions: [if (widget.action != null) widget.action!],
-        toolbarHeight: scaler.scale(kToolbarHeight),
-        bottom: PreferredSize(
-          preferredSize: Size.fromHeight(scaler.scale(24)),
-          child: Text(labels.previewNotice),
+    return GlassBackdrop(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: GlassAppBar(
+          title: Text(labels.appTitle),
+          actions: [if (widget.action != null) widget.action!],
+          toolbarHeight: scaler.scale(kToolbarHeight).clamp(kToolbarHeight, 96),
         ),
-      ),
-      body: page,
-      bottomNavigationBar: NavigationBar(
-        height: scaler.scale(80),
-        selectedIndex: selected,
-        onDestinationSelected: (index) => setState(() => selected = index),
-        destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.today),
-            label: labels.todayTitle,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.list_alt),
-            label: labels.constantsTitle,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.history),
-            label: labels.historyTitle,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.bar_chart),
-            label: labels.statisticsTitle,
-          ),
-        ],
+        body: Column(
+          children: [
+            GlassSurface(
+              margin: const EdgeInsetsDirectional.fromSTEB(12, 8, 12, 0),
+              padding: const EdgeInsetsDirectional.symmetric(
+                horizontal: 12,
+                vertical: 6,
+              ),
+              borderRadius: BorderRadius.circular(14),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxHeight: 96),
+                child: SingleChildScrollView(
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: Text(
+                      labels.previewNotice,
+                      style: noticeStyle,
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Expanded(child: page),
+          ],
+        ),
+        bottomNavigationBar: GlassNavigationBar(
+          height: scaler.scale(80).clamp(80, 112),
+          selectedIndex: selected,
+          onDestinationSelected: (index) => setState(() => selected = index),
+          destinations: [
+            NavigationDestination(
+              icon: const Icon(Icons.today),
+              label: labels.todayTitle,
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.list_alt),
+              label: labels.constantsTitle,
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.history),
+              label: labels.historyTitle,
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.bar_chart),
+              label: labels.statisticsTitle,
+            ),
+          ],
+        ),
       ),
     );
   }

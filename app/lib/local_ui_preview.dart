@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/preferences/display_preferences.dart';
+import 'core/theme/glass_theme.dart';
+import 'shared/widgets/c_glass_surface.dart';
 
 import 'core/localization/generated/app_localizations.dart';
 import 'core/time/logical_calendar.dart';
@@ -140,14 +142,13 @@ final class _SyntheticPreviewAppState extends State<SyntheticPreviewApp> {
     supportedLocales: AppLocalizations.supportedLocales,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     themeMode: preferences.theme,
-    theme: ThemeData(
-      useMaterial3: true,
-      colorSchemeSeed: const Color(0xFF047857),
+    theme: buildThawabitiTheme(
+      brightness: Brightness.light,
+      glass: preferences.glass,
     ),
-    darkTheme: ThemeData(
-      useMaterial3: true,
-      colorSchemeSeed: const Color(0xFF047857),
+    darkTheme: buildThawabitiTheme(
       brightness: Brightness.dark,
+      glass: preferences.glass,
     ),
     home: Builder(
       builder: (context) {
@@ -188,6 +189,11 @@ final class _SyntheticPreviewAppState extends State<SyntheticPreviewApp> {
                   ),
                 ],
                 icon: const Icon(Icons.palette_outlined),
+              ),
+              GlassLevelMenu(
+                value: preferences.glass,
+                onSelected: (glass) =>
+                    update(preferences.copyWith(glass: glass)),
               ),
             ],
           ),

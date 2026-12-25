@@ -3,6 +3,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/time/logical_calendar.dart';
+import '../../../shared/widgets/c_glass_surface.dart';
 import '../models/mod_daily_record.dart';
 import '../models/mod_measurement.dart';
 import '../services/daily_constants_service.dart';
@@ -151,7 +152,7 @@ final class _LocalHistoryState extends State<LocalHistory> {
             ? date!
             : today;
         return ListView(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsetsDirectional.all(20),
           children: [
             Text(
               labels.historyTitle,
@@ -233,7 +234,7 @@ final class _LocalHistoryState extends State<LocalHistory> {
                                   ? labels.abstinenceViolation
                                   : labels.historyNoViolation,
                           };
-                    return Card(
+                    return GlassCard(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [

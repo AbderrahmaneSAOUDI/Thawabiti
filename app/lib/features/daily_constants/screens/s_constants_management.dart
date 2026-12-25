@@ -5,6 +5,7 @@ import 'package:uuid/uuid.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/time/mod_recurrence.dart';
 import '../../../core/time/logical_calendar.dart';
+import '../../../shared/widgets/c_glass_surface.dart';
 import '../models/mod_constant_change.dart';
 import '../models/mod_daily_constant.dart';
 import '../models/mod_measurement.dart';
@@ -314,100 +315,118 @@ final class _ConstantsManagementState extends State<ConstantsManagement> {
   @override
   Widget build(BuildContext context) {
     final labels = AppLocalizations.of(context);
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(labels.constantsTitle),
-        actions: [
-          TextButton(
-            onPressed: () => setState(() => archived = !archived),
-            child: Text(archived ? labels.showCurrent : labels.showArchived),
-          ),
-        ],
+    final nested = GlassBackdrop.hasAncestor(context);
+    final title = Text(labels.constantsTitle);
+    final actions = [
+      TextButton(
+        onPressed: () => setState(() => archived = !archived),
+        child: Text(archived ? labels.showCurrent : labels.showArchived),
       ),
-      body: FutureBuilder<ScheduleSnapshot>(
-        future: constants,
-        builder: (context, snapshot) {
-          if (snapshot.hasError) {
-            return Center(child: Text(labels.storageUnavailable));
-          }
-          if (!snapshot.hasData) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          final data = snapshot.requireData;
-          final instant = data.time.trustedNow;
-          final values = data.schedules.values.where((schedule) {
-            if (instant == null) return !archived;
-            return (schedule.resolveLifecycle(instant) ==
-                    LifecycleState.archived) ==
-                archived;
-          }).toList();
-          if (values.isEmpty) return Center(child: Text(labels.noConstants));
-          return ListView.builder(
-            itemCount: values.length,
-            itemBuilder: (context, index) {
-              final schedule = values[index];
-              final constant = schedule.constant;
-              final state = instant == null
-                  ? null
-                  : schedule.resolveLifecycle(instant);
-              return ListTile(
-                leading: ConstantIcon(
-                  iconKey: constant.iconKey,
-                  colorKey: constant.colorKey,
-                ),
-                title: Text(constant.name),
-                subtitle: Text(switch (state) {
-                  LifecycleState.active => labels.lifecycleActive,
-                  LifecycleState.paused => labels.lifecyclePaused,
-                  LifecycleState.archived => labels.lifecycleArchived,
-                  null => labels.lifecycleUnknown,
-                }),
-                onTap: saving ? null : () => editDetails(constant),
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    IconButton(
-                      onPressed: saving ? null : () => editCriteria(constant),
-                      tooltip: labels.editCriteria,
-                      icon: const Icon(Icons.tune),
+    ];
+    return GlassBackdrop(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: nested
+            ? AppBar(
+                title: title,
+                actions: actions,
+                backgroundColor: Colors.transparent,
+                elevation: 0,
+                scrolledUnderElevation: 0,
+              )
+            : GlassAppBar(title: title, actions: actions),
+        body: FutureBuilder<ScheduleSnapshot>(
+          future: constants,
+          builder: (context, snapshot) {
+            if (snapshot.hasError) {
+              return Center(child: Text(labels.storageUnavailable));
+            }
+            if (!snapshot.hasData) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            final data = snapshot.requireData;
+            final instant = data.time.trustedNow;
+            final values = data.schedules.values.where((schedule) {
+              if (instant == null) return !archived;
+              return (schedule.resolveLifecycle(instant) ==
+                      LifecycleState.archived) ==
+                  archived;
+            }).toList();
+            if (values.isEmpty) return Center(child: Text(labels.noConstants));
+            return ListView.builder(
+              padding: const EdgeInsetsDirectional.only(top: 8, bottom: 88),
+              itemCount: values.length,
+              itemBuilder: (context, index) {
+                final schedule = values[index];
+                final constant = schedule.constant;
+                final state = instant == null
+                    ? null
+                    : schedule.resolveLifecycle(instant);
+                return GlassCard(
+                  margin: const EdgeInsetsDirectional.fromSTEB(16, 4, 16, 4),
+                  child: ListTile(
+                    leading: ConstantIcon(
+                      iconKey: constant.iconKey,
+                      colorKey: constant.colorKey,
                     ),
-                    PopupMenuButton<LifecycleState>(
-                      enabled: !saving && state != null,
-                      onSelected: (target) => changeLifecycle(constant, target),
-                      itemBuilder: (context) => [
-                        if (state == LifecycleState.active)
-                          PopupMenuItem(
-                            value: LifecycleState.paused,
-                            child: Text(labels.pauseConstant),
-                          ),
-                        if (state == LifecycleState.paused)
-                          PopupMenuItem(
-                            value: LifecycleState.active,
-                            child: Text(labels.resumeConstant),
-                          ),
-                        if (state == LifecycleState.archived)
-                          PopupMenuItem(
-                            value: LifecycleState.active,
-                            child: Text(labels.reactivateConstant),
-                          ),
-                        if (state != LifecycleState.archived)
-                          PopupMenuItem(
-                            value: LifecycleState.archived,
-                            child: Text(labels.archiveConstant),
-                          ),
+                    title: Text(constant.name),
+                    subtitle: Text(switch (state) {
+                      LifecycleState.active => labels.lifecycleActive,
+                      LifecycleState.paused => labels.lifecyclePaused,
+                      LifecycleState.archived => labels.lifecycleArchived,
+                      null => labels.lifecycleUnknown,
+                    }),
+                    onTap: saving ? null : () => editDetails(constant),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          onPressed: saving
+                              ? null
+                              : () => editCriteria(constant),
+                          tooltip: labels.editCriteria,
+                          icon: const Icon(Icons.tune),
+                        ),
+                        PopupMenuButton<LifecycleState>(
+                          enabled: !saving && state != null,
+                          onSelected: (target) =>
+                              changeLifecycle(constant, target),
+                          itemBuilder: (context) => [
+                            if (state == LifecycleState.active)
+                              PopupMenuItem(
+                                value: LifecycleState.paused,
+                                child: Text(labels.pauseConstant),
+                              ),
+                            if (state == LifecycleState.paused)
+                              PopupMenuItem(
+                                value: LifecycleState.active,
+                                child: Text(labels.resumeConstant),
+                              ),
+                            if (state == LifecycleState.archived)
+                              PopupMenuItem(
+                                value: LifecycleState.active,
+                                child: Text(labels.reactivateConstant),
+                              ),
+                            if (state != LifecycleState.archived)
+                              PopupMenuItem(
+                                value: LifecycleState.archived,
+                                child: Text(labels.archiveConstant),
+                              ),
+                          ],
+                        ),
                       ],
                     ),
-                  ],
-                ),
-              );
-            },
-          );
-        },
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: saving ? null : create,
-        icon: const Icon(Icons.add),
-        label: Text(labels.createConstant),
+                  ),
+                );
+              },
+            );
+          },
+        ),
+        floatingActionButton: FloatingActionButton.extended(
+          onPressed: saving ? null : create,
+          icon: const Icon(Icons.add),
+          label: Text(labels.createConstant),
+        ),
       ),
     );
   }

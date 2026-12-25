@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 
 import '../../../core/localization/generated/app_localizations.dart';
+import '../../../shared/widgets/c_glass_surface.dart';
 import '../services/schedule_resolver.dart';
 import '../widgets/c_constant_icon.dart';
 import '../services/completion_evaluator.dart';
@@ -55,7 +56,7 @@ final class TodayOverview extends StatelessWidget {
       (day.belongsToQuota ? weekly : daily).add(item);
     }
     return ListView(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsetsDirectional.all(20),
       children: [
         Text(
           labels.todayTitle,
@@ -169,7 +170,7 @@ final class _ResultCard extends StatelessWidget {
         '${labels.weeklyProgress}: ${number.format(weekly.completedDays)} / ${number.format(weekly.effectiveQuota)}',
       if (daily?.abstinenceWarning == true) labels.abstinenceWarning,
     ];
-    return Card(
+    return GlassCard(
       child: ListTile(
         leading: ConstantIcon(iconKey: item.iconKey, colorKey: item.colorKey),
         title: Text(item.name),

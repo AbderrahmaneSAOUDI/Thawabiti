@@ -152,5 +152,9 @@
   "iconHeart": "Heart",
   "iconFitness": "Fitness",
   "iconWater": "Water",
-  "iconStar": "Star"
+  "iconStar": "Star",
+  "glassLevel": "Glass level",
+  "glassFull": "Full Glass",
+  "glassReduced": "Reduced Glass",
+  "glassSolid": "Solid"
 }

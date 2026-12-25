@@ -386,3 +386,12 @@ Android logs show that the restored application was launched before the changed 
 ### AIM-03 — isolated Android workspace, 2026-12-25
 
 On Redmi Note 8 Pro, `scripts/run_android_integration.py` ran `integration_test/local_workspace_phone_test.dart` using the isolated `com.saoudi.thawabiti.integration` flavor, version `1.30.121+1`: one test passed. It entered a synthetic Count total, closed and reopened a temporary SQLite file, and verified the total in Today and History. The personal package was absent before and after that run. This is automated synthetic evidence, not real personal-data acceptance, authentication, synchronization, or an offline test. The debug-only in-memory preview APK for `1.30.121+1` was installed separately after the test; its facts are temporary.
+
+### AIM-03 — color/icon creation and adaptive glass verification, 2026-12-25
+
+- `constants_management_test.dart` passed 13/13, covering color and icon selection during creation (Arabic RTL) and editing (without replacing criteria), plus persistence in SQLite and rendering via `ConstantIcon`.
+- `display_preferences_test.dart` verified defaults, round-trip persistence for `GlassLevel` (`full`, `reduced`, `solid`), rapid writes, legacy JSON fallback without `'glass'`, and invalid values.
+- `synthetic_settings_test.dart` verified immediate locale, theme and glass level switching, reopening persistence, isolated preference key, and absence of `BackdropFilter` in `Solid`.
+- `glass_matrix_test.dart` verified `GlassTheme.lerp`/`copyWith`, all 12 combinations (`ar`/`en` × `Light`/`Dark` × `Full`/`Reduced`/`Solid`) across all four tabs of `LocalWorkspace` without mutating stored domain data, `System` theme following platform brightness, and narrow-viewport (`320×640`) `2×` text rendering without overflow after capping bar heights and scrolling the notice banner.
+- Full `flutter analyze` found 0 issues, and full `flutter test --reporter=expanded` passed **255/255** VM tests.
+- Pending on hardware: no Android phone was connected (`flutter devices` listed Linux and Chrome only), so `app/integration_test/constants_management_test.dart` and physical Redmi Note 8 Pro / Android 11 glass performance and visual checks (`SDD-04-O`/`SDD-04-P`) remain pending. Local Noto Sans Arabic/Noto Sans fonts are not yet bundled.

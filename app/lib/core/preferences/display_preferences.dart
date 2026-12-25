@@ -3,21 +3,30 @@ import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// Adaptive Liquid Glass intensity levels (SDD-04-O).
+enum GlassLevel { full, reduced, solid }
+
 /// Display preferences are independent from the daily constants database.
 final class DisplayPreferences {
   const DisplayPreferences({
     this.language = 'ar',
     this.theme = ThemeMode.system,
+    this.glass = GlassLevel.full,
   });
 
   final String language;
   final ThemeMode theme;
+  final GlassLevel glass;
 
-  DisplayPreferences copyWith({String? language, ThemeMode? theme}) =>
-      DisplayPreferences(
-        language: language ?? this.language,
-        theme: theme ?? this.theme,
-      );
+  DisplayPreferences copyWith({
+    String? language,
+    ThemeMode? theme,
+    GlassLevel? glass,
+  }) => DisplayPreferences(
+    language: language ?? this.language,
+    theme: theme ?? this.theme,
+    glass: glass ?? this.glass,
+  );
 
   static DisplayPreferences decode(String? value) {
     if (value == null) return const DisplayPreferences();
@@ -26,18 +35,28 @@ final class DisplayPreferences {
       if (json is! Map<String, dynamic>) return const DisplayPreferences();
       final language = json['language'];
       final theme = json['theme'];
+      final glass = json['glass'];
       return DisplayPreferences(
         language: language == 'en' ? 'en' : 'ar',
         theme:
             ThemeMode.values.where((mode) => mode.name == theme).firstOrNull ??
             ThemeMode.system,
+        glass:
+            GlassLevel.values
+                .where((level) => level.name == glass)
+                .firstOrNull ??
+            GlassLevel.full,
       );
     } on FormatException {
       return const DisplayPreferences();
     }
   }
 
-  String encode() => jsonEncode({'language': language, 'theme': theme.name});
+  String encode() => jsonEncode({
+    'language': language,
+    'theme': theme.name,
+    'glass': glass.name,
+  });
 }
 
 /// Serialize writes so rapid changes cannot restore an older selection.

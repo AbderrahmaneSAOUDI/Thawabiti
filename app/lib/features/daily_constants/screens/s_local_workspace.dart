@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/localization/generated/app_localizations.dart';
+import '../../../shared/widgets/c_glass_surface.dart';
 import '../services/daily_constants_service.dart';
 import 's_constants_management.dart';
 import 's_local_history.dart';
@@ -35,6 +36,8 @@ final class _LocalWorkspaceState extends State<LocalWorkspace> {
   @override
   Widget build(BuildContext context) {
     final labels = AppLocalizations.of(context);
+    final scaler = MediaQuery.textScalerOf(context);
+    final noticeStyle = Theme.of(context).textTheme.bodySmall;
     final page = switch (selected) {
       0 => LocalToday(service: widget.service),
       1 => ConstantsManagement(service: widget.service),
@@ -52,45 +55,64 @@ final class _LocalWorkspaceState extends State<LocalWorkspace> {
         },
       ),
     };
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(labels.appTitle),
-        actions: widget.actions,
-        bottom: widget.notice == null
-            ? null
-            : PreferredSize(
-                preferredSize: const Size.fromHeight(48),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 6,
+    return GlassBackdrop(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: GlassAppBar(
+          title: Text(labels.appTitle),
+          actions: widget.actions,
+          toolbarHeight: scaler.scale(kToolbarHeight).clamp(kToolbarHeight, 96),
+        ),
+        body: Column(
+          children: [
+            if (widget.notice != null)
+              GlassSurface(
+                margin: const EdgeInsetsDirectional.fromSTEB(12, 8, 12, 0),
+                padding: const EdgeInsetsDirectional.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
+                borderRadius: BorderRadius.circular(14),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxHeight: 96),
+                  child: SingleChildScrollView(
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: Text(
+                        widget.notice!,
+                        style: noticeStyle,
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
                   ),
-                  child: Text(widget.notice!, textAlign: TextAlign.center),
                 ),
               ),
-      ),
-      body: page,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: selected,
-        onDestinationSelected: (index) => setState(() => selected = index),
-        destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.today),
-            label: labels.todayTitle,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.list_alt),
-            label: labels.constantsTitle,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.history),
-            label: labels.historyTitle,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.bar_chart),
-            label: labels.statisticsTitle,
-          ),
-        ],
+            Expanded(child: page),
+          ],
+        ),
+        bottomNavigationBar: GlassNavigationBar(
+          height: scaler.scale(80).clamp(80, 112),
+          selectedIndex: selected,
+          onDestinationSelected: (index) => setState(() => selected = index),
+          destinations: [
+            NavigationDestination(
+              icon: const Icon(Icons.today),
+              label: labels.todayTitle,
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.list_alt),
+              label: labels.constantsTitle,
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.history),
+              label: labels.historyTitle,
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.bar_chart),
+              label: labels.statisticsTitle,
+            ),
+          ],
+        ),
       ),
     );
   }

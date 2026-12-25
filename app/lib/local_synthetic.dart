@@ -6,10 +6,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'core/database/local_database.dart';
 import 'core/localization/generated/app_localizations.dart';
 import 'core/preferences/display_preferences.dart';
+import 'core/theme/glass_theme.dart';
 import 'core/time/clock.dart';
 import 'features/daily_constants/repositories/daily_constants_repository.dart';
 import 'features/daily_constants/screens/s_local_workspace.dart';
 import 'features/daily_constants/services/daily_constants_service.dart';
+import 'shared/widgets/c_glass_surface.dart';
 
 /// Debug-only, in-memory data. This entry point never opens the personal store.
 Future<void> main() async {
@@ -75,14 +77,13 @@ final class _SyntheticWorkspaceAppState extends State<SyntheticWorkspaceApp> {
     locale: Locale(preferences.language),
     supportedLocales: AppLocalizations.supportedLocales,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
-    theme: ThemeData(
-      useMaterial3: true,
-      colorSchemeSeed: const Color(0xff008b68),
+    theme: buildThawabitiTheme(
+      brightness: Brightness.light,
+      glass: preferences.glass,
     ),
-    darkTheme: ThemeData(
-      useMaterial3: true,
+    darkTheme: buildThawabitiTheme(
       brightness: Brightness.dark,
-      colorSchemeSeed: const Color(0xff008b68),
+      glass: preferences.glass,
     ),
     themeMode: preferences.theme,
     home: Builder(
@@ -121,6 +122,11 @@ final class _SyntheticWorkspaceAppState extends State<SyntheticWorkspaceApp> {
                   ),
                 ],
                 icon: const Icon(Icons.palette_outlined),
+              ),
+              GlassLevelMenu(
+                value: preferences.glass,
+                onSelected: (glass) =>
+                    update(preferences.copyWith(glass: glass)),
               ),
             ],
           ),

@@ -152,5 +152,9 @@
   "iconHeart": "قلب",
   "iconFitness": "رياضة",
   "iconWater": "ماء",
-  "iconStar": "نجمة"
+  "iconStar": "نجمة",
+  "glassLevel": "مستوى الزجاج",
+  "glassFull": "زجاج كامل",
+  "glassReduced": "زجاج مخفف",
+  "glassSolid": "صلب"
 }
