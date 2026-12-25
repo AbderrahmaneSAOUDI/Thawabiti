@@ -548,4 +548,95 @@ void main() {
     expect(await dbBad.select(dbBad.syncOutbox).get(), hasLength(1));
     await dbBad.close();
   });
+
+  test('initial backup restore rolls back restored rows atomically if staging beginInitialization fails', () async {
+    final seedDb = await LocalDatabase.open(NativeDatabase.memory());
+    final seedRepo = DailyConstantsRepository(seedDb);
+    final seedAuth = OwnerAuthService(FakeGateway());
+    final seedCloud = FakeCloudRepository(serverTime: now);
+    await DeviceOnboardingService(
+      auth: seedAuth,
+      cloud: seedCloud,
+      init: DeviceInitService(seedDb),
+      clock: TestClock(now),
+    ).signInAndInitialize(approvedOwnerUid: 'synthetic-owner');
+    await seedRepo.insertConstant(fixture(), LocalOperation('seed-atomic'));
+    final seedEngine = SyncEngine(
+      auth: seedAuth,
+      cloud: seedCloud,
+      store: SyncStore(seedDb, seedRepo),
+      clock: TestClock(now),
+    );
+    expect(
+      (await seedEngine.synchronize(approvedOwnerUid: 'synthetic-owner'))
+          .status,
+      SyncCycleStatus.completed,
+    );
+    final captured = await BackupService.captureLocalSnapshot(
+      seedDb,
+      sourceGeneration: seedCloud.state!.activeGeneration,
+      sourceRevision: seedCloud.state!.cloudRevision,
+      createdAt: now,
+    );
+    await seedDb.close();
+
+    final futureBoundary = midnight + 5 * Duration.millisecondsPerDay;
+    final snapWithFutureCp = BackupSnapshot(
+      sourceGeneration: captured.sourceGeneration,
+      sourceRevision: captured.sourceRevision,
+      createdAt: now,
+      constants: captured.constants,
+      criteriaVersions: captured.criteriaVersions,
+      dailyRecords: captured.dailyRecords,
+      dailyExcuses: captured.dailyExcuses,
+      lifecycleTransitions: captured.lifecycleTransitions,
+      timeCheckpoint: {'id': 1, 'accepted_through': futureBoundary},
+      tombstones: captured.tombstones,
+    );
+    final gen = seedCloud.state!.activeGeneration;
+    final rev = seedCloud.state!.cloudRevision;
+    seedCloud.state = SyncStateSnapshot(
+      activeGeneration: gen,
+      cloudRevision: rev,
+      minAvailableRevision: rev,
+      cloudSchemaVersion: 1,
+      syncProtocolVersion: 1,
+      maintenanceState: MaintenanceState.idle,
+      updatedAt: now,
+    );
+    final backupCloud = FakeBackupCloud();
+    await BackupService(backupCloud).createCloudBackup(
+      type: BackupType.manual,
+      snapshot: snapWithFutureCp,
+      appVersion: '1.30.137',
+      storageUtilization: 0.05,
+    );
+
+    final db = await LocalDatabase.open(NativeDatabase.memory());
+    final init = DeviceInitService(db);
+    expect(
+      await DeviceOnboardingService(
+        auth: seedAuth,
+        cloud: seedCloud,
+        init: init,
+        clock: TestClock(now),
+        syncEngine: SyncEngine(
+          auth: seedAuth,
+          cloud: seedCloud,
+          store: SyncStore(db, DailyConstantsRepository(db)),
+          clock: TestClock(now),
+        ),
+        backupCloud: backupCloud,
+        targetDb: db,
+      ).signInAndInitialize(approvedOwnerUid: 'synthetic-owner'),
+      OnboardingOutcome.clockContradiction,
+    );
+    expect(await db.select(db.dailyConstants).get(), isEmpty);
+    expect(await db.select(db.timeCheckpoint).get(), isEmpty);
+    final pending = await init.loadPendingState();
+    expect(pending.ownerUid, isNull);
+    expect(pending.currentGeneration, isNull);
+    expect(pending.initializedAt, isNull);
+    await db.close();
+  });
 }

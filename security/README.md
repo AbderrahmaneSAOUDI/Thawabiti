@@ -10,10 +10,10 @@
   - Includes optional immutable `logical_week` (`YYYY-MM-DD`, real calendar date check via `logicalDateStartMs`, weekly backups only) and preserves `Preparing|Uploading|Verifying -> Failed -> delete` cleanup lifecycle.
 
 ## 2. Target Firebase Project & Zero-Cost Confirmation
-- **Project ID:** `thawabiti-personal`
-- **Database:** `(default)` Firestore Native Standard, region `europe-west1`, `freeTier=true`, PITR disabled.
-- **Billing / Plan:** Verified at provisioning as `billingEnabled=false` (unlinked, zero storage buckets, Spark-only / Zero-Cost & No-Billing). Note: `gcloud` is not installed on this workstation, so the owner must re-verify `billingEnabled=false` in Firebase/GCP Console immediately before rules deployment.
-- **Android Registration:** `com.saoudi.thawabiti` registered with debug SHA-1 `d7803b09cf53fe8e90ddb939893970c92df86a7e`.
+- **Project ID:** `thawabiti-personal` (`879152017779`)
+- **Database (live `firebase` CLI read-only verified 2026-12-25):** `(default)` `FIRESTORE_NATIVE`, `STANDARD`, location `europe-west1`, `freeTier: true`, `POINT_IN_TIME_RECOVERY_DISABLED`, `DELETE_PROTECTION_DISABLED`.
+- **Registered Android App (live `firebase` CLI read-only verified 2026-12-25):** Sole app `Thawabiti Android` (`com.saoudi.thawabiti`), debug SHA-1 `d7803b09cf53fe8e90ddb939893970c92df86a7e` (matches local APK signer).
+- **Billing / Plan:** Verified at provisioning as `billingEnabled=false` (unlinked, zero storage buckets, Spark-only). Firebase CLI does not expose `billingEnabled` (and `gcloud` is intentionally not installed); owner to confirm **Spark Plan / no linked billing account** at `https://console.firebase.google.com/project/thawabiti-personal/usage/details` before rules deployment.
 - **Approved Owner Identity:** Private local file `.agents/state/approved-owner-firebase-uid` is present (`mode 0600`, `28` bytes, gitignored, never printed or committed). Re-approval of the already approved Google account is **not** requested.
 
 ## 3. Verified Security & Quality Results
@@ -27,7 +27,7 @@
   - Backup lifecycle (`Preparing -> Uploading -> Verifying -> Complete|Failed -> Deleting`), `logical_week` validation & immutability, `Preparing -> Deleting` rejected, `Preparing -> Failed -> delete` allowed, `<= 256 KiB` chunk cap (`data.size() <= 350000`), chunk-before-manifest delete.
   - Lookup budget: `<= 7` unique lookups per single-doc eval (limit 10), `<= 7` per 4-doc atomic batch (limit 20).
 - `flutter analyze` — **0 issues**.
-- `flutter test --reporter=expanded` — **283/283 passed** (includes crash-safe two-phase `beginInitialization` -> sync/restore -> `markInitialized`, `ownerMismatch` enforced before readiness, resume without duplicate ops, strict `sourceGeneration`/`sourceRevision` verification across snapshot/manifest/cloud state, existing local data/outbox overwrite protection, `BackupService` concurrency lock, `GoogleFirebaseGateway` + `firestoreInstanceProvider` fail-closed `THAWABITI_FIREBASE_CONFIGURED` guard even if `Firebase.apps` is pre-populated).
+- `flutter test --reporter=expanded` — **284/284 passed** (latest run on `1.30.137+1`; adds atomic SQLite rollback test proving `applyValidatedSnapshot` + `beginInitialization` revert completely together on failure, plus crash-safe two-phase init, `ownerMismatch` enforced before readiness, resume without duplicate ops, strict `sourceGeneration`/`sourceRevision` verification, existing local data/outbox overwrite protection, `BackupService` concurrency lock, and fail-closed `THAWABITI_FIREBASE_CONFIGURED` guard even if `Firebase.apps` is pre-populated).
 - Isolated Android integration run (`1.30.136+1`, phone `79ofdilbz995kbir` connected, `com.saoudi.thawabiti` NOT installed before/after):
   - `assembleIntegrationDebug` built cleanly (`43.5s`), **blocked at install** by MIUI USB dialog (`Failure [INSTALL_FAILED_USER_RESTRICTED: Install canceled by user]`). `Post-check PASSED`. Re-run `python3 scripts/run_android_integration.py -d 79ofdilbz995kbir --target integration_test/final_readiness_phone_test.dart` while keeping the phone unlocked and accepting the USB install prompt.
   - Earlier verified isolated Android run (`1.30.134+1`, Redmi Note 8 Pro): `cloud_firestore_emulator_test.dart` passed `1/1`, `constants_management_test.dart` passed `1/1`, `Argon2id` production benchmark `849 ms`.

@@ -168,13 +168,36 @@ final class DeviceOnboardingService {
           return OnboardingOutcome.requiresBackupRecovery;
         }
         await RestoreService.validateSnapshotInMemory(snapshot);
-        await RestoreService.applyValidatedSnapshot(
-          db,
-          snapshot,
-          preserveCheckpoint: true,
-        );
+        // Apply restored rows and Phase 1 staging metadata in one SQLite
+        // transaction so a crash or failure cannot leave restored rows without
+        // generation, owner, or recovery cursor metadata.
+        await db.transaction(() async {
+          await RestoreService.applyValidatedSnapshot(
+            db,
+            snapshot,
+            preserveCheckpoint: true,
+          );
+          await DeviceInitService(db).beginInitialization(
+            approvedOwnerUid: approvedOwnerUid,
+            generation: state.activeGeneration,
+            initialRevision: chosen.sourceRevision,
+            clock: _clock,
+          );
+        });
         startRevision = chosen.sourceRevision;
+        // Phase 1 metadata was already committed atomically with the snapshot.
+        final committed = await _init.loadPendingState();
+        if (committed.ownerUid == approvedOwnerUid &&
+            committed.currentGeneration == state.activeGeneration &&
+            committed.initializedAt == null) {
+          startRevision = committed.lastPulledRevision;
+        }
       }
+
+      final afterRestore = await _init.loadPendingState();
+      final stagedSameGen =
+          afterRestore.ownerUid == approvedOwnerUid &&
+          afterRestore.currentGeneration == state.activeGeneration;
 
       if (pending.currentGeneration != null &&
           !resumingSameGen &&
@@ -190,9 +213,9 @@ final class DeviceOnboardingService {
 
       // Phase 1: persist staging metadata without setting initializedAt so a
       // crash or kill before sync finishes keeps LocalWorkspace locked.
-      if (!resumingSameGen ||
-          pending.initializedAt != null ||
-          startRevision > pending.lastPulledRevision) {
+      if (!stagedSameGen ||
+          afterRestore.initializedAt != null ||
+          startRevision > afterRestore.lastPulledRevision) {
         await _init.beginInitialization(
           approvedOwnerUid: approvedOwnerUid,
           generation: state.activeGeneration,
