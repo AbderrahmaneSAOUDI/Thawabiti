@@ -30,9 +30,9 @@
 //   Active write contract (maintenance_state == 'Idle' && generation == active_generation):
 //     Every domain create/update must be committed atomically in the same batch/transaction as:
 //       1) a NEW sync_operations/{last_operation_id} document (!exists before, existsAfter after)
-//          with matching data_generation, cloud_revision == old + 1, operation_type != 'delete',
-//          and matching (entity_type, entity_key) (or parent daily_constants for
-//          criteria_versions / lifecycle_transitions created/edited with their constant);
+//          with matching data_generation, cloud_revision == old + 1, operation_type != 'delete'
+//          (and != 'cancel' for criteria_versions), and matching (entity_type, entity_key) (or parent
+//          daily_constants for criteria_versions / lifecycle_transitions created/edited with their constant);
 //       2) an update to sync_state/current setting cloud_revision = old + 1;
 //       3) no daily_constants tombstone at tombstones/daily_constants__{constant_id} after commit.
 //   Staging write contract (maintenance_state == 'Restoring' && generation == staging_generation
@@ -78,6 +78,11 @@
 //     - updated_at: int UTC ms (required)
 //     - last_operation_id: string (required, 1..128)
 //     - entity_revision: int | null (optional, 0..9007199254740991, monotonic on update)
+//   Delete (active): allowed when tombstones/daily_constants__{constant_id} existsAfter, OR
+//     for pending future versions (version_no > 1 only) atomically with a NEW
+//     tombstones/criteria_versions__{docId}__{nextRev} + NEW sync_operations/{opId}
+//     (operation_type in ['cancel', 'delete']) + sync_state/current cloud_revision + 1.
+//     Initial version_no == 1 is never deletable outside constant-cascade cleanup.
 //
 // Collection: daily_records
 //   Document ID: {constant_id}__{logical_date} (YYYY-MM-DD >= 0001-01-01)
@@ -95,7 +100,7 @@
 //     - last_operation_id: string (required, 1..128)
 //     - entity_revision: int | null (optional, 0..9007199254740991, monotonic on update)
 //   Delete (active): allowed when tombstones/daily_constants__{constant_id} existsAfter, OR
-//     atomically with a NEW tombstones/daily_records__{docId} + NEW sync_operations/{opId}
+//     atomically with a NEW tombstones/daily_records__{docId}__{nextRev} + NEW sync_operations/{opId}
 //     (operation_type == 'delete') + sync_state/current cloud_revision + 1.
 //
 // Collection: daily_excuses
@@ -109,7 +114,9 @@
 //     - updated_at: int UTC ms (required)
 //     - last_operation_id: string (required, 1..128)
 //     - entity_revision: int | null (optional, 0..9007199254740991, monotonic on update)
-//   Delete (active): same constant-tombstone or atomic delete-tombstone contract as daily_records.
+//   Delete (active): allowed when tombstones/daily_constants__{constant_id} existsAfter, OR
+//     atomically with a NEW tombstones/daily_excuses__{docId}__{nextRev} + NEW sync_operations/{opId}
+//     (operation_type == 'delete') + sync_state/current cloud_revision + 1.
 //
 // Collection: lifecycle_transitions
 //   Document ID: {constant_id}__{transition_no}
@@ -152,19 +159,22 @@
 //   Delete (active): only when resource.data.cloud_revision < sync_state.min_available_revision.
 //
 // Collection: tombstones
-//   Document ID: {entity_type}__{entity_key}
-//     (e.g., daily_constants__{constant_id}, daily_records__{constant_id}__{logical_date},
-//      daily_excuses__{constant_id}__{logical_date})
+//   Document ID:
+//     - daily_constants: daily_constants__{constant_id} (non-deletable for generation lifetime)
+//     - daily_records: daily_records__{constant_id}__{logical_date}__{deletion_revision}
+//     - daily_excuses: daily_excuses__{constant_id}__{logical_date}__{deletion_revision}
+//     - criteria_versions: criteria_versions__{constant_id}__{version_no}__{deletion_revision} (version_no > 1)
 //   Fields:
-//     - entity_type: 'daily_constants'|'daily_records'|'daily_excuses' (required)
-//     - entity_key: string matching entity_type canonical ID format (required)
+//     - entity_type: 'daily_constants'|'daily_records'|'daily_excuses'|'criteria_versions' (required)
+//     - entity_key: string matching entity_type canonical ID format (required; version_no > 1 for criteria_versions)
 //     - deletion_revision: int (required, 0..9007199254740991; active: == old + 1)
-//     - operation_id: string (required, 1..128; active: NEW sync_operations doc with type 'delete')
+//     - operation_id: string (required, 1..128; active: NEW sync_operations doc with type 'delete',
+//       or 'cancel'/'delete' for criteria_versions)
 //     - deleted_at: int UTC ms (required)
 //     - data_generation: string (required, == generation)
 //   Update: forbidden.
-//   Delete (active): forbidden for daily_constants; for daily_records/daily_excuses only when
-//     deletion_revision < sync_state.min_available_revision OR parent daily_constants tombstone exists.
+//   Delete (active): forbidden for daily_constants; for daily_records/daily_excuses/criteria_versions
+//     only when deletion_revision < sync_state.min_available_revision OR parent daily_constants tombstone exists.
 //
 // Path: owners/{owner}/backups/{backupId}
 //   Fields:
@@ -203,14 +213,15 @@
 //   - logical_date day bounds rely on timestamp.date() and UTC+01:00 (-3600000 ms offset).
 //   - Regex checks cannot replace full client domain logic (e.g., cross-row uniqueness of
 //     (constant_id, effective_at), future-only criteria edits, or active-period conflict rules).
-//   - Lookup budget: single-doc evaluations stay <= 7 lookups; atomic 4-doc batches stay
-//     <= 7 unique lookups (<= 13 even without cross-rule deduplication), under Firestore's
-//     limits (10 per single doc eval, 20 per transaction/batch).
-//   - Re-deleting the same daily_record/daily_excuse before its prior tombstone is pruned past
-//     min_available_revision collides on canonical ID {entity_type}__{entity_key} because
-//     tombstones disallow overwrite and update.
-//   - Deleting a cancelled future criteria_version outside constant-cascade cleanup is not
-//     enabled here; add an explicit tombstone/op contract if future cancellation sync needs it.
+//   - Lookup budget: single-doc evaluations stay <= 7 unique lookups (<= 9 distinct calls);
+//     atomic 4-doc batches stay <= 7 unique lookups (<= 13 even without cross-rule deduplication),
+//     under Firestore's limits (10 per single doc eval, 20 per transaction/batch).
+//   - Repeated deletes of the same daily_records/daily_excuses day within 90 days create distinct
+//     immutable tombstones keyed with monotonic deletion_revision; no overwrite/update is allowed.
+//   - Firestore Security Rules cannot scan arbitrary past revision-qualified tombstones, so preventing
+//     reuse of a cancelled criteria_versions version_no remains enforced by client domain logic
+//     (keeping daily_constants.last_version_no monotonic), while rules forbid standalone deletion or
+//     tombstoning of initial version_no == 1.
 // ===============================================================
 
 rules_version = '2';
@@ -362,8 +373,12 @@ service cloud.firestore {
       return /databases/$(database)/documents/owners/$(owner)/generations/$(generation)/sync_operations/$(opId);
     }
 
-    function tombstonePath(owner, generation, entityType, entityKey) {
-      return /databases/$(database)/documents/owners/$(owner)/generations/$(generation)/tombstones/$(entityType + '__' + entityKey);
+    function constantTombstonePath(owner, generation, constantId) {
+      return /databases/$(database)/documents/owners/$(owner)/generations/$(generation)/tombstones/$('daily_constants__' + constantId);
+    }
+
+    function versionedTombstonePath(owner, generation, entityType, entityKey, deletionRevision) {
+      return /databases/$(database)/documents/owners/$(owner)/generations/$(generation)/tombstones/$(entityType + '__' + entityKey + '__' + string(deletionRevision));
     }
 
     function backupPath(owner, backupId) {
@@ -419,7 +434,12 @@ service cloud.firestore {
     }
 
     function constantTombstoneExistsAfter(owner, generation, constantId) {
-      return existsAfter(tombstonePath(owner, generation, 'daily_constants', constantId));
+      return existsAfter(constantTombstonePath(owner, generation, constantId));
+    }
+
+    function isValidDeleteOperationType(entityType, opType) {
+      return opType == 'delete'
+        || (entityType == 'criteria_versions' && opType == 'cancel');
     }
 
     function hasNewOperation(owner, generation, opId, entityType, entityKey, parentConstantId, mustBeDelete) {
@@ -434,7 +454,10 @@ service cloud.firestore {
         && op.data.operation_id == opId
         && op.data.data_generation == generation
         && op.data.cloud_revision == postState.data.cloud_revision
-        && (mustBeDelete ? op.data.operation_type == 'delete' : op.data.operation_type != 'delete')
+        && (mustBeDelete
+            ? isValidDeleteOperationType(entityType, op.data.operation_type)
+            : (op.data.operation_type != 'delete'
+                && (entityType != 'criteria_versions' || op.data.operation_type != 'cancel')))
         && (
           (op.data.entity_type == entityType && op.data.entity_key == entityKey)
           || (parentConstantId != null
@@ -454,20 +477,26 @@ service cloud.firestore {
         && hasNewOperation(owner, generation, opId, entityType, entityKey, parentConstantId, false);
     }
 
-    function hasAtomicDeleteCommit(owner, generation, entityType, entityKey) {
-      let tombRef = tombstonePath(owner, generation, entityType, entityKey);
+    function hasAtomicDeleteCommitAtRev(owner, generation, entityType, entityKey, nextRev) {
+      let tombRef = versionedTombstonePath(owner, generation, entityType, entityKey, nextRev);
       let tomb = getAfter(tombRef);
-      let postState = getAfter(syncStatePath(owner));
-      return hasRevisionTick(owner, generation)
+      return isSafePosInt(nextRev)
         && !exists(tombRef)
         && existsAfter(tombRef)
         && tomb != null
-        && postState != null
         && tomb.data.entity_type == entityType
         && tomb.data.entity_key == entityKey
         && tomb.data.data_generation == generation
-        && tomb.data.deletion_revision == postState.data.cloud_revision
+        && tomb.data.deletion_revision == nextRev
         && hasNewOperation(owner, generation, tomb.data.operation_id, entityType, entityKey, null, true);
+    }
+
+    function hasAtomicDeleteCommit(owner, generation, entityType, entityKey) {
+      return hasRevisionTick(owner, generation)
+        && hasAtomicDeleteCommitAtRev(
+             owner, generation, entityType, entityKey,
+             getAfter(syncStatePath(owner)).data.cloud_revision
+           );
     }
 
     // ===============================================================
@@ -744,16 +773,25 @@ service cloud.firestore {
         && (isNullOrAbsent(data, 'local_sequence') || isSafePosInt(data.local_sequence));
     }
 
+    function isValidTombstoneId(tombstoneId, entityType, entityKey, deletionRevision) {
+      return (entityType == 'daily_constants'
+          && tombstoneId == 'daily_constants__' + entityKey)
+        || (entityType in ['daily_records', 'daily_excuses', 'criteria_versions']
+          && tombstoneId == entityType + '__' + entityKey + '__' + string(deletionRevision));
+    }
+
     function isValidTombstone(tombstoneId, data, generation) {
       let required = [
         'entity_type', 'entity_key', 'deletion_revision',
         'operation_id', 'deleted_at', 'data_generation'
       ];
       return hasExactSchema(data, required, required)
-        && data.entity_type in ['daily_constants', 'daily_records', 'daily_excuses']
+        && data.entity_type in ['daily_constants', 'daily_records', 'daily_excuses', 'criteria_versions']
         && isValidEntityKey(data.entity_type, data.entity_key)
-        && tombstoneId == data.entity_type + '__' + data.entity_key
+        && (data.entity_type != 'criteria_versions'
+            || int(data.entity_key[38:data.entity_key.size()]) > 1)
         && isSafeNonNegInt(data.deletion_revision)
+        && isValidTombstoneId(tombstoneId, data.entity_type, data.entity_key, data.deletion_revision)
         && isValidId(data.operation_id, 128)
         && isUtcMs(data.deleted_at)
         && isValidGenerationId(data.data_generation) && data.data_generation == generation;
@@ -902,7 +940,10 @@ service cloud.firestore {
         allow delete: if isOwner(owner) && (
           canDeleteInactiveGeneration(owner, generation)
           || (isActiveIdle(owner, generation)
-              && constantTombstoneExistsAfter(owner, generation, resource.data.constant_id))
+              && (constantTombstoneExistsAfter(owner, generation, resource.data.constant_id)
+                  || (resource.data.version_no is int
+                      && resource.data.version_no > 1
+                      && hasAtomicDeleteCommit(owner, generation, 'criteria_versions', docId))))
         );
       }
 
@@ -1043,9 +1084,9 @@ service cloud.firestore {
         allow delete: if isOwner(owner) && (
           canDeleteInactiveGeneration(owner, generation)
           || (isActiveIdle(owner, generation)
-              && resource.data.entity_type in ['daily_records', 'daily_excuses']
+              && resource.data.entity_type in ['daily_records', 'daily_excuses', 'criteria_versions']
               && (resource.data.deletion_revision < get(syncStatePath(owner)).data.min_available_revision
-                  || exists(tombstonePath(owner, generation, 'daily_constants',
+                  || exists(constantTombstonePath(owner, generation,
                        resource.data.entity_key[0:36]))))
         );
       }

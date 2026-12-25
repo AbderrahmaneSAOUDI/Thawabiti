@@ -337,6 +337,111 @@ def child():
     st, b = commit([delete_write(f'{g1}/sync_operations/op-1')], owner_token)
     expect(st, 200, 'delete inactive gen-1 op', b)
 
+    # 10b. Gap regressions in gen-2: repeated same-day delete & standalone future criteria cancel.
+    cid2 = '00000000-0000-4000-8000-000000000002'
+    c2_fields = {**constant_fields, 'id': s(cid2), 'last_version_no': i(2), 'last_operation_id': s('g2-op-5')}
+    v1_fields = {**criteria_fields, 'constant_id': s(cid2), 'version_no': i(1), 'last_operation_id': s('g2-op-5')}
+    v2_fields = {**criteria_fields, 'constant_id': s(cid2), 'version_no': i(2), 'effective_at': i(t0 + 86400000), 'last_operation_id': s('g2-op-5')}
+    st, b = commit(
+        [
+            update_write(f'{g2}/constants/{cid2}', c2_fields),
+            update_write(f'{g2}/criteria_versions/{cid2}__1', v1_fields),
+            update_write(f'{g2}/criteria_versions/{cid2}__2', v2_fields),
+            update_write(f'{g2}/sync_operations/g2-op-5', op_doc('g2-op-5', 'gen-2', 5, 'daily_constants', cid2, 'create', t0)),
+            state_tick_write(base, 5, t0),
+        ],
+        owner_token,
+    )
+    expect(st, 200, 'seed gen-2 constant with v1 and v2', b)
+
+    # First delete -> re-record -> second delete of the exact same day (min_available_revision == 0).
+    rec_key = f'{cid2}__2026-12-20'
+    rec_fields = {
+        'constant_id': s(cid2),
+        'logical_date': s('2026-12-20'),
+        'measurement_type': s('count'),
+        'actual_value': i(3),
+        'occurred_at': n(),
+        'violation_recorded': n(),
+        'abstinence_confirmed_at': n(),
+        'recorded_at': i(t0),
+        'updated_at': i(t0),
+        'last_operation_id': s('g2-op-6'),
+    }
+    st, b = commit(
+        [
+            update_write(f'{g2}/daily_records/{rec_key}', rec_fields),
+            update_write(f'{g2}/sync_operations/g2-op-6', op_doc('g2-op-6', 'gen-2', 6, 'daily_records', rec_key, 'put', t0)),
+            state_tick_write(base, 6, t0),
+        ],
+        owner_token,
+    )
+    expect(st, 200, 'record day 2026-12-20', b)
+    st, b = commit(
+        [
+            delete_write(f'{g2}/daily_records/{rec_key}'),
+            update_write(f'{g2}/tombstones/daily_records__{rec_key}__7', {'entity_type': s('daily_records'), 'entity_key': s(rec_key), 'deletion_revision': i(7), 'operation_id': s('g2-op-7'), 'deleted_at': i(t0), 'data_generation': s('gen-2')}),
+            update_write(f'{g2}/sync_operations/g2-op-7', op_doc('g2-op-7', 'gen-2', 7, 'daily_records', rec_key, 'delete', t0)),
+            state_tick_write(base, 7, t0),
+        ],
+        owner_token,
+    )
+    expect(st, 200, 'first delete of 2026-12-20', b)
+    st, b = commit(
+        [
+            update_write(f'{g2}/daily_records/{rec_key}', {**rec_fields, 'actual_value': i(5), 'last_operation_id': s('g2-op-8')}),
+            update_write(f'{g2}/sync_operations/g2-op-8', op_doc('g2-op-8', 'gen-2', 8, 'daily_records', rec_key, 'put', t0)),
+            state_tick_write(base, 8, t0),
+        ],
+        owner_token,
+    )
+    expect(st, 200, 're-record 2026-12-20', b)
+    # Unversioned tombstone rejected.
+    st, b = commit(
+        [
+            delete_write(f'{g2}/daily_records/{rec_key}'),
+            update_write(f'{g2}/tombstones/daily_records__{rec_key}', {'entity_type': s('daily_records'), 'entity_key': s(rec_key), 'deletion_revision': i(9), 'operation_id': s('g2-op-9-bad'), 'deleted_at': i(t0), 'data_generation': s('gen-2')}),
+            update_write(f'{g2}/sync_operations/g2-op-9-bad', op_doc('g2-op-9-bad', 'gen-2', 9, 'daily_records', rec_key, 'delete', t0)),
+            state_tick_write(base, 9, t0),
+        ],
+        owner_token,
+    )
+    expect(st, 403, 'reject unversioned record tombstone', b)
+    # Second revision-qualified delete succeeds without collision.
+    st, b = commit(
+        [
+            delete_write(f'{g2}/daily_records/{rec_key}'),
+            update_write(f'{g2}/tombstones/daily_records__{rec_key}__9', {'entity_type': s('daily_records'), 'entity_key': s(rec_key), 'deletion_revision': i(9), 'operation_id': s('g2-op-9'), 'deleted_at': i(t0), 'data_generation': s('gen-2')}),
+            update_write(f'{g2}/sync_operations/g2-op-9', op_doc('g2-op-9', 'gen-2', 9, 'daily_records', rec_key, 'delete', t0)),
+            state_tick_write(base, 9, t0),
+        ],
+        owner_token,
+    )
+    expect(st, 200, 'second delete of 2026-12-20 within 90 days', b)
+
+    # Standalone v1 criteria deletion rejected; standalone v2 cancel succeeds.
+    st, b = commit(
+        [
+            delete_write(f'{g2}/criteria_versions/{cid2}__1'),
+            update_write(f'{g2}/tombstones/criteria_versions__{cid2}__1__10', {'entity_type': s('criteria_versions'), 'entity_key': s(f'{cid2}__1'), 'deletion_revision': i(10), 'operation_id': s('g2-op-10-bad'), 'deleted_at': i(t0), 'data_generation': s('gen-2')}),
+            update_write(f'{g2}/sync_operations/g2-op-10-bad', op_doc('g2-op-10-bad', 'gen-2', 10, 'criteria_versions', f'{cid2}__1', 'cancel', t0)),
+            state_tick_write(base, 10, t0),
+        ],
+        owner_token,
+    )
+    expect(st, 403, 'reject standalone v1 criteria delete', b)
+
+    st, b = commit(
+        [
+            delete_write(f'{g2}/criteria_versions/{cid2}__2'),
+            update_write(f'{g2}/tombstones/criteria_versions__{cid2}__2__10', {'entity_type': s('criteria_versions'), 'entity_key': s(f'{cid2}__2'), 'deletion_revision': i(10), 'operation_id': s('g2-op-10'), 'deleted_at': i(t0), 'data_generation': s('gen-2')}),
+            update_write(f'{g2}/sync_operations/g2-op-10', op_doc('g2-op-10', 'gen-2', 10, 'criteria_versions', f'{cid2}__2', 'cancel', t0)),
+            state_tick_write(base, 10, t0),
+        ],
+        owner_token,
+    )
+    expect(st, 200, 'allow standalone future criteria v2 cancel', b)
+
     # 11. Backup manifest lifecycle + chunk size cap.
     bpath = f'{base}/backups/b1'
     st, b = commit(
